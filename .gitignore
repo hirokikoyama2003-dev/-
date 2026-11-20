@@ -1,0 +1,10 @@
+# 依存パッケージ
+node_modules/
+
+# 物件写真・ロゴなど第三者の著作物（flyer/scripts/fetch_assets.sh で取得）
+flyer/src-img/
+flyer/img/*.jpg
+flyer/img/*.png
+
+# 生成物（PDF・プレビュー）
+output/

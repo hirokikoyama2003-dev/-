@@ -1,0 +1,13 @@
+{
+  "name": "fukasawa6-flyer",
+  "private": true,
+  "description": "深沢6丁目 完成見学会 ポスティングチラシ（A4・スミ1色・両面）",
+  "scripts": {
+    "images": "python3 scripts/prep_images.py",
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-jp": "5.1.0",
+    "@fontsource/noto-serif-jp": "5.1.0"
+  }
+}
