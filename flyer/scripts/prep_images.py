@@ -21,7 +21,7 @@ OUT = ROOT / "img"
 OUT.mkdir(exist_ok=True)
 
 LP_URL = "https://portal-landix.jp/lp/viewing/fukasawa6-1218"
-QR_URL = LP_URL + "?utm_source=posting&utm_medium=flyer&utm_campaign=fukasawa6-1218"
+QR_URL = LP_URL + "?utm_source=posting&utm_medium=flyer&utm_campaign=fukasawa6-1218&utm_content=koyama"  # utm_content で担当（古山）経由の反響を識別
 
 
 def tone_curve(gamma=0.86, black=14, white=248, contrast=0.12):

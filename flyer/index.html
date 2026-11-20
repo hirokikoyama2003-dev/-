@@ -157,6 +157,10 @@
 
   .cta .tel { flex: 1; padding: 3.4mm 4mm 3mm; display: flex; flex-direction: column; }
   .cta .tel .lbl { font-size: 8pt; font-weight: 700; letter-spacing: .04em; }
+  .cta .tel .staff { display: flex; align-items: baseline; gap: 1.8mm; margin-top: 1mm; white-space: nowrap; }
+  .cta .tel .staff .role { font-size: 7.2pt; font-weight: 700; background: var(--k100); color: #fff; padding: .2mm 1.4mm; line-height: 1.5; align-self: center; }
+  .cta .tel .staff b { font-family: var(--serif); font-size: 13pt; font-weight: 700; letter-spacing: .12em; line-height: 1.2; }
+  .cta .tel .staff small { font-size: 7pt; color: var(--k70); }
   .cta .tel .no { display: flex; align-items: center; gap: 1.6mm; margin-top: .6mm; white-space: nowrap; }
   .cta .tel .no svg { width: 6.4mm; height: 6.4mm; flex: 0 0 auto; }
   .cta .tel .no b { font-family: var(--sans); font-size: 23.5pt; font-weight: 900; letter-spacing: .01em; line-height: 1; }
@@ -368,13 +372,14 @@
      <div class="chips"><span>予約制</span><span>各日6組限定</span><span>参加無料</span><span>桜新町本店から送迎あり</span></div>
     </div>
     <div class="tel">
-     <div class="lbl">ご予約・お問い合わせ（ランディックス 桜新町本店）</div>
+     <div class="lbl">見学のご予約・お問い合わせ</div>
+     <div class="staff"><span class="role">担当</span><b>古山 拓輝</b><small>ランディックス 桜新町本店</small></div>
      <div class="no">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#000"/><path fill="#fff" d="M9.1 6.3l1.6 2.6c.3.5.2 1.1-.2 1.5l-.9.8c.6 1.4 1.8 2.6 3.2 3.2l.8-.9c.4-.4 1-.5 1.5-.2l2.6 1.6c.5.3.7.9.4 1.4l-.8 1.4c-.4.7-1.2 1-2 .8-3.7-1-6.6-3.9-7.6-7.6-.2-.8.1-1.6.8-2l1.4-.8c.5-.3 1.1-.1 1.4.4z"/></svg>
       <b class="num">03-3427-7711</b>
      </div>
      <div class="hours">受付時間 9:30〜18:30 ／ 火・水曜定休（年末年始を除く）</div>
-     <div class="word">お電話の際は<b>「深沢6丁目のチラシを見た」</b>とお伝えください。ご希望の日時をうかがい、担当者が日程を調整いたします。</div>
+     <div class="word">お電話の際は<b>「深沢6丁目のチラシを見た」</b>とお伝えのうえ、<b>担当の古山</b>をご指名ください。ご希望の日時をうかがい、日程を調整いたします。</div>
     </div>
     <div class="web">
      <div class="lbl">WEB予約は<br>24時間受付</div>
@@ -409,13 +414,13 @@
     <h2>近隣にお住まいの皆さまへ</h2>
     <p>突然のお便りにて失礼いたします。株式会社ランディックス 桜新町本店です。このたび深沢6丁目に、敷地約50坪・延床約64坪（地下車庫を含む）の新築一戸建てが完成いたしました。完成にあわせ、ご近所の皆さまにもご案内させていただきたく、このお知らせをお届けしております。</p>
     <p>室内の広さや光は、写真よりも現地でこそ伝わります。11月21日（土）から30日（月）まで、予約制の完成見学会を開催いたします。ご家族やご友人で、深沢・駒沢エリアで住まいをお探しの方がいらっしゃいましたら、このご案内をお渡しいただけますと幸いです。</p>
-    <div class="sign">株式会社ランディックス 桜新町本店</div>
+    <div class="sign">株式会社ランディックス 桜新町本店　担当　古山 拓輝</div>
    </div>
    <div class="flow">
     <h2 class="sec-h">ご見学の流れ<span class="en">約60分</span></h2>
     <ol>
      <li><div class="s">STEP<b>1</b></div><div><h3>お申し込み</h3><p>表面のQRコード（24時間）またはお電話で、ご希望の日時をお知らせください。</p></div></li>
-     <li><div class="s">STEP<b>2</b></div><div><h3>日程確定のご連絡</h3><p>担当者から、ご予約確定のご連絡をいたします。</p></div></li>
+     <li><div class="s">STEP<b>2</b></div><div><h3>日程確定のご連絡</h3><p>担当の古山から、予約確定をご連絡します。</p></div></li>
      <li><div class="s">STEP<b>3</b></div><div><h3>見学当日</h3><p>桜新町本店に集合後、社用車で現地へ（現地集合も可）。ご希望の方は個別相談も承ります。</p></div></li>
     </ol>
    </div>
@@ -532,7 +537,7 @@
     </div>
     <div class="ctaa">
      <img src="img/qr.svg" alt="予約フォームのQRコード">
-     <div class="t">見学のご予約・お問い合わせ<b class="num">03-3427-7711</b>受付 9:30〜18:30（火・水曜定休）<br>WEB予約は24時間受付</div>
+     <div class="t">見学のご予約・お問い合わせ（担当：古山）<b class="num">03-3427-7711</b>受付 9:30〜18:30（火・水曜定休）<br>WEB予約は24時間受付</div>
     </div>
   </div>
   </section>
