@@ -5,11 +5,12 @@
 - 間取り図: 色面を明るいグレーに、線を濃く
 - 地図: 全体を明るく沈めて、上に重ねるラベルを目立たせる
 - ロゴ: 白ロゴから黒ロゴを作る
-- QRコード: 反響計測用パラメータ付きURLでSVGを作る
+- QRコード: 担当 古山宛ての予約メール（mailto）をSVGで作る
 
 使い方: python3 flyer/scripts/prep_images.py
 """
 from pathlib import Path
+from urllib.parse import quote
 
 import qrcode
 import qrcode.image.svg
@@ -20,8 +21,13 @@ SRC = ROOT / "src-img"
 OUT = ROOT / "img"
 OUT.mkdir(exist_ok=True)
 
-LP_URL = "https://portal-landix.jp/lp/viewing/fukasawa6-1218"
-QR_URL = LP_URL + "?utm_source=posting&utm_medium=flyer&utm_campaign=fukasawa6-1218&utm_content=koyama"  # utm_content で担当（古山）経由の反響を識別
+# QRコード：担当 古山宛ての予約メール（件名・本文入り）を開く mailto リンク。
+# 件名の「（チラシ）」でポスティング経由の反響を見分ける。
+# 本文は短くしてQRの密度を抑える（読み取りやすさ優先）。
+MAIL_TO = "h-koyama@landix.jp"
+MAIL_SUBJECT = "深沢6丁目 見学予約（チラシ）"
+MAIL_BODY = "お名前：\nご希望日時：\nお電話番号：\n"
+QR_URL = f"mailto:{MAIL_TO}?subject={quote(MAIL_SUBJECT)}&body={quote(MAIL_BODY)}"
 
 
 def tone_curve(gamma=0.86, black=14, white=248, contrast=0.12):
@@ -86,7 +92,8 @@ def qr():
         border=0,
         image_factory=qrcode.image.svg.SvgPathImage,
     )
-    q.add_data(QR_URL)
+    # optimize: パーセントエンコード部分を英数字モードで詰めて、QRを小さく（読み取りやすく）する
+    q.add_data(QR_URL, optimize=20)
     q.make(fit=True)
     q.make_image().save(OUT / "qr.svg")
     print("QR version", q.version, "modules", q.modules_count, "->", QR_URL)

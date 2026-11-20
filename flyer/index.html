@@ -161,6 +161,9 @@
   .cta .tel .staff .role { font-size: 7.2pt; font-weight: 700; background: var(--k100); color: #fff; padding: .2mm 1.4mm; line-height: 1.5; align-self: center; }
   .cta .tel .staff b { font-family: var(--serif); font-size: 13pt; font-weight: 700; letter-spacing: .12em; line-height: 1.2; }
   .cta .tel .staff small { font-size: 7pt; color: var(--k70); }
+  .cta .tel .staff .kana { font-size: 7.4pt; color: var(--k85); letter-spacing: .1em; margin-left: -.6mm; }
+  .cta .tel .shop { font-size: 7.4pt; margin-top: .3mm; }
+  .cta .tel .shop b { font-weight: 700; }
   .cta .tel .no { display: flex; align-items: center; gap: 1.6mm; margin-top: .6mm; white-space: nowrap; }
   .cta .tel .no svg { width: 6.4mm; height: 6.4mm; flex: 0 0 auto; }
   .cta .tel .no b { font-family: var(--sans); font-size: 23.5pt; font-weight: 900; letter-spacing: .01em; line-height: 1; }
@@ -172,7 +175,7 @@
 
   .cta .web { flex: 0 0 36mm; border-left: .3mm dashed var(--k70); padding: 2.6mm 3mm; text-align: center; }
   .cta .web .lbl { font-size: 8pt; font-weight: 700; line-height: 1.3; }
-  .cta .web img { width: 22mm; height: 22mm; display: block; margin: 1.3mm auto 1mm; }
+  .cta .web img { width: 23mm; height: 23mm; display: block; margin: 1.3mm auto 1mm; }
   .cta .web .s { font-size: 6.8pt; line-height: 1.35; }
   .f-cta .note { margin-top: 1.6mm; font-size: 7.6pt; display: flex; justify-content: space-between; }
   .f-cta .note b { font-weight: 700; }
@@ -262,7 +265,7 @@
   .pickup svg { width: 7.5mm; height: 7.5mm; flex: 0 0 auto; }
   .pickup b { font-weight: 700; }
 
-  .b-qa { top: 197mm; display: flex; gap: 5mm; }
+  .b-qa { top: 196mm; display: flex; gap: 5mm; }
   .qa { flex: 1; }
   .qa dl { display: grid; grid-template-columns: 1fr; gap: .5mm; }
   .qa dl div { font-size: 7.3pt; line-height: 1.4; display: flex; gap: 2mm; }
@@ -275,17 +278,17 @@
   .consult li { border: .25mm solid var(--k100); padding: .9mm 1.4mm; font-size: 7.4pt; font-weight: 700; line-height: 1.3; text-align: center; }
   .consult li b { display: block; font-size: 7.4pt; font-weight: 700; }
 
-  .b-outline { top: 222.5mm; }
+  .b-outline { top: 221mm; }
   .outline { flex: 1; }
   .outline table { width: 100%; border-collapse: collapse; font-size: 6.9pt; line-height: 1.38; }
   .outline th, .outline td { border: .2mm solid var(--k50); padding: .35mm 1.2mm; vertical-align: top; text-align: left; }
   .outline th { background: var(--k8); font-weight: 700; white-space: nowrap; width: 21mm; }
   .outline .rem { font-size: 6.3pt; line-height: 1.4; margin-top: .6mm; color: var(--k85); }
-  .company { display: flex; gap: 4mm; align-items: stretch; margin-top: 1.6mm; border-top: .4mm solid var(--k100); padding-top: 1.8mm; }
-  .company .ctaa { flex: 0 0 66mm; display: flex; gap: 2.4mm; align-items: center; border: .4mm solid var(--k100); padding: 1.4mm 2mm; }
-  .company .ctaa img { width: 15mm; height: 15mm; }
+  .company { display: flex; gap: 4mm; align-items: stretch; margin-top: 1.2mm; border-top: .4mm solid var(--k100); padding-top: 1.4mm; }
+  .company .ctaa { flex: 0 0 70mm; display: flex; gap: 2.4mm; align-items: center; border: .4mm solid var(--k100); padding: 1.4mm 2mm; }
+  .company .ctaa img { width: 19mm; height: 19mm; }
   .company .ctaa .t { font-size: 6.8pt; line-height: 1.35; }
-  .company .ctaa .t b { display: block; font-size: 14pt; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+  .company .ctaa .t b { display: block; font-size: 13pt; font-weight: 900; line-height: 1.15; white-space: nowrap; }
   .company .info { flex: 1; font-size: 6.6pt; line-height: 1.5; color: var(--k85); display: flex; gap: 3mm; }
   .company .info .logo { height: 4.2mm; display: block; margin-top: .6mm; }
   .company .info b { font-weight: 700; color: var(--k100); }
@@ -372,19 +375,20 @@
      <div class="chips"><span>予約制</span><span>各日6組限定</span><span>参加無料</span><span>桜新町本店から送迎あり</span></div>
     </div>
     <div class="tel">
-     <div class="lbl">見学のご予約・お問い合わせ</div>
-     <div class="staff"><span class="role">担当</span><b>古山 拓輝</b><small>ランディックス 桜新町本店</small></div>
+     <div class="lbl">見学のご予約・お問い合わせ（担当直通）</div>
+     <div class="staff"><span class="role">担当</span><b>古山 拓輝</b><span class="kana">こやま ひろき</span></div>
      <div class="no">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#000"/><path fill="#fff" d="M9.1 6.3l1.6 2.6c.3.5.2 1.1-.2 1.5l-.9.8c.6 1.4 1.8 2.6 3.2 3.2l.8-.9c.4-.4 1-.5 1.5-.2l2.6 1.6c.5.3.7.9.4 1.4l-.8 1.4c-.4.7-1.2 1-2 .8-3.7-1-6.6-3.9-7.6-7.6-.2-.8.1-1.6.8-2l1.4-.8c.5-.3 1.1-.1 1.4.4z"/></svg>
-      <b class="num">03-3427-7711</b>
+      <b class="num">080-5489-4552</b>
      </div>
      <div class="hours">受付時間 9:30〜18:30 ／ 火・水曜定休（年末年始を除く）</div>
-     <div class="word">お電話の際は<b>「深沢6丁目のチラシを見た」</b>とお伝えのうえ、<b>担当の古山</b>をご指名ください。ご希望の日時をうかがい、日程を調整いたします。</div>
+     <div class="shop">店舗：<b class="num">03-3427-7711</b>（ランディックス 桜新町本店）</div>
+     <div class="word">お電話の際は<b>「深沢6丁目のチラシを見た」</b>とお伝えください。</div>
     </div>
     <div class="web">
-     <div class="lbl">WEB予約は<br>24時間受付</div>
-     <img src="img/qr.svg" alt="予約フォームのQRコード">
-     <div class="s">スマホで読み取り、<br>日時をお選びください</div>
+     <div class="lbl">メールで予約<br>24時間受付</div>
+     <img src="img/qr.svg" alt="担当 古山宛の予約メールのQRコード">
+     <div class="s">古山宛のメールが開きます</div>
     </div>
    </div>
    <div class="note"><span><b>開催期間外のご見学も、個別に日程を調整</b>いたします。</span><span>物件概要・間取り図・地図は裏面へ ▶</span></div>
@@ -419,7 +423,7 @@
    <div class="flow">
     <h2 class="sec-h">ご見学の流れ<span class="en">約60分</span></h2>
     <ol>
-     <li><div class="s">STEP<b>1</b></div><div><h3>お申し込み</h3><p>表面のQRコード（24時間）またはお電話で、ご希望の日時をお知らせください。</p></div></li>
+     <li><div class="s">STEP<b>1</b></div><div><h3>お申し込み</h3><p>QRコードからのメール（24時間）またはお電話で、ご希望の日時をお知らせください。</p></div></li>
      <li><div class="s">STEP<b>2</b></div><div><h3>日程確定のご連絡</h3><p>担当の古山から、予約確定をご連絡します。</p></div></li>
      <li><div class="s">STEP<b>3</b></div><div><h3>見学当日</h3><p>桜新町本店に集合後、社用車で現地へ（現地集合も可）。ご希望の方は個別相談も承ります。</p></div></li>
     </ol>
@@ -536,8 +540,8 @@
      </div>
     </div>
     <div class="ctaa">
-     <img src="img/qr.svg" alt="予約フォームのQRコード">
-     <div class="t">見学のご予約・お問い合わせ（担当：古山）<b class="num">03-3427-7711</b>受付 9:30〜18:30（火・水曜定休）<br>WEB予約は24時間受付</div>
+     <img src="img/qr.svg" alt="担当 古山宛の予約メールのQRコード">
+     <div class="t">見学のご予約（担当直通：古山 拓輝）<b class="num">080-5489-4552</b>受付 9:30〜18:30（火・水曜定休）<br>店舗 03-3427-7711<br>QRでメール予約（24時間受付）</div>
     </div>
   </div>
   </section>
