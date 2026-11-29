@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>深沢6丁目 物件資料</title>
+<!--
+  世田谷区深沢6丁目 新築一戸建て 物件資料（自社ポータルの資料請求用PDF）
+  A4縦・カラー・4ページ。価格は載せず、個別見学（担当 古山直通）へ誘導する。
+  PDF化: node shiryo/scripts/build.mjs
+-->
+<link rel="stylesheet" href="../flyer/node_modules/@fontsource/noto-sans-jp/400.css">
+<link rel="stylesheet" href="../flyer/node_modules/@fontsource/noto-sans-jp/500.css">
+<link rel="stylesheet" href="../flyer/node_modules/@fontsource/noto-sans-jp/700.css">
+<link rel="stylesheet" href="../flyer/node_modules/@fontsource/noto-sans-jp/900.css">
+<link rel="stylesheet" href="../flyer/node_modules/@fontsource/noto-serif-jp/500.css">
+<link rel="stylesheet" href="../flyer/node_modules/@fontsource/noto-serif-jp/600.css">
+<link rel="stylesheet" href="../flyer/node_modules/@fontsource/noto-serif-jp/700.css">
+<style>
+  :root {
+    --ink: #2b2b2b;
+    --sub: #5d5d5d;
+    --mute: #8a8a8a;
+    --line: #d4d5db;
+    --stone: #f4f1ec;
+    --stone2: #e9e4dc;
+    --brand: #fe3500;
+    --brand-ink: #c42a00;
+    --serif: "Noto Serif JP", serif;
+    --sans: "Noto Sans JP", sans-serif;
+    --m: 12mm;
+  }
+  @page { size: 210mm 297mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body {
+    font-family: var(--sans); color: var(--ink); font-size: 8.8pt; line-height: 1.6;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  a { color: inherit; text-decoration: none; }
+  .page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; background: #fff; }
+  .page:last-child { break-after: auto; }
+  .abs { position: absolute; left: 0; right: 0; }
+  .pad { padding-left: var(--m); padding-right: var(--m); }
+  .serif { font-family: var(--serif); }
+  .num { font-feature-settings: "tnum" 1; }
+
+  /* 共通フッター */
+  .foot {
+    position: absolute; left: var(--m); right: var(--m); bottom: 7mm; display: flex; justify-content: space-between; align-items: center;
+    font-size: 7pt; color: var(--mute); border-top: .2mm solid var(--line); padding-top: 1.6mm;
+  }
+  .foot img { height: 3.4mm; vertical-align: -.6mm; margin-right: 2mm; }
+  .foot .pg { font-family: var(--serif); font-size: 8pt; color: var(--ink); letter-spacing: .1em; }
+
+  /* セクション見出し */
+  .sh { display: flex; align-items: baseline; gap: 3mm; margin-bottom: 3mm; }
+  .sh .no { font-family: var(--serif); font-size: 20pt; font-weight: 600; color: var(--brand); line-height: 1; }
+  .sh h2 { font-family: var(--serif); font-size: 15pt; font-weight: 700; letter-spacing: .06em; line-height: 1.2; }
+  .sh .en { font-family: var(--serif); font-size: 8pt; letter-spacing: .24em; color: var(--mute); }
+  .sh .note { margin-left: auto; font-size: 7.4pt; color: var(--sub); }
+
+  /* ============ 1. 表紙 ============ */
+  .c-top { top: 0; height: 17mm; display: flex; align-items: center; justify-content: space-between; }
+  .c-top img { height: 6.4mm; }
+  .c-top .r { text-align: right; font-size: 7.6pt; color: var(--sub); line-height: 1.35; }
+  .c-top .r b { display: block; font-family: var(--serif); font-size: 10pt; color: var(--ink); letter-spacing: .2em; }
+  .c-hero { top: 17mm; height: 122mm; }
+  .c-hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+  .c-hero .cap { position: absolute; right: var(--m); bottom: 3mm; font-size: 6.8pt; color: #fff; background: rgba(0,0,0,.45); padding: .2mm 2mm; }
+  .c-hero .badge {
+    position: absolute; left: var(--m); bottom: -7mm; background: var(--brand); color: #fff; padding: 2.2mm 5mm; font-weight: 700;
+    font-size: 10pt; letter-spacing: .1em; line-height: 1.3;
+  }
+  .c-hero .badge small { display: block; font-size: 7.4pt; font-weight: 500; letter-spacing: .06em; }
+
+  .c-title { top: 147mm; }
+  .c-title .eyebrow { font-size: 8.4pt; font-weight: 700; color: var(--brand-ink); letter-spacing: .12em; }
+  .c-title h1 { font-family: var(--serif); font-weight: 700; line-height: 1.1; margin-top: 1.5mm; white-space: nowrap; }
+  .c-title h1 .ku { font-size: 17pt; letter-spacing: .1em; margin-right: 2mm; }
+  .c-title h1 .cho { font-size: 34pt; letter-spacing: .04em; }
+  .c-title .catch { font-family: var(--serif); font-size: 15pt; font-weight: 600; margin-top: 3mm; letter-spacing: .04em; }
+  .c-title .lead { margin-top: 2mm; font-size: 9.2pt; line-height: 1.75; color: var(--sub); }
+
+  .c-facts { top: 200mm; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .c-facts div { border-left: .2mm solid var(--line); padding: 1mm 0 1mm 3mm; }
+  .c-facts div:first-child { border-left: 0; padding-left: 0; }
+  .c-facts dt { font-size: 7.2pt; color: var(--mute); letter-spacing: .08em; }
+  .c-facts dd { font-family: var(--serif); font-size: 13pt; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+  .c-facts dd small { display: block; font-family: var(--sans); font-size: 7.2pt; font-weight: 500; color: var(--sub); }
+
+  .c-points { top: 220mm; background: var(--stone); margin: 0 var(--m); padding: 3.4mm 5mm; }
+  .c-points h3 { font-size: 8.6pt; font-weight: 700; letter-spacing: .1em; color: var(--brand-ink); margin-bottom: 1.4mm; }
+  .c-points ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .c-points li { display: flex; gap: 2mm; font-size: 8.4pt; line-height: 1.5; }
+  .c-points li b { font-family: var(--serif); font-size: 15pt; color: var(--brand); line-height: 1; }
+
+  .c-cta { top: 254mm; margin: 0 var(--m); display: flex; align-items: center; gap: 5mm; border: .4mm solid var(--ink); padding: 3mm 5mm; }
+  .c-cta .msg { flex: 1; font-family: var(--serif); font-size: 11pt; font-weight: 700; line-height: 1.45; }
+  .c-cta .msg small { display: block; font-family: var(--sans); font-size: 7.6pt; font-weight: 500; color: var(--sub); }
+  .c-cta .tel { text-align: right; white-space: nowrap; }
+  .c-cta .tel .who { font-size: 7.6pt; color: var(--sub); }
+  .c-cta .tel b { display: block; font-size: 18pt; font-weight: 900; line-height: 1.1; color: var(--ink); }
+
+  /* ============ 2. 室内 ============ */
+  .g { position: relative; overflow: hidden; background: var(--stone2); }
+  .g img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .g .n {
+    position: absolute; left: 0; top: 0; background: var(--brand); color: #fff; font-family: var(--serif); font-weight: 700;
+    font-size: 9pt; width: 6.4mm; height: 6.4mm; line-height: 6.4mm; text-align: center;
+  }
+  .g .ci { position: absolute; right: 0; bottom: 0; background: rgba(255,255,255,.92); font-size: 6.8pt; font-weight: 700; padding: .2mm 1.8mm; }
+  figure figcaption { margin-top: 1.4mm; font-size: 7.8pt; line-height: 1.5; color: var(--sub); }
+  figure figcaption b { display: block; font-size: 9pt; color: var(--ink); font-weight: 700; }
+  .p2 { top: 14mm; }
+  .p2 .row { display: grid; gap: 4mm; margin-bottom: 3mm; }
+  .p2 .r1 { grid-template-columns: 1fr; }
+  .p2 .r2 { grid-template-columns: 1fr 1fr; }
+  .p2 .r3 { grid-template-columns: 1fr 1fr 1fr; }
+  .p2 .r1 .g { height: 80mm; }
+  .p2 .r2 .g { height: 46mm; }
+  .p2 .r3 .g { height: 33mm; }
+  .p2 .r4 { grid-template-columns: 1fr 1fr; }
+  .p2 .r4 .g { height: 36mm; }
+  .p2 .r1 figcaption { display: flex; gap: 4mm; align-items: baseline; }
+  .p2 .r1 figcaption b { display: inline; flex: 0 0 auto; }
+  .p2 .note2 { font-size: 6.8pt; color: var(--mute); }
+
+  /* ============ 3. 間取り・周辺 ============ */
+  .p3a { top: 14mm; }
+  .plan-wrap { display: flex; gap: 6mm; }
+  .plan { position: relative; flex: 0 0 92mm; height: 101mm; }
+  .plan img { width: 100%; height: 100%; display: block; }
+  .pm {
+    position: absolute; transform: translate(-50%, -50%); background: var(--brand); color: #fff; font-family: var(--serif);
+    font-weight: 700; font-size: 7.6pt; padding: .3mm 1.6mm; line-height: 1.4; white-space: nowrap; box-shadow: 0 0 0 .5mm #fff;
+  }
+  .legend { flex: 1; display: flex; flex-direction: column; }
+  .legend ol { list-style: none; }
+  .legend li { display: flex; gap: 2.4mm; padding: 1.5mm 0; border-bottom: .2mm solid var(--line); }
+  .legend li .k {
+    flex: 0 0 auto; min-width: 12mm; height: 5.2mm; padding: 0 1mm; background: var(--ink); color: #fff; font-size: 7pt; font-weight: 700;
+    text-align: center; line-height: 5.2mm; margin-top: .3mm;
+  }
+  .legend li h3 { font-size: 8.8pt; font-weight: 700; line-height: 1.35; }
+  .legend li p { font-size: 7.6pt; line-height: 1.5; color: var(--sub); }
+  .legend .gloss { margin-top: auto; font-size: 6.8pt; line-height: 1.5; color: var(--sub); background: var(--stone); padding: 1.6mm 2.2mm; }
+
+  .p3b { top: 139mm; }
+  .area { display: flex; gap: 6mm; }
+  .area .map { flex: 0 0 92mm; }
+  .area .map img { width: 92mm; height: 61.4mm; display: block; border: .2mm solid var(--line); }
+  .area .acc { margin-top: 2.4mm; font-size: 8pt; line-height: 1.6; }
+  .area .acc h3 { font-size: 8.6pt; font-weight: 700; color: var(--brand-ink); letter-spacing: .08em; }
+  .area .acc p { color: var(--ink); }
+  .area .acc .s { font-size: 7.2pt; color: var(--sub); margin-top: 1mm; }
+  .fac { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 3.4mm; align-content: start; }
+  .fac figure .g { height: 24mm; }
+  .fac figcaption { margin-top: .8mm !important; font-size: 7.2pt !important; line-height: 1.35 !important; }
+  .fac figcaption b { font-size: 7.8pt !important; }
+  .p3b .lead2 { font-size: 8.4pt; line-height: 1.7; color: var(--sub); margin-bottom: 3mm; }
+
+  /* ============ 4. 見学のご案内・概要 ============ */
+  .p4a { top: 14mm; }
+  .invite { background: var(--stone); padding: 5mm 6mm 5mm; }
+  .invite .big { font-family: var(--serif); font-size: 16pt; font-weight: 700; line-height: 1.45; letter-spacing: .03em; }
+  .invite .big em { font-style: normal; color: var(--brand-ink); }
+  .invite .sub { margin-top: 1.6mm; font-size: 8.6pt; color: var(--sub); line-height: 1.7; }
+  .cols { display: grid; grid-template-columns: 1.08fr 1fr; gap: 6mm; margin-top: 4mm; }
+  .chk h3, .flow h3, .money h3 { font-size: 9pt; font-weight: 700; letter-spacing: .06em; margin-bottom: 1.4mm; }
+  .chk ol { list-style: none; counter-reset: c; }
+  .chk li { position: relative; padding: 1.2mm 0 1.2mm 7mm; border-bottom: .2mm solid var(--stone2); font-size: 8pt; line-height: 1.5; }
+  .chk li::before {
+    counter-increment: c; content: counter(c); position: absolute; left: 0; top: 1.5mm; width: 4.8mm; height: 4.8mm; border-radius: 50%;
+    background: var(--brand); color: #fff; font-size: 7pt; font-weight: 700; text-align: center; line-height: 4.8mm;
+  }
+  .chk li b { font-weight: 700; }
+  .flow ol { list-style: none; }
+  .flow li { display: flex; gap: 2.4mm; padding: 1.1mm 0; }
+  .flow li .s { flex: 0 0 10mm; height: 9mm; background: var(--ink); color: #fff; text-align: center; font-size: 5.8pt; font-weight: 700; line-height: 1.1; display: flex; flex-direction: column; justify-content: center; letter-spacing: .08em; }
+  .flow li .s b { font-family: var(--serif); font-size: 12pt; letter-spacing: 0; }
+  .flow li h4 { font-size: 8.4pt; font-weight: 700; line-height: 1.35; }
+  .flow li p { font-size: 7.4pt; color: var(--sub); line-height: 1.45; }
+  .money { margin-top: 2.4mm; border: .3mm solid var(--brand); background: #fff; padding: 2mm 3mm; }
+  .money h3 { color: var(--brand-ink); margin-bottom: .6mm; }
+  .money p { font-size: 7.8pt; line-height: 1.55; }
+
+  .contact { display: flex; align-items: stretch; margin-top: 4mm; border: .5mm solid var(--ink); }
+  .contact .who { flex: 0 0 52mm; background: var(--ink); color: #fff; padding: 3.4mm 4mm; display: flex; flex-direction: column; justify-content: center; }
+  .contact .who .l { font-size: 7.4pt; letter-spacing: .1em; opacity: .85; }
+  .contact .who .nm { font-family: var(--serif); font-size: 16pt; font-weight: 700; letter-spacing: .14em; line-height: 1.25; margin-top: .8mm; }
+  .contact .who .kana { font-size: 7.6pt; letter-spacing: .2em; opacity: .9; }
+  .contact .who .org { font-size: 7pt; margin-top: 1.4mm; opacity: .85; }
+  .contact .tel { flex: 1; padding: 3.2mm 4.4mm; display: flex; flex-direction: column; justify-content: center; }
+  .contact .tel .lbl { font-size: 7.8pt; font-weight: 700; }
+  .contact .tel a.no { display: flex; align-items: center; gap: 1.8mm; margin-top: .4mm; }
+  .contact .tel a.no svg { width: 6.6mm; height: 6.6mm; }
+  .contact .tel a.no b { font-size: 22pt; font-weight: 900; line-height: 1.05; letter-spacing: .01em; }
+  .contact .tel .hrs { font-size: 7.4pt; color: var(--sub); margin-top: .8mm; }
+  .contact .tel .btns { display: flex; gap: 2mm; margin-top: 1.8mm; }
+  .contact .tel .btns a { font-size: 7.4pt; font-weight: 700; padding: .8mm 2.6mm; border: .3mm solid var(--ink); border-radius: 4mm; }
+  .contact .tel .btns a.pri { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .contact .qr { flex: 0 0 33mm; border-left: .3mm dashed var(--line); text-align: center; padding: 2.4mm 2mm; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .contact .qr img { width: 22mm; height: 22mm; display: block; }
+  .contact .qr .t { font-size: 7pt; font-weight: 700; line-height: 1.3; margin-bottom: 1.2mm; }
+  .contact .qr .s { font-size: 6.4pt; color: var(--sub); line-height: 1.3; margin-top: 1mm; }
+
+  .p4b { top: 178mm; }
+  .outline table { width: 100%; border-collapse: collapse; font-size: 7.2pt; line-height: 1.42; }
+  .outline th, .outline td { border-bottom: .2mm solid var(--line); padding: .7mm 1.6mm; text-align: left; vertical-align: top; }
+  .outline th { width: 22mm; color: var(--sub); font-weight: 700; background: var(--stone); white-space: nowrap; }
+  .outline tr:first-child th, .outline tr:first-child td { border-top: .3mm solid var(--ink); }
+  .outline .rem { margin-top: 1.4mm; font-size: 6.6pt; color: var(--sub); line-height: 1.5; }
+  .company { margin-top: 2.6mm; display: flex; gap: 4mm; align-items: flex-start; font-size: 7pt; line-height: 1.55; color: var(--sub); }
+  .company img { height: 5mm; margin-top: .6mm; }
+  .company b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ================= 1. 表紙 ================= -->
+<section class="page">
+ <header class="abs c-top pad">
+  <img src="img/logo-brand.png" alt="Landix">
+  <div class="r"><b>物件資料</b>2026年11月29日 現在</div>
+ </header>
+ <figure class="abs c-hero">
+  <img src="img/kv-poster.jpg" alt="約29帖のLDK">
+  <span class="cap">LDK（約29.0帖）</span>
+  <div class="badge">個別見学 受付中<small>ご希望の日時でご案内します</small></div>
+ </figure>
+
+ <div class="abs c-title pad">
+  <div class="eyebrow">新築一戸建て ｜ 2026年11月 完成</div>
+  <h1><span class="ku">世田谷区</span><span class="cho">深沢6丁目</span></h1>
+  <p class="catch">駒沢公園の緑を、暮らしの延長に。</p>
+  <p class="lead">第一種低層住居専用地域の静かな住宅街。約50坪の敷地に、延床64坪を超える6LDKが完成しました。約29帖のLDK、LDKとつながるテラス、車2台の地下車庫。広さと光は、写真よりも現地でこそ伝わります。</p>
+ </div>
+
+ <dl class="abs c-facts pad">
+  <div><dt>間取り</dt><dd>6LDK<small>＋WIC・パントリー・備蓄庫</small></dd></div>
+  <div><dt>土地面積</dt><dd class="num">168.07㎡<small>50.84坪</small></dd></div>
+  <div><dt>建物面積</dt><dd class="num">212.15㎡<small>64.17坪（地下車庫含む）</small></dd></div>
+  <div><dt>駐車場</dt><dd>2台<small>地下車庫 約41㎡</small></dd></div>
+  <div><dt>交通</dt><dd>徒歩19分<small>東急田園都市線「桜新町」駅</small></dd></div>
+ </dl>
+
+ <section class="abs c-points">
+  <h3>この家の3つのポイント</h3>
+  <ol>
+   <li><b>1</b><span>約29帖・大判タイル貼りのLDKと、窓を開ければ一体になる吹抜けのテラス。</span></li>
+   <li><b>2</b><span>約41㎡の地下車庫に2台。約14帖の主寝室にはWICと専用シャワールーム。</span></li>
+   <li><b>3</b><span>駒沢オリンピック公園・区立深沢小学校まで、ともに徒歩8分。</span></li>
+  </ol>
+ </section>
+
+ <a class="abs c-cta" href="tel:08054894552">
+  <div class="msg">完成した室内を、ご希望の日時で個別にご案内します。<small>桜新町本店から送迎（現地集合も可）・所要約60分。詳しくは4ページへ。</small></div>
+  <div class="tel"><span class="who">担当 古山 拓輝（こやま ひろき）</span><b class="num">080-5489-4552</b></div>
+ </a>
+
+ <footer class="foot"><span><img src="img/logo-brand.png" alt="">世田谷区深沢6丁目 新築一戸建て ｜ 物件資料</span><span class="pg">01 / 04</span></footer>
+</section>
+
+<!-- ================= 2. 室内 ================= -->
+<section class="page">
+ <div class="abs p2 pad">
+  <div class="sh"><span class="no">01</span><h2>室内のご紹介</h2><span class="en">INTERIOR</span><span class="note">写真の番号は、3ページの間取り図に対応しています。</span></div>
+
+  <div class="row r1">
+   <figure>
+    <div class="g" style="height:70mm"><img src="img/ldk-main.jpg" alt="LDK"><span class="n">1</span></div>
+    <figcaption><b>LDK（約29.0帖）</b>床一面の大判タイルが空間に艶と奥行きを与えます。キッチンを中心に、家族が集まる日も、人を招く日も、ゆとりのある大空間です。</figcaption>
+   </figure>
+  </div>
+  <div class="row r2">
+   <figure>
+    <div class="g"><img src="img/ldk-terrace.jpg" alt="ダイニング・キッチン"><span class="n">2</span></div>
+    <figcaption><b>ダイニング・キッチン</b>キッチンからLDK全体を見渡せる配置。奥の窓の先がテラスです。</figcaption>
+   </figure>
+   <figure>
+    <div class="g"><img src="img/terrace.jpg" alt="テラス"><span class="n">3</span></div>
+    <figcaption><b>LDKとつながるテラス</b>吹抜けのプライベートテラス。窓を開け放てば、LDKと一体の空間になります。</figcaption>
+   </figure>
+  </div>
+  <div class="row r3">
+   <figure>
+    <div class="g"><img src="img/kitchen.jpg" alt="キッチン"><span class="n">4</span></div>
+    <figcaption><b>キッチン</b>石目調の壁面と間接照明が映えるキッチン。</figcaption>
+   </figure>
+   <figure>
+    <div class="g"><img src="img/ldk-tile.jpg" alt="キッチン収納"><span class="n">5</span></div>
+    <figcaption><b>キッチン収納</b>引き出し式の収納。奥にはパントリーも。</figcaption>
+   </figure>
+   <figure>
+    <div class="g"><img src="img/bedroom.jpg" alt="主寝室"><span class="n">6</span></div>
+    <figcaption><b>主寝室（約14.0帖）</b>天井の高い主寝室。WICと専用シャワールーム付き。</figcaption>
+   </figure>
+  </div>
+  <div class="row r4">
+   <figure>
+    <div class="g"><img src="img/garage-render.jpg" alt="地下車庫（完成イメージ）"><span class="n">7</span><span class="ci">完成イメージ</span></div>
+    <figcaption><b>地下車庫（約41㎡・2台）</b>雨風から愛車を守る半地下のビルトインガレージ。道路からの視線にも配慮しています。</figcaption>
+   </figure>
+   <figure>
+    <div class="g"><img src="img/exterior.jpg" alt="外観" style="object-position:50% 60%"><span class="n">8</span></div>
+    <figcaption><b>外観</b>西側公道（約5.8m）と南側（約4m）に接する敷地。2026年11月完成。</figcaption>
+   </figure>
+  </div>
+  <p class="note2">※家具・照明・車両等は販売価格に含まれません。地下車庫の写真は完成イメージです。実際とは異なる場合があります。</p>
+ </div>
+ <footer class="foot"><span><img src="img/logo-brand.png" alt="">世田谷区深沢6丁目 新築一戸建て ｜ 物件資料</span><span class="pg">02 / 04</span></footer>
+</section>
+
+<!-- ================= 3. 間取り・周辺 ================= -->
+<section class="page">
+ <section class="abs p3a pad">
+  <div class="sh"><span class="no">02</span><h2>間取り</h2><span class="en">PLAN ｜ B1F・1F・2F</span></div>
+  <div class="plan-wrap">
+   <div class="plan">
+    <img src="img/floorplan.jpg" alt="間取り図（B1F・1F・2F）">
+    <span class="pm" style="left:63%;top:80%">写真1・2・4・5</span>
+    <span class="pm" style="left:45.5%;top:86%">3</span>
+    <span class="pm" style="left:55%;top:27%">6</span>
+    <span class="pm" style="left:21%;top:76%">7</span>
+   </div>
+   <div class="legend">
+    <ol>
+     <li><span class="k">1F</span><div><h3>約29.0帖のLDK＋吹抜けテラス</h3><p>床一面に大判タイル。テラスとつながる大空間。キッチン奥にパントリー。</p></div></li>
+     <li><span class="k">1F</span><div><h3>洋室・浴室・洗面室・備蓄庫</h3><p>1階の洋室は来客用、書斎、ご両親のお部屋にも。二世帯での暮らしにも対応できる間取り。</p></div></li>
+     <li><span class="k">2F</span><div><h3>主寝室 約14.0帖</h3><p>ウォークインクローゼット（WIC）と専用シャワールーム付き。</p></div></li>
+     <li><span class="k">2F</span><div><h3>洋室 4室</h3><p>約5.4帖・約5.1帖・約4.9帖ほか。お子さまのお部屋や書斎、趣味の部屋に。</p></div></li>
+     <li><span class="k">B1F</span><div><h3>地下車庫 約41㎡・2台</h3><p>建物と一体になった半地下のビルトインガレージ。</p></div></li>
+    </ol>
+    <div class="gloss">図面の英語表記：Bedroom＝洋室／WIC＝ウォークインクローゼット／Sto.＝収納／Stockpile warehouse＝備蓄庫／Powder room＝洗面室／Shoes Clo＝シューズクローク／Void＝吹抜け／J＝帖<br>※図面と現況が異なる場合は現況を優先します。</div>
+   </div>
+  </div>
+ </section>
+
+ <section class="abs p3b pad">
+  <div class="sh"><span class="no">03</span><h2>周辺環境</h2><span class="en">LOCATION</span><span class="note">公園と学校が、徒歩10分圏内に。</span></div>
+  <div class="area">
+   <div class="map">
+    <img src="img/area-map.png" alt="周辺地図">
+    <div class="acc">
+     <h3>交通</h3>
+     <p>東急田園都市線「桜新町」駅 徒歩19分<br>東急田園都市線「駒沢大学」駅 徒歩22分<br>東急大井町線「等々力」駅 徒歩25分</p>
+     <p class="s">駅から距離のある立地のため、ご見学時は桜新町本店から社用車でご案内します。</p>
+    </div>
+   </div>
+   <div class="fac">
+    <figure><div class="g"><img src="img/park-portal.jpg" alt="駒沢オリンピック公園"></div><figcaption><b>駒沢オリンピック公園</b>徒歩8分</figcaption></figure>
+    <figure><div class="g"><img src="img/sch-fukasawa-e.jpg" alt="区立深沢小学校"></div><figcaption><b>区立深沢小学校</b>徒歩8分（583m）</figcaption></figure>
+    <figure><div class="g"><img src="img/sch-fukasawa-j.jpg" alt="区立深沢中学校"></div><figcaption><b>区立深沢中学校</b>徒歩9分（694m）</figcaption></figure>
+    <figure><div class="g"><img src="img/summit.jpg" alt="サミットストア深沢不動前店"></div><figcaption><b>サミットストア深沢不動前店</b>徒歩6分（463m）</figcaption></figure>
+    <figure><div class="g"><img src="img/st-sakurashinmachi.jpg" alt="桜新町駅"></div><figcaption><b>桜新町駅</b>徒歩19分</figcaption></figure>
+    <figure><div class="g"><img src="img/st-komazawadaigaku.jpg" alt="駒沢大学駅"></div><figcaption><b>駒沢大学駅</b>徒歩22分</figcaption></figure>
+   </div>
+  </div>
+  <p class="lead2" style="margin-top:2.4mm">このほか、区立三島幼稚園 徒歩6分（433m）、区立深沢図書館 徒歩6分（430m）。</p>
+ </section>
+ <footer class="foot"><span><img src="img/logo-brand.png" alt="">世田谷区深沢6丁目 新築一戸建て ｜ 物件資料</span><span class="pg">03 / 04</span></footer>
+</section>
+
+<!-- ================= 4. 個別見学のご案内・物件概要 ================= -->
+<section class="page">
+ <section class="abs p4a pad">
+  <div class="sh"><span class="no">04</span><h2>個別見学のご案内</h2><span class="en">VIEWING</span></div>
+  <div class="invite">
+   <p class="big">完成した室内を、<em>ご希望の日時で個別に</em>ご案内します。</p>
+   <p class="sub">ご見学は予約制です。ほかのお客さまと重ならないよう、1組ずつご案内します。購入を決めていない、情報収集の段階の方も歓迎しています。</p>
+  </div>
+  <div class="cols">
+   <div class="chk">
+    <h3>現地で確かめていただきたい5つのこと</h3>
+    <ol>
+     <li><b>約29帖のLDKの広さと、天井の高さ。</b>写真では伝わりにくい部分です。</li>
+     <li><b>テラスからの光と抜け。</b>南側が通路のため、角地のような明るさがあります。</li>
+     <li><b>大判タイルや石目調の壁の質感。</b>手で触れてご確認ください。</li>
+     <li><b>地下車庫への車の出し入れ。</b>前面は西側公道 約5.8mです。</li>
+     <li><b>周辺の静けさと、駒沢公園までの道のり。</b>第一種低層住居専用地域の住宅街です。</li>
+    </ol>
+   </div>
+   <div>
+    <div class="flow">
+     <h3>ご見学の流れ（所要 約60分）</h3>
+     <ol>
+      <li><div class="s">STEP<b>1</b></div><div><h4>お申し込み</h4><p>お電話、またはQRコードのメールで、ご希望の日時をお知らせください。</p></div></li>
+      <li><div class="s">STEP<b>2</b></div><div><h4>日程確定のご連絡</h4><p>担当の古山から、ご予約確定をご連絡します。</p></div></li>
+      <li><div class="s">STEP<b>3</b></div><div><h4>ご見学当日</h4><p>桜新町本店に集合後、社用車で現地へ（現地集合も可）。送迎車にはチャイルドシートもご用意しています。</p></div></li>
+     </ol>
+    </div>
+    <div class="money">
+     <h3>価格・諸費用・資金計画は、担当がご説明します</h3>
+     <p>ご予算に合わせた資金計画や、今のお住まいの売却・住み替えのご相談も、ご見学とあわせて承ります。</p>
+    </div>
+   </div>
+  </div>
+
+  <div class="contact">
+   <div class="who">
+    <span class="l">見学のご予約・お問い合わせ</span>
+    <span class="nm">古山 拓輝</span>
+    <span class="kana">こやま ひろき</span>
+    <span class="org">株式会社ランディックス 桜新町本店</span>
+   </div>
+   <div class="tel">
+    <span class="lbl">担当直通（携帯）</span>
+    <a class="no" href="tel:08054894552"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fe3500"/><path fill="#fff" d="M9.1 6.3l1.6 2.6c.3.5.2 1.1-.2 1.5l-.9.8c.6 1.4 1.8 2.6 3.2 3.2l.8-.9c.4-.4 1-.5 1.5-.2l2.6 1.6c.5.3.7.9.4 1.4l-.8 1.4c-.4.7-1.2 1-2 .8-3.7-1-6.6-3.9-7.6-7.6-.2-.8.1-1.6.8-2l1.4-.8c.5-.3 1.1-.1 1.4.4z"/></svg><b class="num">080-5489-4552</b></a>
+    <span class="hrs">受付時間 9:30〜18:30 ／ 火・水曜定休（年末年始を除く）　店舗 03-3427-7711</span>
+    <div class="btns">
+     <a class="pri" href="tel:08054894552">電話をかける</a>
+     <a href="mailto:h-koyama@landix.jp?subject=%E6%B7%B1%E6%B2%A26%E4%B8%81%E7%9B%AE%20%E8%A6%8B%E5%AD%A6%E4%BA%88%E7%B4%84%EF%BC%88%E8%B3%87%E6%96%99%EF%BC%89&amp;body=%E3%81%8A%E5%90%8D%E5%89%8D%EF%BC%9A%0A%E3%81%94%E5%B8%8C%E6%9C%9B%E6%97%A5%E6%99%82%EF%BC%9A%0A%E3%81%8A%E9%9B%BB%E8%A9%B1%E7%95%AA%E5%8F%B7%EF%BC%9A%0A">メールで予約する</a>
+    </div>
+   </div>
+   <div class="qr">
+    <span class="t">スマホで読み取って<br>メールで予約（24時間）</span>
+    <img src="img/qr-mail.svg" alt="担当 古山宛ての見学予約メールのQRコード">
+    <span class="s">古山宛のメールが開きます</span>
+   </div>
+  </div>
+ </section>
+
+ <section class="abs p4b pad">
+  <div class="sh"><span class="no">05</span><h2>物件概要</h2><span class="en">OUTLINE</span></div>
+  <div class="outline">
+   <table>
+    <tr><th>物件種別</th><td>新築一戸建て</td><th>間取り</th><td>6LDK</td></tr>
+    <tr><th>所在地</th><td>東京都世田谷区深沢6丁目（詳細はご予約後にご案内）</td><th>完成</th><td>2026年11月</td></tr>
+    <tr><th>交通</th><td colspan="3">東急田園都市線「桜新町」駅 徒歩19分、同線「駒沢大学」駅 徒歩22分、東急大井町線「等々力」駅 徒歩25分</td></tr>
+    <tr><th>土地面積</th><td class="num">168.07㎡（50.84坪）</td><th>建物面積</th><td class="num">212.15㎡（64.17坪）うち地下車庫41.37㎡</td></tr>
+    <tr><th>土地権利</th><td>所有権　地目：宅地</td><th>構造</th><td>木造2階・地下1階建（一部RC造）</td></tr>
+    <tr><th>用途地域</th><td>第一種低層住居専用地域</td><th>建ぺい率／容積率</th><td>50％／100％</td></tr>
+    <tr><th>高度地区・防火</th><td>第一種高度地区／準防火地域</td><th>駐車場</th><td>地下車庫2台</td></tr>
+    <tr><th>接道</th><td>西側公道 約5.8m、南側 約4m</td><th>私道負担</th><td>なし（セットバックなし）</td></tr>
+    <tr><th>設備</th><td>公共水道・公共下水・都市ガス</td><th>現況・引渡し</th><td>完成済 ／ 引渡し相談</td></tr>
+    <tr><th>価格</th><td>担当よりご案内します</td><th>取引態様</th><td>販売提携（媒介）</td></tr>
+   </table>
+   <p class="rem">※徒歩分数は道路距離80m＝1分で算出（端数切り上げ）。※図面と現況が異なる場合は現況を優先します。※本資料の情報は2026年11月29日時点のものです。</p>
+  </div>
+  <div class="company">
+   <img src="img/logo-brand.png" alt="Landix">
+   <div><b>株式会社ランディックス</b>　宅地建物取引業 東京都知事（5）第081306号　(公社)全日本不動産協会東京都本部会員／(公社)首都圏不動産公正取引協議会加盟<br>
+   桜新町本店：東京都世田谷区新町3-22-2　TEL 03-3427-7711　／　渋谷本社：東京都渋谷区渋谷1-7-7 住友不動産青山通ビル</div>
+  </div>
+ </section>
+ <footer class="foot"><span><img src="img/logo-brand.png" alt="">世田谷区深沢6丁目 新築一戸建て ｜ 物件資料</span><span class="pg">04 / 04</span></footer>
+</section>
+
+</body>
+</html>

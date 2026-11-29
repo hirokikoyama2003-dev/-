@@ -8,3 +8,8 @@ flyer/img/*.png
 
 # 生成物（PDF・プレビュー）
 output/
+
+# 物件資料（資料請求用PDF）の素材・生成物
+shiryo/src-img/
+shiryo/img/*.jpg
+shiryo/img/*.png
