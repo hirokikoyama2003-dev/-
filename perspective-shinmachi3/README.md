@@ -70,7 +70,14 @@ python tools/scene.py -- w=2400 h=1300 s=256 fill=550 skyel=-1.7 out=render.png 
 python3 tools/post.py render.png shinmachi3_AB_dusk --caption
 ```
 
-主な引数：`fill=`（2棟への補助光の強さ・W。0で無し）、`skyel=`（太陽の高度・度。0に近いほど空が明るい）、`s=`（サンプル数）、`ev=`（露出）、`cam=main|front|wide`（カメラ）、`clay=1`（形状確認用の白模型）、`time=day`（昼景の試し）、`border=x0,x1,y0,y1`（画面の一部だけレンダリングして確認。0〜1、下端が0）。
+主な引数：`fill=`（2棟への補助光の強さ・W。0で無し）、`skyel=`（太陽の高度・度。0に近いほど空が明るい）、`s=`（サンプル数）、`ev=`（露出）、`cam=main|front|wide`（カメラ）、`clay=1`（形状確認用の白模型）、`time=day`（昼景の試し）、`border=x0,x1,y0,y1`（画面の一部だけレンダリングして確認。0〜1、下端が0）、
+`loft=0`（ロフトなし）、`sensor=` `sx=` `sy=`（画角とレンズシフト。別の縦横比で建物の大きさをそろえる用）。
+
+4:3（2016×1512）で書き出す場合（ロフトなし）:
+
+```bash
+python tools/scene.py -- w=2016 h=1512 s=256 fill=550 skyel=-1.7 loft=0 sensor=28.08 sx=0.0267 sy=0.192 out=render_43.png car=<車の glb>
+```
 
 ## クレジット
 
