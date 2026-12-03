@@ -1392,6 +1392,10 @@ def build_nb_south(M):
     nb_window([main], 'nbS_w2W', 'W', XW, -3.95, -2.95, 4.25, 5.15, M, frame='nb_sash_d', light='on')
     nb_window([main], 'nbS_slitW', 'W', XW, -2.42, -2.22, 3.2, 5.0, M, frame='nb_sash_d', kind='frost', light='dim')
     fbox('nbS_wlamp', 'W', XW, -2.0, -1.93, -0.09, 0.0, 2.1, 2.3, M['nb_lamp'])
+    # 西面の奥側（斜めのアングルで見える）: 1F 腰窓（雨戸ボックス付き・薄明かり）、2F 引違い、1F すりガラスの小窓
+    nb_window([main], 'nbS_w1W', 'W', XW, -6.7, -5.1, 0.95, 2.05, M, frame='nb_sash_d', light='dim', shutter_box=True)
+    nb_window([main], 'nbS_w2W2', 'W', XW, -7.9, -6.6, 4.5, 5.45, M, frame='nb_sash_d')
+    nb_window([main], 'nbS_w1Wf', 'W', XW, -3.7, -3.1, 1.3, 2.0, M, frame='nb_sash_d', kind='frost')
 
 
 def build_neighbors(M):
@@ -1555,6 +1559,7 @@ CAMERAS = {
     'main': ((-15.5, 3.6, 1.5), (0.0, 5.45), 34.0, 0.152),
     'front': ((-15.5, 5.35, 1.5), (0.0, 5.35), 30.0, 0.155),
     'wide': ((-11.0, 2.6, 1.5), (0.0, 5.6), 24.0, 0.16),
+    'nw': ((-12.1, 12.4, 1.5), (0.0, 5.4), 36.0, 0.156),      # 北西から斜め（A区画を手前に）
 }
 
 
