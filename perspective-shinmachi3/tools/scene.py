@@ -977,9 +977,34 @@ def build_house(name, ox, oy, M, scheme):
         ob = bpy.data.objects.new(f'{name}_pend{i}', me); link(ob); ob.parent = R
         ob.location = (px, 1.35, FL2 + 1.65)
         point_light(f'{name}_L_pend{i}', (px, 1.35, FL2 + 1.65), 12, 2700, 0.1, R)
+    # ロフト（南側の高い天井の下。窓から少し下げ、窓越しに床の縁と手すりが見える）
+    LX0, LX1, LY1, LZ = 0.75, 3.35, 1.85, 5.5
+    B('loft_slab', LX0, LX1, T, LY1, LZ - 0.12, LZ - 0.015, mat=M['white'])
+    B('loft_floor', LX0, LX1, T, LY1, LZ - 0.015, LZ, mat=M['floor_oak'])
+    RH = 0.68                                   # 手すり高さ（北端の天井高 約0.73m に収める）
+    y = T + 0.08; i = 0
+    while y < LY1 - 0.03:
+        B(f'loft_bal_w{i}', LX0 + 0.004, LX0 + 0.016, y, y + 0.012, LZ, LZ + RH, mat=md)
+        y += 0.11; i += 1
+    x = LX0 + 0.08; i = 0
+    while x < LX1 - 0.03:
+        B(f'loft_bal_n{i}', x, x + 0.012, LY1 - 0.016, LY1 - 0.004, LZ, LZ + RH, mat=md)
+        x += 0.11; i += 1
+    B('loft_rail_w', LX0, LX0 + 0.04, T, LY1, LZ + RH, LZ + RH + 0.03, mat=md)
+    B('loft_rail_n', LX0, LX1, LY1 - 0.04, LY1, LZ + RH, LZ + RH + 0.03, mat=md)
+    # 固定はしご（東端）
+    for yy in (0.4, 0.82):
+        B(f'loft_ladder_r{yy}', LX1 + 0.02, LX1 + 0.06, yy, yy + 0.03, FL2, LZ + 0.55, mat=md)
+    zz = FL2 + 0.3; i = 0
+    while zz < LZ + 0.3:
+        B(f'loft_ladder_s{i}', LX1 + 0.025, LX1 + 0.055, 0.43, 0.82, zz, zz + 0.025, mat=md)
+        zz += 0.28; i += 1
+    point_light(f'{name}_L_loft', (2.1, 0.85, LZ + 0.5), 9, 2700, 0.08, R)
+    area_light(f'{name}_L_underloft', (2.05, (T + LY1) / 2, LZ - 0.13), (0, 0, -1), 2.3, 1.4, 55, 2800, parent=R)
     for i, (dx, dy) in enumerate(((1.2, 1.2), (1.2, 2.9), (2.6, 1.2), (2.6, 2.9), (4.2, 1.3), (7.5, 1.7))):
-        disc(f'{name}_ldk_dl{i}', (dx, dy, zu(dy) - 0.025), 0.045, M['downlight'], R)
-    area_light(f'{name}_L_ldk1', (1.8, 2.0, zu(2.0) - 0.15), (0, 0, -1), 2.2, 2.6, 170, 2800, parent=R)
+        dz = LZ - 0.122 if (LX0 < dx < LX1 and dy < LY1) else zu(dy) - 0.025
+        disc(f'{name}_ldk_dl{i}', (dx, dy, dz), 0.045, M['downlight'], R)
+    area_light(f'{name}_L_ldk1', (1.8, 2.75, zu(2.75) - 0.12), (0, 0, -1), 2.2, 1.7, 150, 2800, parent=R)
     area_light(f'{name}_L_ldk2', (5.8, 1.8, zu(1.8) - 0.15), (0, 0, -1), 2.2, 2.6, 120, 2800, parent=R)
     area_light(f'{name}_L_ldk3', (8.6, 2.0, FL2 + 1.4), (-1, 0, 0), 1.6, 1.2, 40, 2800, parent=R)
     # フロアランプ（窓際）
