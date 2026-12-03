@@ -26,6 +26,7 @@ TIME = A.get('time', 'dusk')
 CL_LO = float(A.get('cl_lo', '0.38')); CL_HI = float(A.get('cl_hi', '0.7')); CL_SZ = float(A.get('cl_sz', '6.0'))
 BLEND = A.get('blend', '')
 SKYONLY = A.get('skyonly', '0') == '1'
+FILL = float(A.get('fill', '0')); SKY_EL = float(A.get('skyel', '-2.2'))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -243,7 +244,7 @@ def mat_ribbed(name, color, pitch=0.12):
     return m
 
 
-def mat_stone_tile(name, c1, c2, mortar=(0.1, 0.1, 0.1), w=0.6, h=0.15, rough=0.75):
+def mat_stone_tile(name, c1, c2, mortar=(0.1, 0.1, 0.1), w=0.6, h=0.15, rough=0.75, offset=0.5, mortar_size=0.006):
     """割肌調の横長タイル。前面 (y,z)・側面 (x,z) どちらでも横目地になるよう (x+y, z) を使う"""
     m, nt, out = new_mat(name)
     tc = texco(nt)
@@ -252,11 +253,11 @@ def mat_stone_tile(name, c1, c2, mortar=(0.1, 0.1, 0.1), w=0.6, h=0.15, rough=0.
     cmb = nt.nodes.new('ShaderNodeCombineXYZ')
     nt.links.new(u, cmb.inputs[0]); nt.links.new(sep.outputs[2], cmb.inputs[1])
     br = nt.nodes.new('ShaderNodeTexBrick')
-    br.offset = 0.5; br.offset_frequency = 2
+    br.offset = offset; br.offset_frequency = 2
     br.inputs['Scale'].default_value = 1.0
     br.inputs['Brick Width'].default_value = w
     br.inputs['Row Height'].default_value = h
-    br.inputs['Mortar Size'].default_value = 0.006
+    br.inputs['Mortar Size'].default_value = mortar_size
     br.inputs['Mortar Smooth'].default_value = 0.2
     br.inputs['Color1'].default_value = (*c1, 1)
     br.inputs['Color2'].default_value = (*c2, 1)
@@ -451,10 +452,10 @@ def mat_leaf(name, c_dark, c_light, trans=0.35, rough=0.45):
 
 def build_materials():
     M = {}
-    M['plaster_w'] = mat_plaster('plaster_white', (0.70, 0.665, 0.61))
-    M['ribbed_c'] = mat_ribbed('ribbed_charcoal', (0.05, 0.05, 0.052))
+    M['plaster_w'] = mat_plaster('plaster_white', (0.76, 0.72, 0.66))
+    M['ribbed_c'] = mat_ribbed('ribbed_charcoal', (0.075, 0.075, 0.078))
     M['stone_l'] = mat_stone_tile('stone_light', (0.36, 0.34, 0.31), (0.27, 0.255, 0.235), (0.16, 0.15, 0.14))
-    M['stone_d'] = mat_stone_tile('stone_dark', (0.105, 0.1, 0.095), (0.07, 0.068, 0.065), (0.04, 0.04, 0.04))
+    M['stone_d'] = mat_stone_tile('stone_dark', (0.15, 0.143, 0.135), (0.105, 0.1, 0.095), (0.05, 0.05, 0.05))
     M['oak'] = mat_wood('oak', (0.55, 0.36, 0.2), (0.33, 0.19, 0.09), 'X')
     M['oak_y'] = mat_wood('oak_y', (0.55, 0.36, 0.2), (0.33, 0.19, 0.09), 'Y')
     M['oak_z'] = mat_wood('oak_z', (0.5, 0.32, 0.17), (0.28, 0.16, 0.075), 'Z')
@@ -502,6 +503,19 @@ def build_materials():
     M['downlight'] = mat_emit('downlight', 3000, 25.0)
     M['sign'] = mat_emit('sign_panel', 3200, 2.5)
     M['car_dark'] = mat_simple('rubber', (0.02, 0.02, 0.02), 0.6)
+    # 現地写真に合わせた周辺
+    M['nb_cream'] = mat_plaster('nb_cream', (0.5, 0.44, 0.31), 0.03)
+    M['nb_brown'] = mat_plaster('nb_brown', (0.17, 0.12, 0.085), 0.03)
+    M['nb_white'] = mat_plaster('nb_white', (0.55, 0.535, 0.5), 0.03)
+    M['nb_fascia'] = mat_simple('nb_fascia', (0.06, 0.06, 0.065), 0.5, 0.3)
+    M['nb_tile'] = mat_stone_tile('nb_tile', (0.55, 0.55, 0.54), (0.52, 0.52, 0.51), (0.3, 0.3, 0.3), 0.23, 0.23, 0.4, 0.0, 0.03)
+    M['pc_fence'] = mat_stone_tile('pc_fence', (0.3, 0.29, 0.27), (0.27, 0.26, 0.245), (0.16, 0.155, 0.15), 1.8, 0.3, 0.9, 0.0, 0.012)
+    M['block_light'] = mat_stone_tile('block_light', (0.48, 0.475, 0.46), (0.43, 0.425, 0.41), (0.33, 0.33, 0.32), 0.4, 0.2, 0.85, 0.5, 0.02)
+    M['retaining'] = mat_concrete('retaining', (0.5, 0.5, 0.48), 0.85, brush=False)
+    M['slat_black'] = mat_simple('slat_black', (0.018, 0.02, 0.026), 0.45, 0.6)
+    M['nb_louver'] = mat_simple('nb_louver', (0.12, 0.07, 0.045), 0.6)
+    M['mesh_white'] = mat_simple('mesh_white', (0.6, 0.6, 0.6), 0.4, 0.5)
+    M['ac_unit'] = mat_simple('ac_unit', (0.45, 0.44, 0.42), 0.6)
     return M
 
 # ------------------------------------------------------------------ lights
@@ -979,14 +993,33 @@ def build_site(M):
     # 中央の植栽帯
     box('bed_mid_edge', 0.02, 0.06, OY_B + W + 0.02, OY_A - 0.02, 0.0, 0.08, M['curb'])
     box('bed_mid_soil', 0.06, OX + 0.4, OY_B + W + 0.02, OY_A - 0.02, 0.0, 0.05, M['soil'])
-    # 隣地境界（ブロック塀 + アルミフェンス）
-    for yy, nm in ((LOT_A[1] + 0.06, 'N'), (-0.06, 'S')):
-        box(f'block_{nm}', 1.2, DEPTH, yy - 0.06, yy + 0.06, 0.0, 0.6, M['block'])
-        x = 1.2
-        while x < DEPTH:
-            box(f'fence_{nm}_{x:.2f}', x, x + 0.03, yy - 0.02, yy + 0.02, 0.6, 1.6, M['metal_d'])
-            x += 0.1
-        box(f'fence_rail_{nm}', 1.2, DEPTH, yy - 0.025, yy + 0.025, 1.58, 1.62, M['metal_d'])
+    # 北側境界: 古いコンクリート塀（PC板・柱）
+    yy = LOT_A[1] + 0.06
+    box('pcwall_N', 1.0, DEPTH, yy - 0.03, yy + 0.03, 0.0, 1.55, M['pc_fence'])
+    x = 1.0
+    while x <= DEPTH + 0.01:
+        box(f'pcpost_N_{x:.1f}', x - 0.06, x + 0.06, yy - 0.06, yy + 0.06, 0.0, 1.62, M['pc_fence'])
+        x += 1.8
+    # 南側境界: ブロック塀4段 + 黒の横格子フェンス
+    yy = -0.08
+    box('block_S', 0.4, DEPTH, yy - 0.06, yy + 0.06, 0.0, 0.8, M['block_light'])
+    z = 0.86
+    while z < 2.0:
+        box(f'slat_S_{z:.2f}', 0.4, DEPTH, yy - 0.012, yy + 0.012, z, z + 0.085, M['slat_black'])
+        z += 0.105
+    x = 0.4
+    while x <= DEPTH:
+        box(f'slatpost_S_{x:.1f}', x, x + 0.05, yy - 0.025, yy + 0.025, 0.8, 2.0, M['slat_black'])
+        x += 2.0
+    # 奥: 擁壁 + 白メッシュフェンス（隣地が一段高い）
+    box('retaining_E', DEPTH, DEPTH + 0.2, -6, 16, 0.0, 1.15, M['retaining'])
+    box('raised_ground_E', DEPTH + 0.2, 45, -12, 22, 0.0, 1.15, M['ground'])
+    for z in (1.2, 1.55, 1.9):
+        box(f'mesh_rail_{z}', DEPTH + 0.05, DEPTH + 0.08, -6, 16, z, z + 0.03, M['mesh_white'])
+    y = -6.0
+    while y < 16:
+        box(f'mesh_bar_{y:.1f}', DEPTH + 0.055, DEPTH + 0.075, y, y + 0.012, 1.15, 1.93, M['mesh_white'])
+        y += 0.1
 
 
 def window_grid(name, plane, axis_pos, u_range, z_levels, w, h, mat_dark, mat_glow, rng, glow_p=0.35, normal='-Y'):
@@ -1004,23 +1037,63 @@ def window_grid(name, plane, axis_pos, u_range, z_levels, w, h, mat_dark, mat_gl
                 box(f'{name}_w{zi}_{i}', axis_pos - 0.03, axis_pos - 0.01, u - w / 2, u + w / 2, z, z + h, mat)
 
 
+def win(name, plane, pos, u0, u1, z0, z1, M, kind='dark'):
+    """隣家の窓: plane='S' は y=pos の南向き面、'N' は北向き面、'W' は x=pos の西向き面"""
+    mat = {'dark': M['n_win'], 'lit': M['n_glow'], 'dim': M['n_glow2'], 'louver': M['nb_louver']}[kind]
+    if plane == 'S':
+        box(name, u0, u1, pos - 0.04, pos - 0.01, z0, z1, mat)
+        box(name + '_f', u0 - 0.04, u1 + 0.04, pos - 0.05, pos - 0.035, z0 - 0.04, z0, M['mesh_white'])
+    elif plane == 'N':
+        box(name, u0, u1, pos + 0.01, pos + 0.04, z0, z1, mat)
+        box(name + '_f', u0 - 0.04, u1 + 0.04, pos + 0.035, pos + 0.05, z0 - 0.04, z0, M['mesh_white'])
+    else:
+        box(name, pos - 0.04, pos - 0.01, u0, u1, z0, z1, mat)
+
+
 def build_neighbors(M):
-    rng = random.Random(7)
-    # 北隣（3階建・白）
-    box('nbN', 3.2, 12.5, 11.4, 18.5, 0, 9.0, M['n_white'])
-    box('nbN_par', 3.15, 12.55, 11.35, 18.55, 9.0, 9.25, M['n_white'])
-    window_grid('nbN_s', 'Y', 11.4, (3.6, 12.0, 5), [0.9, 3.9, 6.8], 0.9, 1.2, M['n_win'], M['n_glow'], rng, 0.4)
-    window_grid('nbN_w', 'X', 3.2, (11.8, 18.0, 3), [0.9, 3.9, 6.8], 0.8, 1.3, M['n_win'], M['n_glow2'], rng, 0.35)
-    box('nbN_balc', 2.7, 3.2, 13.0, 16.5, 3.6, 3.75, M['n_white'])
-    box('nbN_balc_w', 2.7, 2.75, 13.0, 16.5, 3.75, 4.75, M['n_white'])
-    # 南隣（3階建・ベージュ）
-    box('nbS', 3.4, 12.0, -7.8, -1.2, 0, 8.4, M['n_beige'])
-    box('nbS_roof', 3.2, 12.2, -8.0, -1.0, 8.4, 8.6, M['n_gray'])
-    window_grid('nbS_n', 'Y', -1.2, (3.8, 11.6, 5), [1.0, 3.9, 6.4], 0.8, 1.1, M['n_win'], M['n_glow'], rng, 0.3, normal='+Y')
-    window_grid('nbS_w', 'X', 3.4, (-7.4, -1.6, 3), [1.0, 3.9, 6.4], 0.9, 1.2, M['n_win'], M['n_glow2'], rng, 0.45)
-    # 奥のアパート（2階建）
-    box('nbE', 17.5, 27, -6, 17, 0, 6.6, M['n_gray'])
-    window_grid('nbE_w', 'X', 17.5, (-5, 16, 9), [0.9, 3.7], 1.1, 1.2, M['n_win'], M['n_glow2'], rng, 0.5)
+    # 北隣: 3階建・クリーム（正面左にブラウンの張り出し）。1Fは駐車スペースで後退
+    y0, y1 = 11.45, 18.2
+    box('nbN_low', 5.2, 12.0, y0, y1, 0, 2.9, M['nb_cream'])
+    box('nbN_up', 1.4, 12.0, y0, y1, 2.9, 9.0, M['nb_cream'])
+    box('nbN_brown', 1.0, 1.4, 14.6, y1, 2.9, 4.3, M['nb_brown'])
+    box('nbN_fascia', 1.3, 12.1, y0 - 0.1, y1 + 0.1, 9.0, 9.18, M['nb_fascia'])
+    box('nbN_gate', 5.1, 5.2, y0 + 0.4, y1 - 0.4, 0.0, 1.6, M['slat_black'])
+    box('nbN_pipe', 1.45, 1.53, y0 - 0.1, y0 - 0.02, 0.0, 9.0, M['mesh_white'])
+    win('nbN_v3', 'S', y0, 2.0, 2.5, 7.3, 7.9, M, 'louver')
+    win('nbN_w3', 'S', y0, 4.0, 5.4, 6.4, 7.6, M, 'dim')
+    win('nbN_w2', 'S', y0, 4.2, 5.6, 3.6, 4.8, M, 'lit')
+    win('nbN_w2b', 'S', y0, 8.2, 9.0, 3.8, 4.6, M, 'dark')
+    win('nbN_w1', 'S', y0, 6.4, 7.2, 1.2, 1.8, M, 'dark')
+    win('nbN_wW3', 'W', 1.4, 12.0, 13.4, 6.4, 7.6, M, 'dark')
+    win('nbN_wW2', 'W', 1.0, 15.2, 16.8, 3.0, 4.0, M, 'lit')
+    box('nbN_ac', 7.6, 8.4, y0 - 0.32, y0, 0.0, 0.62, M['ac_unit'])
+    # 南隣: 2階建・白（こちら側に軒樋、南へ上がる片流れ）
+    y0, y1 = -9.0, -1.9
+    box('nbS_body', 2.4, 13.0, y0, y1, 0, 6.5, M['nb_white'])
+    prism_x('nbS_roof', [(y0 - 0.3, 8.2), (y1 + 0.3, 6.5), (y1 + 0.3, 6.7), (y0 - 0.3, 8.4)], 2.2, 13.2, M['nb_fascia'])
+    box('nbS_gutter', 2.2, 13.2, y1 + 0.18, y1 + 0.32, 6.35, 6.55, M['nb_fascia'])
+    prism_x('nbS_gable_fill', [(y0, 6.5), (y1, 6.5), (y0, 8.2)], 2.4, 13.0, M['nb_white'])
+    for i, xx in enumerate((4.2, 8.6, 11.0)):
+        win(f'nbS_slit{i}', 'N', y1, xx, xx + 0.18, 3.6, 5.4, M, 'dim' if i == 1 else 'dark')
+    win('nbS_w1', 'N', y1, 6.0, 7.4, 1.0, 2.1, M, 'dark')
+    win('nbS_wW', 'W', 2.4, -5.0, -3.6, 3.8, 5.0, M, 'lit')
+    box('nbS_ac', 5.0, 5.8, y1, y1 + 0.32, 0.0, 0.62, M['ac_unit'])
+    # 奥: 白タイル張りの2階建アパート（一段高い敷地）
+    g = 1.15
+    box('nbE', 16.6, 26.0, -1.5, 12.5, g, g + 6.3, M['nb_tile'])
+    box('nbE_par', 16.5, 26.1, -1.6, 12.6, g + 6.3, g + 6.55, M['nb_tile'])
+    box('nbE_balc', 16.0, 16.6, 8.5, 12.5, g + 3.1, g + 3.25, M['nb_tile'])
+    box('nbE_balc_w', 16.0, 16.05, 8.5, 12.5, g + 3.25, g + 4.25, M['nb_tile'])
+    win('nbE_w2a', 'W', 16.6, 2.0, 3.0, g + 4.0, g + 5.0, M, 'louver')
+    win('nbE_w2b', 'W', 16.6, 5.5, 6.8, g + 4.0, g + 5.1, M, 'lit')
+    win('nbE_w1a', 'W', 16.6, 2.0, 3.2, g + 1.0, g + 1.9, M, 'dark')
+    win('nbE_w1b', 'W', 16.6, 5.5, 6.8, g + 1.0, g + 1.9, M, 'dim')
+    win('nbE_w2c', 'W', 16.0, 9.0, 10.5, g + 3.3, g + 5.4, M, 'dim')
+    box('nbE_ant', 21.0, 21.05, 4.0, 4.05, g + 6.55, g + 8.0, M['nb_fascia'])
+    # 北東の古い2階建（ベージュのサイディング、切妻）
+    box('nbNE', 14.2, 21.5, 13.2, 19.5, 0, 5.6, M['n_beige'])
+    prism_x('nbNE_roof', [(13.0, 5.6), (19.7, 5.6), (16.35, 7.4)], 14.0, 21.7, M['n_gray'])
+    box('nbNE_balc', 13.7, 14.2, 14.0, 17.5, 3.2, 4.2, M['slat_black'])
     # 遠景の屋根並み
     for i, (y0, y1, h, x0) in enumerate(((-30, -12, 7.5, 6), (20, 34, 8.2, 4), (-12, -6, 6.0, 30), (16, 26, 9.5, 30))):
         box(f'far{i}', x0, x0 + 10, y0, y1, 0, h, M['n_gray'])
@@ -1084,6 +1157,24 @@ def import_car(M, path, front_x, center_y):
                     n.inputs['Coat Roughness'].default_value = 0.02
     return rig
 
+
+
+def add_facade_fill(power):
+    """2棟の正面だけに当てる補助光（ライトリンクで隣家・空には効かせない）"""
+    coll = bpy.data.collections.new('houses'); COL.children.link(coll)
+    roots = [bpy.data.objects[n] for n in ('A', 'B') if n in bpy.data.objects]
+    for o in bpy.data.objects:
+        p = o.parent
+        while p is not None and p not in roots:
+            p = p.parent
+        if (p in roots or o in roots) and o.type == 'MESH':
+            coll.objects.link(o)
+    lt = area_light('L_facade_fill', (-20.0, 5.4, 7.0), (20.0, 0.0, -3.5), 16.0, 9.0, power, 4600)
+    lt.data.spread = math.radians(60)
+    lt.visible_glossy = False; lt.visible_transmission = False; lt.visible_volume_scatter = False
+    lt.light_linking.receiver_collection = coll
+    return lt
+
 # ------------------------------------------------------------------ world / camera / render
 
 def build_world():
@@ -1098,7 +1189,7 @@ def build_world():
         sky.sun_elevation = math.radians(28); sky.sun_rotation = math.radians(235)
         strength = 0.35
     else:
-        sky.sun_elevation = math.radians(-2.2); sky.sun_rotation = math.radians(235)
+        sky.sun_elevation = math.radians(SKY_EL); sky.sun_rotation = math.radians(235)
         strength = 1.0
     try:
         sky.sun_disc = False
@@ -1212,6 +1303,8 @@ if not SKYONLY:
     build_vegetation(M)
 if not SKYONLY and CAR_PATH and os.path.exists(CAR_PATH):
     import_car(M, CAR_PATH, OX + 0.12, OY_A + (GAR_Y0 + GAR_Y1) / 2)
+if FILL > 0 and not SKYONLY:
+    add_facade_fill(FILL)
 if TIME == 'day':
     for o in bpy.data.objects:
         if o.type == 'LIGHT':
