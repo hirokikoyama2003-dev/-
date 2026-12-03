@@ -10,6 +10,17 @@
 | `shinmachi3_AB_dusk_clean.jpg` | 同じパースの注記なし版（チラシに配置して注記を別に入れる場合用） |
 | `tools/scene.py` | Blender（Cycles）で3Dモデル・照明・カメラを組み、レンダリングするスクリプト |
 | `tools/post.py` | 仕上げ（グロー・色調補正・周辺減光・シャープ・注記）のスクリプト |
+| `tools/flyer.py` | 販売図面 PDF の左上「現地写真」を外観パースに差し替えるスクリプト（図面 PDF 自体は公開リポジトリのため置いていません） |
+
+販売図面への差し替え:
+
+```bash
+python3 tools/flyer.py 元の図面.pdf shinmachi3_AB_dusk_clean.png 出力.pdf noto-serif-jp-*-900-normal.woff
+```
+
+写真と同じ縦横比（928:633）にパースを中央で切り出して画像だけを置き換え、「現地写真」の文字を消して、
+他の「内観パース」と同じ体裁（黒の極太明朝＋白いぼかし）で「外観パース」と「※掲載の建物パースはイメージです。」を入れます。
+フォントは Noto Serif JP Black（npm の `@fontsource/noto-serif-jp`、SIL OFL）。
 
 ## 画の構成
 
