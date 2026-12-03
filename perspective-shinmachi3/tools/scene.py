@@ -25,6 +25,7 @@ EXPOSURE = float(A.get('ev', '0'))
 TIME = A.get('time', 'dusk')
 CL_LO = float(A.get('cl_lo', '0.38')); CL_HI = float(A.get('cl_hi', '0.7')); CL_SZ = float(A.get('cl_sz', '6.0'))
 BLEND = A.get('blend', '')
+BORDER = A.get('border', '')   # x0,x1,y0,y1（0-1, 下が0）: 部分レンダリング
 SKYONLY = A.get('skyonly', '0') == '1'
 FILL = float(A.get('fill', '0')); SKY_EL = float(A.get('skyel', '-2.2'))
 
@@ -221,6 +222,58 @@ def mat_plaster(name, color, var=0.04):
     return m
 
 
+def mat_wall_aged(name, color, var=0.035, streak=0.1, grime=0.16):
+    """隣家の吹付け外壁: 色むら + 雨だれ（縦に伸びた汚れ）+ 足元の汚れ + 細かい凹凸"""
+    m, nt, out = new_mat(name)
+    tc = texco(nt)
+    n1 = noise(nt, tc, 1.2, 3)
+    c = ramp(nt, n1.outputs['Fac'], [(0.3, tuple(max(0, x * (1 - var)) for x in color)),
+                                       (0.7, tuple(min(1, x * (1 + var)) for x in color))])
+    ns = noise(nt, scaled_vec(nt, tc, 9.0, 9.0, 0.45), 1.0, 3, 0.55)
+    sm = nt.nodes.new('ShaderNodeMapRange'); sm.inputs['From Min'].default_value = 0.52
+    sm.inputs['From Max'].default_value = 0.78
+    nt.links.new(ns.outputs['Fac'], sm.inputs['Value'])
+    st = math_node(nt, 'MULTIPLY', sm.outputs[0], streak)
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc, sep.inputs[0])
+    gm = nt.nodes.new('ShaderNodeMapRange'); gm.inputs['From Min'].default_value = 0.0
+    gm.inputs['From Max'].default_value = 0.8; gm.inputs['To Min'].default_value = 1.0; gm.inputs['To Max'].default_value = 0.0
+    nt.links.new(sep.outputs[2], gm.inputs['Value'])
+    gn = noise(nt, tc, 4.0, 4)
+    g = math_node(nt, 'MULTIPLY', gm.outputs[0], math_node(nt, 'MULTIPLY', gn.outputs['Fac'], 2 * grime))
+    dirt = math_node(nt, 'ADD', st, g, clamp=True)
+    avg = sum(color) / 3
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'
+    nt.links.new(dirt, mx.inputs[0]); nt.links.new(c.outputs[0], mx.inputs[6])
+    mx.inputs[7].default_value = (*[(0.7 * x + 0.3 * avg) * 0.55 for x in color], 1)
+    n2 = noise(nt, tc, 70, 10, 0.65)
+    n3 = noise(nt, tc, 7, 6, 0.6)
+    h = math_node(nt, 'ADD', n2.outputs['Fac'], math_node(nt, 'MULTIPLY', n3.outputs['Fac'], 0.5))
+    b = P(nt, color, 0.9)
+    nt.links.new(mx.outputs[2], b.inputs['Base Color'])
+    bp = bump(nt, h, 0.14, 0.004)
+    nt.links.new(bp.outputs[0], b.inputs['Normal'])
+    nt.links.new(b.outputs[0], out.inputs[0])
+    return m
+
+
+def mat_frost(name, glow=0.0, kelvin=3000):
+    """すりガラス: 拡散透過 + フレネル反射（点灯時は内側から発光）"""
+    m, nt, out = new_mat(name)
+    tl = nt.nodes.new('ShaderNodeBsdfTranslucent'); tl.inputs[0].default_value = (0.7, 0.71, 0.71, 1)
+    gl = P(nt, (1, 1, 1), 0.05, 1.0)
+    fr = nt.nodes.new('ShaderNodeFresnel'); fr.inputs['IOR'].default_value = 1.52
+    mx = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(fr.outputs[0], mx.inputs[0]); nt.links.new(tl.outputs[0], mx.inputs[1]); nt.links.new(gl.outputs[0], mx.inputs[2])
+    last = mx
+    if glow > 0:
+        e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (*kelvin_rgb(kelvin), 1)
+        e.inputs[1].default_value = glow
+        ad = nt.nodes.new('ShaderNodeAddShader')
+        nt.links.new(mx.outputs[0], ad.inputs[0]); nt.links.new(e.outputs[0], ad.inputs[1]); last = ad
+    nt.links.new(last.outputs[0], out.inputs[0])
+    return m
+
+
 def mat_ribbed(name, color, pitch=0.12):
     """ガルバリウム角波（縦張り）: リブは (x + y) 方向に並ぶ"""
     m, nt, out = new_mat(name)
@@ -362,13 +415,13 @@ def mat_emit(name, kelvin, strength, color=None):
     return m
 
 
-def mat_sheer(name, kelvin=2900, glow=0.0):
+def mat_sheer(name, kelvin=2900, glow=0.0, base=(0.85, 0.82, 0.76)):
     """レースカーテン: 半透明 + 拡散透過（室内光で柔らかく光る）"""
     m, nt, out = new_mat(name)
     col = kelvin_rgb(kelvin)
     tl = nt.nodes.new('ShaderNodeBsdfTranslucent'); tl.inputs[0].default_value = (*[0.9 * c for c in col], 1)
     tr = nt.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (1, 1, 1, 1)
-    df = P(nt, (0.85, 0.82, 0.76), 0.9)
+    df = P(nt, base, 0.9)
     m1 = nt.nodes.new('ShaderNodeMixShader'); m1.inputs[0].default_value = 0.45
     nt.links.new(tl.outputs[0], m1.inputs[1]); nt.links.new(df.outputs[0], m1.inputs[2])
     m2 = nt.nodes.new('ShaderNodeMixShader'); m2.inputs[0].default_value = 0.35
@@ -504,9 +557,26 @@ def build_materials():
     M['sign'] = mat_emit('sign_panel', 3200, 2.5)
     M['car_dark'] = mat_simple('rubber', (0.02, 0.02, 0.02), 0.6)
     # 現地写真に合わせた周辺
-    M['nb_cream'] = mat_plaster('nb_cream', (0.5, 0.44, 0.31), 0.03)
-    M['nb_brown'] = mat_plaster('nb_brown', (0.17, 0.12, 0.085), 0.03)
-    M['nb_white'] = mat_plaster('nb_white', (0.55, 0.535, 0.5), 0.03)
+    M['nb_cream'] = mat_wall_aged('nb_cream', (0.62, 0.56, 0.4))
+    M['nb_brown'] = mat_wall_aged('nb_brown', (0.2, 0.15, 0.125), streak=0.06, grime=0.1)
+    M['nb_white'] = mat_wall_aged('nb_white', (0.66, 0.645, 0.61))
+    M['nb_sash_w'] = mat_simple('nb_sash_white', (0.66, 0.66, 0.64), 0.35, 0.3)
+    M['nb_sash_s'] = mat_simple('nb_sash_silver', (0.55, 0.55, 0.55), 0.3, 0.9)
+    M['nb_sash_d'] = mat_simple('nb_sash_dark', (0.03, 0.03, 0.032), 0.4, 0.6)
+    M['nb_pipe'] = mat_simple('nb_pipe', (0.6, 0.59, 0.56), 0.45)
+    M['nb_roof'] = mat_simple('nb_roof', (0.045, 0.045, 0.05), 0.45, 0.5)
+    M['nb_louver_g'] = mat_simple('nb_louver_green', (0.14, 0.19, 0.155), 0.5, 0.3)
+    M['nb_lace'] = mat_sheer('nb_lace', 2900, base=(0.42, 0.41, 0.39))
+    M['nb_lace_dim'] = mat_sheer('nb_lace_dim', 2750, glow=0.3)
+    M['nb_lace_lit'] = mat_sheer('nb_lace_lit', 2850, glow=1.0)
+    M['nb_drape'] = mat_simple('nb_drape', (0.3, 0.25, 0.19), 0.9)
+    M['nb_room'] = mat_simple('nb_room', (0.035, 0.032, 0.03), 0.9)
+    M['nb_room_dim'] = mat_emit('nb_room_dim', 2800, 0.12)
+    M['nb_room_lit'] = mat_emit('nb_room_lit', 2800, 0.6)
+    M['nb_frost'] = mat_frost('nb_frost')
+    M['nb_frost_lit'] = mat_frost('nb_frost_lit', 0.5, 3200)
+    M['nb_door'] = mat_simple('nb_door', (0.07, 0.05, 0.035), 0.5)
+    M['nb_lamp'] = mat_emit('nb_lamp', 2800, 10.0)
     M['nb_fascia'] = mat_simple('nb_fascia', (0.06, 0.06, 0.065), 0.5, 0.3)
     M['nb_tile'] = mat_stone_tile('nb_tile', (0.55, 0.55, 0.54), (0.52, 0.52, 0.51), (0.3, 0.3, 0.3), 0.23, 0.23, 0.4, 0.0, 0.03)
     M['pc_fence'] = mat_stone_tile('pc_fence', (0.3, 0.29, 0.27), (0.27, 0.26, 0.245), (0.16, 0.155, 0.15), 1.8, 0.3, 0.9, 0.0, 0.012)
@@ -1050,34 +1120,251 @@ def win(name, plane, pos, u0, u1, z0, z1, M, kind='dark'):
         box(name, pos - 0.04, pos - 0.01, u0, u1, z0, z1, mat)
 
 
+# 壁面ローカル座標: u = 壁に沿う水平, d = 壁の奥（+ で建物内部）, z = 高さ
+# face 'W' = x=pos の西向き面, 'E' = 東向き, 'S' = y=pos の南向き面, 'N' = y=pos の北向き面
+
+def fl(face, pos, u, d, z):
+    if face == 'W':
+        return (pos + d, u, z)
+    if face == 'E':
+        return (pos - d, u, z)
+    if face == 'S':
+        return (u, pos + d, z)
+    return (u, pos - d, z)
+
+
+def fbox(name, face, pos, u0, u1, d0, d1, z0, z1, mat):
+    a = fl(face, pos, u0, d0, z0); b = fl(face, pos, u1, d1, z1)
+    return box(name, a[0], b[0], a[1], b[1], a[2], b[2], mat)
+
+
+def fprism(name, face, pos, poly_dz, u0, u1, mat):
+    """(d, z) の多角形を u 方向に押し出す（ルーバー羽根など）"""
+    n = len(poly_dz)
+    v = [fl(face, pos, u0, d, z) for d, z in poly_dz] + [fl(face, pos, u1, d, z) for d, z in poly_dz]
+    f = [tuple(range(n)), tuple(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        f.append((i, j, n + j, n + i))
+    return mesh_obj(name, v, f, mat, recalc=True)
+
+
+def cyl(name, p0, p1, r, mat, n=12):
+    p0 = Vector(p0); p1 = Vector(p1); ax = (p1 - p0).normalized()
+    ref = Vector((1, 0, 0)) if abs(ax.x) < 0.9 else Vector((0, 1, 0))
+    e1 = ax.cross(ref).normalized(); e2 = ax.cross(e1)
+    v = []
+    for p in (p0, p1):
+        for i in range(n):
+            t = 2 * math.pi * i / n
+            v.append(tuple(p + r * (math.cos(t) * e1 + math.sin(t) * e2)))
+    f = [tuple(range(n)), tuple(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        f.append((i, j, n + j, n + i))
+    ob = mesh_obj(name, v, f, mat, recalc=True)
+    for p in ob.data.polygons:
+        p.use_smooth = len(p.vertices) == 4
+    return ob
+
+
+def downpipe(name, x, y, z0, z1, mat, r=0.03):
+    """竪樋 + 支持金具"""
+    cyl(name, (x, y, z0), (x, y, z1), r, mat)
+    z = z0 + 0.6; i = 0
+    while z < z1 - 0.25:
+        cyl(f'{name}_b{i}', (x, y, z), (x, y, z + 0.03), r + 0.008, mat)
+        z += 1.6; i += 1
+
+
+def add_bevel(ob, w=0.012):
+    bv = ob.modifiers.new('bevel', 'BEVEL'); bv.width = w; bv.segments = 2
+    bv.limit_method = 'ANGLE'
+    return ob
+
+
+def nb_cut(walls, name, face, pos, u0, u1, z0, z1, depth):
+    c = fbox(name + '_cut', face, pos, u0, u1, -0.4, depth, z0, z1, None)
+    c.hide_render = True; c.display_type = 'WIRE'
+    for w in walls:
+        mod = w.modifiers.new(name, 'BOOLEAN'); mod.operation = 'DIFFERENCE'
+        mod.solver = 'EXACT'; mod.object = c
+
+
+def pleat(name, face, pos, u0, u1, z0, z1, d, amp, period, mat):
+    """ひだのあるカーテン"""
+    n = max(4, int((u1 - u0) / period * 8))
+    v = []
+    for i in range(n + 1):
+        u = u0 + (u1 - u0) * i / n
+        dd = d + amp * math.sin(2 * math.pi * (u - u0) / period)
+        v.append(fl(face, pos, u, dd, z0)); v.append(fl(face, pos, u, dd, z1))
+    f = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)]
+    return mesh_obj(name, v, f, mat, smooth=True)
+
+
+def nb_window(walls, name, face, pos, u0, u1, z0, z1, M, frame='nb_sash_w', kind='slide2',
+              curtain='lace', light='off', drapes=False, shutter_box=False, depth=0.75):
+    """日本の住宅用アルミサッシ（半外付け）: 壁の切り欠き・額縁・水切り・引違い障子・ガラス・カーテン・室内"""
+    fm = M[frame]; t = 0.035; fd = 0.10
+    nb_cut(walls, name, face, pos, u0, u1, z0, z1, depth)
+    fbox(name + '_fh', face, pos, u0, u1, -0.025, fd, z1 - t, z1, fm)
+    fbox(name + '_fb', face, pos, u0, u1, -0.025, fd, z0, z0 + t, fm)
+    fbox(name + '_fl', face, pos, u0, u0 + t, -0.025, fd, z0 + t, z1 - t, fm)
+    fbox(name + '_fr', face, pos, u1 - t, u1, -0.025, fd, z0 + t, z1 - t, fm)
+    fbox(name + '_sill', face, pos, u0 - 0.02, u1 + 0.02, -0.055, 0.0, z0 - 0.02, z0 + 0.003, fm)
+    a0, a1, b0, b1 = u0 + t, u1 - t, z0 + t, z1 - t
+    if kind == 'frost':
+        glass = M['nb_frost_lit'] if light != 'off' else M['nb_frost']
+    else:
+        glass = M['glass']
+    if kind == 'slide2':
+        mid = (a0 + a1) / 2; s = 0.03
+        for i, (p, q, d) in enumerate(((a0, mid + 0.018, 0.02), (mid - 0.018, a1, 0.05))):
+            fbox(f'{name}_s{i}h', face, pos, p, q, d, d + 0.028, b1 - s, b1, fm)
+            fbox(f'{name}_s{i}b', face, pos, p, q, d, d + 0.028, b0, b0 + s, fm)
+            fbox(f'{name}_s{i}l', face, pos, p, p + s, d, d + 0.028, b0 + s, b1 - s, fm)
+            fbox(f'{name}_s{i}r', face, pos, q - s, q, d, d + 0.028, b0 + s, b1 - s, fm)
+            fbox(f'{name}_g{i}', face, pos, p + s, q - s, d + 0.012, d + 0.015, b0 + s, b1 - s, glass)
+    else:
+        fbox(name + '_g', face, pos, a0, a1, 0.04, 0.043, b0, b1, glass)
+    if curtain != 'none' and kind != 'frost':
+        lace = M[{'off': 'nb_lace', 'dim': 'nb_lace_dim', 'on': 'nb_lace_lit'}[light]]
+        pleat(name + '_lace', face, pos, u0 + 0.01, u1 - 0.01, z0 + 0.02, z1, 0.2, 0.018, 0.07, lace)
+        if drapes:
+            w = (u1 - u0) * 0.2
+            pleat(name + '_dl', face, pos, u0, u0 + w, z0 + 0.02, z1, 0.15, 0.03, 0.11, M['nb_drape'])
+            pleat(name + '_dr', face, pos, u1 - w, u1, z0 + 0.02, z1, 0.15, 0.03, 0.11, M['nb_drape'])
+    room = {'on': M['nb_room_lit'], 'dim': M['nb_room_dim']}.get(light, M['nb_room'])
+    fbox(name + '_room', face, pos, u0, u1, depth - 0.02, depth - 0.002, z0, z1, room)
+    if shutter_box:
+        fbox(name + '_sbox', face, pos, u0 - 0.05, u1 + 0.05, -0.2, 0.0, z1 + 0.01, z1 + 0.27, M['nb_sash_s'])
+
+
+def nb_louver(walls, name, face, pos, u0, u1, z0, z1, M, mat='nb_louver_g', pitch=0.07):
+    """換気ガラリ（横羽根）"""
+    nb_cut(walls, name, face, pos, u0, u1, z0, z1, 0.3)
+    fm = M[mat]; t = 0.035
+    fbox(name + '_fh', face, pos, u0, u1, -0.03, 0.08, z1 - t, z1, fm)
+    fbox(name + '_fb', face, pos, u0, u1, -0.03, 0.08, z0, z0 + t, fm)
+    fbox(name + '_fl', face, pos, u0, u0 + t, -0.03, 0.08, z0 + t, z1 - t, fm)
+    fbox(name + '_fr', face, pos, u1 - t, u1, -0.03, 0.08, z0 + t, z1 - t, fm)
+    fbox(name + '_back', face, pos, u0, u1, 0.28, 0.298, z0, z1, M['nb_room'])
+    z = z1 - t - 0.005; i = 0
+    while z - 0.06 > z0 + t:
+        fprism(f'{name}_sl{i}', face, pos, [(-0.02, z - 0.06), (0.0, z - 0.06), (0.07, z), (0.05, z)], u0 + t, u1 - t, fm)
+        z -= pitch; i += 1
+
+
+def nb_shade(name, face, pos, u0, u1, z0, z1, M, pitch=0.06):
+    """窓の前の可動ルーバー面格子"""
+    fm = M['nb_sash_w']
+    fbox(name + '_pl', face, pos, u0, u0 + 0.03, -0.14, -0.025, z0, z1, fm)
+    fbox(name + '_pr', face, pos, u1 - 0.03, u1, -0.14, -0.025, z0, z1, fm)
+    z = z1 - 0.02; i = 0
+    while z - 0.045 > z0:
+        fprism(f'{name}_sl{i}', face, pos, [(-0.13, z - 0.045), (-0.115, z - 0.045), (-0.04, z), (-0.055, z)],
+               u0 + 0.03, u1 - 0.03, fm)
+        z -= pitch; i += 1
+
+
+def build_nb_north(M):
+    """北隣: 3階建。西面（道路側）は 1F 駐車スペース＋黒の縦格子門扉、2F ブラウン＋バルコニー、3F クリーム。
+       屋根は南の軒からゆるく上がり、北端で急勾配に下がる（北側斜線）"""
+    XW, XE = 1.6, 10.2
+    Y0, Y1 = 11.4, 17.8
+    cream, brown = M['nb_cream'], M['nb_brown']
+    up = add_bevel(prism_x('nbN_up', [(Y0, 2.75), (Y1, 2.75), (Y1, 7.6), (16.4, 8.95), (Y0, 8.45)], XW, XE, cream))
+    f1 = add_bevel(box('nbN_1f', 5.6, XE, Y0, Y1, 0.0, 2.75, cream))
+    f1s = add_bevel(box('nbN_1f_s', XW - 0.1, 5.6, Y0, Y0 + 0.15, 0.0, 2.75, cream))
+    br2 = add_bevel(box('nbN_brown2f', XW - 0.1, XW, Y0, Y1, 2.75, 5.55, brown), 0.008)
+    add_bevel(box('nbN_brown1f', XW - 0.1, 5.6, 16.3, Y1, 0.0, 2.75, brown), 0.008)
+    # 屋根（薄い軒・けらばの見切り）
+    k = 0.5 / (16.4 - Y0)
+    ze = 8.45 - 0.3 * k
+    prism_x('nbN_roof', [(Y0 - 0.3, ze), (16.4, 8.95), (Y1 + 0.15, 7.455), (Y1 + 0.15, 7.6), (16.4, 9.1), (Y0 - 0.3, ze + 0.15)],
+            XW - 0.06, XE + 0.06, M['nb_roof'])
+    cyl('nbN_gutter', (XW - 0.05, Y0 - 0.34, 8.36), (XE + 0.05, Y0 - 0.34, 8.36), 0.055, M['nb_pipe'])
+    cyl('nbN_dp_top', (XW + 0.2, Y0 - 0.34, 8.32), (XW + 0.2, Y0 - 0.06, 8.05), 0.028, M['nb_pipe'])
+    downpipe('nbN_dp', XW + 0.2, Y0 - 0.06, 0.0, 8.06, M['nb_pipe'])
+    # 2F バルコニー（ブラウンの腰壁、端部も同色、アルミ笠木、物干し金物）
+    bx0, bx1, by0, by1 = 0.7, XW - 0.1, Y0 - 0.3, 16.75
+    add_bevel(box('nbN_balc_slab', bx0, bx1, by0, by1, 2.72, 2.95, brown), 0.008)
+    add_bevel(box('nbN_balc_front', bx0, bx0 + 0.12, by0, by1, 2.95, 4.05, brown), 0.008)
+    add_bevel(box('nbN_balc_endS', bx0, bx1, by0, by0 + 0.12, 2.95, 4.05, brown), 0.008)
+    add_bevel(box('nbN_balc_endN', bx0, bx1, by1 - 0.12, by1, 2.95, 4.05, brown), 0.008)
+    box('nbN_balc_cap', bx0 - 0.02, bx0 + 0.14, by0 - 0.02, by1 + 0.02, 4.05, 4.09, M['nb_sash_s'])
+    box('nbN_balc_capS', bx0, bx1, by0 - 0.02, by0 + 0.14, 4.05, 4.09, M['nb_sash_s'])
+    fbox('nbN_balc_vent', 'W', bx0, 11.75, 11.9, -0.012, 0.0, 3.35, 3.5, M['nb_sash_d'])
+    for i, yy in enumerate((11.5, 16.4)):
+        cyl(f'nbN_rail_p{i}', (bx0 + 0.07, yy, 4.09), (bx0 + 0.07, yy, 4.38), 0.012, M['nb_sash_s'])
+    cyl('nbN_rail', (bx0 + 0.07, 11.42, 4.36), (bx0 + 0.07, 16.48, 4.36), 0.014, M['nb_sash_s'])
+    # 西面の窓: 2F 掃き出し（在室・点灯）, 3F 引違い（レース）
+    nb_window([br2, up], 'nbN_w2W', 'W', XW - 0.1, 13.05, 14.85, 3.05, 4.95, M, light='on', drapes=True)
+    nb_window([up], 'nbN_w3W', 'W', XW, 13.15, 14.75, 6.1, 7.25, M)
+    # 南面（敷地側）
+    nb_louver([up], 'nbN_vent3', 'S', Y0, 2.05, 2.4, 6.35, 7.6, M)
+    nb_window([up], 'nbN_w2Sn', 'S', Y0, 2.05, 2.33, 3.7, 4.8, M, kind='fix', curtain='none')
+    nb_window([up], 'nbN_w3S', 'S', Y0, 5.0, 6.5, 6.15, 7.3, M)
+    nb_shade('nbN_w3S_shade', 'S', Y0, 6.0, 6.5, 6.15, 7.3, M)
+    nb_window([up], 'nbN_w2S', 'S', Y0, 5.0, 6.5, 3.45, 4.65, M, light='dim')
+    fbox('nbN_seclight', 'S', Y0, 4.72, 4.84, -0.12, 0.0, 4.62, 4.74, M['nb_sash_d'])
+    nb_window([f1], 'nbN_w1S', 'S', Y0, 6.3, 7.3, 1.2, 2.25, M, shutter_box=True)
+    nb_window([up], 'nbN_w2Se', 'S', Y0, 8.3, 9.2, 3.6, 4.6, M, curtain='none')
+    nb_window([up], 'nbN_w3Se', 'S', Y0, 8.5, 9.2, 6.6, 7.25, M, kind='frost')
+    # 1F: 奥に引っ込んだ駐車スペース（床・奥の扉・天井灯）と黒の縦格子門扉
+    box('nbN_apron', 0.0, 5.6, 10.82, Y1, 0.0, 0.015, M['concrete'])
+    fbox('nbN_door', 'W', 5.6, 14.9, 15.8, -0.03, 0.0, 0.05, 2.1, M['nb_door'])
+    fbox('nbN_door_lamp', 'W', 5.6, 16.0, 16.08, -0.07, 0.0, 1.85, 2.0, M['nb_lamp'])
+    disc('nbN_cp_lamp', (3.5, 13.9, 2.745), 0.07, M['nb_lamp'])
+    point_light('L_nbN_cp', (3.5, 13.9, 2.6), 9, 2800, 0.05)
+    gx = XW - 0.16
+    box('nbN_gate_t', gx, gx + 0.04, 11.6, 16.25, 1.38, 1.42, M['slat_black'])
+    box('nbN_gate_b', gx, gx + 0.04, 11.6, 16.25, 0.06, 0.1, M['slat_black'])
+    for yy in (11.55, 16.25):
+        box(f'nbN_gate_post{yy}', gx - 0.02, gx + 0.06, yy - 0.04, yy + 0.04, 0.0, 1.5, M['slat_black'])
+    y = 11.66
+    while y < 16.2:
+        box(f'nbN_gate_bar{y:.2f}', gx, gx + 0.04, y, y + 0.035, 0.1, 1.38, M['slat_black'])
+        y += 0.09
+
+
+def build_nb_south(M):
+    """南隣: 白い2階建。こちら（北面）に軒樋、南へ上がる片流れ。東側に一段低い棟。縦スリット窓"""
+    XW, XM, XE = 2.4, 9.6, 14.6
+    YN, YS = -1.9, -9.0
+    white = M['nb_white']
+    main = add_bevel(prism_x('nbS_main', [(YS, 0.0), (YN, 0.0), (YN, 6.25), (YS, 7.9)], XW, XM, white))
+    yl = -2.5
+    low = add_bevel(prism_x('nbS_low', [(-8.0, 0.0), (yl, 0.0), (yl, 5.75), (-8.0, 7.0)], XM, XE, white))
+    k = 1.65 / (YN - YS)
+    prism_x('nbS_roof', [(YN + 0.35, 6.25 - 0.35 * k), (YS - 0.12, 7.9 + 0.12 * k),
+                         (YS - 0.12, 7.9 + 0.12 * k + 0.17), (YN + 0.35, 6.25 - 0.35 * k + 0.17)],
+            XW - 0.12, XM + 0.05, M['nb_roof'])
+    k2 = 1.25 / (yl + 8.0)
+    prism_x('nbS_roof_low', [(yl + 0.3, 5.75 - 0.3 * k2), (-8.1, 7.0 + 0.1 * k2),
+                             (-8.1, 7.0 + 0.1 * k2 + 0.15), (yl + 0.3, 5.75 - 0.3 * k2 + 0.15)],
+            XM - 0.05, XE + 0.12, M['nb_roof'])
+    cyl('nbS_gutter', (XW - 0.1, YN + 0.4, 6.12), (XM, YN + 0.4, 6.12), 0.06, M['nb_roof'])
+    cyl('nbS_gutter_low', (XM, yl + 0.35, 5.62), (XE + 0.1, yl + 0.35, 5.62), 0.055, M['nb_roof'])
+    cyl('nbS_dp_top', (XW + 0.15, YN + 0.4, 6.08), (XW + 0.15, YN + 0.07, 5.8), 0.028, M['nb_pipe'])
+    downpipe('nbS_dp', XW + 0.15, YN + 0.07, 0.0, 5.81, M['nb_pipe'])
+    downpipe('nbS_dp2', XM - 0.2, YN + 0.07, 0.0, 6.08, M['nb_pipe'])
+    downpipe('nbS_dp3', 11.6, yl + 0.07, 0.0, 5.6, M['nb_pipe'])
+    # 北面のスリット窓（階段の灯りがすりガラス越しに）
+    nb_window([main], 'nbS_slit1', 'N', YN, 4.0, 4.26, 2.25, 3.9, M, frame='nb_sash_d', kind='frost', light='dim')
+    nb_window([main], 'nbS_sq', 'N', YN, 7.0, 7.6, 4.4, 5.0, M, frame='nb_sash_d', kind='frost')
+    nb_window([low], 'nbS_slit2', 'N', yl, 10.55, 10.75, 3.5, 5.0, M, frame='nb_sash_d', kind='frost')
+    nb_window([low], 'nbS_slit3', 'N', yl, 13.9, 14.1, 3.5, 5.0, M, frame='nb_sash_d', kind='frost')
+    # 西面（道路側）: 2F 引違い（点灯）とスリット
+    nb_window([main], 'nbS_w2W', 'W', XW, -3.95, -2.95, 4.25, 5.15, M, frame='nb_sash_d', light='on')
+    nb_window([main], 'nbS_slitW', 'W', XW, -2.42, -2.22, 3.2, 5.0, M, frame='nb_sash_d', kind='frost', light='dim')
+    fbox('nbS_wlamp', 'W', XW, -2.0, -1.93, -0.09, 0.0, 2.1, 2.3, M['nb_lamp'])
+
+
 def build_neighbors(M):
-    # 北隣: 3階建・クリーム（正面左にブラウンの張り出し）。1Fは駐車スペースで後退
-    y0, y1 = 11.45, 18.2
-    box('nbN_low', 5.2, 12.0, y0, y1, 0, 2.9, M['nb_cream'])
-    box('nbN_up', 1.4, 12.0, y0, y1, 2.9, 9.0, M['nb_cream'])
-    box('nbN_brown', 1.0, 1.4, 14.6, y1, 2.9, 4.3, M['nb_brown'])
-    box('nbN_fascia', 1.3, 12.1, y0 - 0.1, y1 + 0.1, 9.0, 9.18, M['nb_fascia'])
-    box('nbN_gate', 5.1, 5.2, y0 + 0.4, y1 - 0.4, 0.0, 1.6, M['slat_black'])
-    box('nbN_pipe', 1.45, 1.53, y0 - 0.1, y0 - 0.02, 0.0, 9.0, M['mesh_white'])
-    win('nbN_v3', 'S', y0, 2.0, 2.5, 7.3, 7.9, M, 'louver')
-    win('nbN_w3', 'S', y0, 4.0, 5.4, 6.4, 7.6, M, 'dim')
-    win('nbN_w2', 'S', y0, 4.2, 5.6, 3.6, 4.8, M, 'lit')
-    win('nbN_w2b', 'S', y0, 8.2, 9.0, 3.8, 4.6, M, 'dark')
-    win('nbN_w1', 'S', y0, 6.4, 7.2, 1.2, 1.8, M, 'dark')
-    win('nbN_wW3', 'W', 1.4, 12.0, 13.4, 6.4, 7.6, M, 'dark')
-    win('nbN_wW2', 'W', 1.0, 15.2, 16.8, 3.0, 4.0, M, 'lit')
-    box('nbN_ac', 7.6, 8.4, y0 - 0.32, y0, 0.0, 0.62, M['ac_unit'])
-    # 南隣: 2階建・白（こちら側に軒樋、南へ上がる片流れ）
-    y0, y1 = -9.0, -1.9
-    box('nbS_body', 2.4, 13.0, y0, y1, 0, 6.5, M['nb_white'])
-    prism_x('nbS_roof', [(y0 - 0.3, 8.2), (y1 + 0.3, 6.5), (y1 + 0.3, 6.7), (y0 - 0.3, 8.4)], 2.2, 13.2, M['nb_fascia'])
-    box('nbS_gutter', 2.2, 13.2, y1 + 0.18, y1 + 0.32, 6.35, 6.55, M['nb_fascia'])
-    prism_x('nbS_gable_fill', [(y0, 6.5), (y1, 6.5), (y0, 8.2)], 2.4, 13.0, M['nb_white'])
-    for i, xx in enumerate((4.2, 8.6, 11.0)):
-        win(f'nbS_slit{i}', 'N', y1, xx, xx + 0.18, 3.6, 5.4, M, 'dim' if i == 1 else 'dark')
-    win('nbS_w1', 'N', y1, 6.0, 7.4, 1.0, 2.1, M, 'dark')
-    win('nbS_wW', 'W', 2.4, -5.0, -3.6, 3.8, 5.0, M, 'lit')
-    box('nbS_ac', 5.0, 5.8, y1, y1 + 0.32, 0.0, 0.62, M['ac_unit'])
+    build_nb_north(M)
+    build_nb_south(M)
     # 奥: 白タイル張りの2階建アパート（一段高い敷地）
     g = 1.15
     box('nbE', 16.6, 26.0, -1.5, 12.5, g, g + 6.3, M['nb_tile'])
@@ -1279,6 +1566,10 @@ def setup_render():
     r.image_settings.file_format = 'PNG'
     r.image_settings.color_depth = '8'
     r.filepath = OUT
+    if BORDER:
+        x0, x1, y0, y1 = (float(v) for v in BORDER.split(','))
+        r.use_border = True; r.use_crop_to_border = True
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, y0, y1
 
 
 def clay_override():
