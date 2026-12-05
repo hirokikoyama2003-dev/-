@@ -3,6 +3,7 @@
 出典: 国土地理院ベクトルタイル（最適化ベクトルタイル）を加工して作成。施設: © OpenStreetMap contributors。
 座標は「小山六丁目19番」の街区代表点を原点とする m（x=東, y=北）。
 """
+import itertools
 import math
 from functools import lru_cache
 from pathlib import Path
@@ -165,8 +166,12 @@ def facilities():
 
 # ------------------------------------------------------------------ svg helpers
 
+_ids = itertools.count(1)
+
+
 class Canvas:
     def __init__(self, x0, x1, y0, y1, wmm):
+        self.uid = next(_ids)  # 同じ HTML に複数の地図を置くため、clipPath の id を一意にする
         self.x0, self.x1, self.y0, self.y1 = x0, x1, y0, y1
         self.wmm = wmm
         self.s = (x1 - x0) / wmm          # m / mm
@@ -178,8 +183,8 @@ class Canvas:
     def header(self, extra=""):
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{self.x0:.1f} {-self.y1:.1f} {self.x1 - self.x0:.1f} {self.y1 - self.y0:.1f}" '
                 f'width="{self.wmm:.2f}mm" height="{self.hmm:.2f}mm" font-family="\'Noto Sans JP\',sans-serif" {extra}>'
-                f'<defs><clipPath id="clip{id(self)}"><rect x="{self.x0}" y="{-self.y1}" width="{self.x1 - self.x0}" height="{self.y1 - self.y0}"/></clipPath></defs>'
-                f'<g clip-path="url(#clip{id(self)})">')
+                f'<defs><clipPath id="clip{self.uid}"><rect x="{self.x0}" y="{-self.y1}" width="{self.x1 - self.x0}" height="{self.y1 - self.y0}"/></clipPath></defs>'
+                f'<g clip-path="url(#clip{self.uid})">')
 
     def inside(self, x, y, m=0):
         return self.x0 - m <= x <= self.x1 + m and self.y0 - m <= y <= self.y1 + m

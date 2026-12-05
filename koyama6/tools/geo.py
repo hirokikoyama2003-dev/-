@@ -139,7 +139,7 @@ class Graph:
         """p0→p1 の最短道路距離と経路点列（m）。端点は最寄りの道路に垂線で接続。"""
         d0, a0, b0, q0, _ = self.nearest_on_edge(p0)
         d1, a1, b1, q1, _ = self.nearest_on_edge(p1)
-        S, E = ("S",), ("E",)
+        S, E = (-10**9, -1), (-10**9, -2)  # 仮の始点・終点（ノードのキーと比較できるタプル）
         extra = {S: [(a0, math.dist(q0, self.nodes[a0])), (b0, math.dist(q0, self.nodes[b0]))]}
         endmap = {a1: math.dist(q1, self.nodes[a1]), b1: math.dist(q1, self.nodes[b1])}
         dist, prev = {S: 0}, {}

@@ -36,9 +36,20 @@ C = {
 # ---------------------------------------------------------------- primitives
 
 
+# 表示の向き。"north": 北が上（u=Y, v=X）。"road": 東側道路が下・北が右（u=XMAX-X, v=Y）
+ORIENT = "north"
+
+
 def T(x, y):
-    """図面座標 → 表示座標（北が上）。"""
+    """図面座標 → 表示座標。"""
+    if ORIENT == "road":
+        return XMAX - x, y
     return y, x
+
+
+def north_tilt():
+    """表示上の真北の向き（上から時計回りの角度）。"""
+    return NORTH_TILT + (90 if ORIENT == "road" else 0)
 
 
 def rect(x0, x1, y0, y1, fill, extra=""):
@@ -136,7 +147,7 @@ def hatch(x0, x1, y0, y1, color, step=260, w=10, cls=""):
     u1, v1 = T(x1, y1)
     ua, ub = min(u0, u1), max(u0, u1)
     va, vb = min(v0, v1), max(v0, v1)
-    cid = f"c{abs(hash((x0, x1, y0, y1, cls))) % 10**8}"
+    cid = f"c{abs(hash((x0, x1, y0, y1, cls, ORIENT))) % 10**8}"
     out = f'<clipPath id="{cid}"><rect x="{ua}" y="{va}" width="{ub - ua}" height="{vb - va}"/></clipPath><g clip-path="url(#{cid})">'
     d = ""
     s = ua - (vb - va)
@@ -145,6 +156,13 @@ def hatch(x0, x1, y0, y1, color, step=260, w=10, cls=""):
         s += step
     out += f'<path d="{d}" stroke="{color}" stroke-width="{w}" fill="none"/></g>'
     return out
+
+
+def ellipse(x, y, ax, ay, extra):
+    """図面座標 (x, y) を中心に、X方向の半径 ax・Y方向の半径 ay の楕円。"""
+    u, v = T(x, y)
+    rx, ry = (ax, ay) if ORIENT == "road" else (ay, ax)
+    return f'<ellipse cx="{u:.0f}" cy="{v:.0f}" rx="{rx}" ry="{ry}" {extra}/>'
 
 
 def text(x, y, s, size, color=None, weight=600, anchor="middle", extra=""):
@@ -256,7 +274,7 @@ def floor_1f():
     # --- fixtures
     # 洗面台 W900 + W300
     s.append(rect(2730, 3590, 3330, 3800, "#ffffff", f'stroke="{C["line"]}" stroke-width="14"'))
-    s.append(f'<ellipse cx="{T(0, 3560)[0]:.0f}" cy="{T(3160, 0)[1]:.0f}" rx="150" ry="230" fill="none" stroke="{C["line"]}" stroke-width="14"/>')
+    s.append(ellipse(3160, 3560, 230, 150, f'fill="none" stroke="{C["line"]}" stroke-width="14"'))
     s.append(rect(2330, 2700, 3480, 3800, "#ffffff", f'stroke="{C["line"]}" stroke-width="14"'))
     # 浴槽
     s.append(rect(2380, 3560, 80, 900, "#ffffff", f'stroke="{C["line"]}" stroke-width="14" rx="160"'))
@@ -266,7 +284,7 @@ def floor_1f():
     s.append(text(4095, 2990, "洗濯機", 150, C["sub"], 600))
     # トイレ便器（Y 方向奥）
     s.append(rect(4790, 4960, 900, 1445, "#ffffff", f'stroke="{C["line"]}" stroke-width="14"'))
-    s.append(f'<ellipse cx="{T(0, 1172)[0]:.0f}" cy="{T(4540, 0)[1]:.0f}" rx="215" ry="290" fill="#ffffff" stroke="{C["line"]}" stroke-width="14"/>')
+    s.append(ellipse(4540, 1172, 290, 215, f'fill="#ffffff" stroke="{C["line"]}" stroke-width="14"'))
     # 階段（1F→2F 上り）: 右列を下（-Y）へ → 下段を左へ
     s.append(stair_treads(5915, 6370, YSTEP, 1627.5, 4, "y"))
     s.append(stair_treads(5005, 5915, YSTEP, 1172.5, 3, "x"))
@@ -359,7 +377,7 @@ def floor_2f():
     s.append(rect(3970, 6370, 3170, 3800, "#ffffff", f'stroke="{C["line"]}" stroke-width="16"'))
     s.append(rect(5300, 6100, 3290, 3700, "none", f'stroke="{C["line"]}" stroke-width="14" rx="60"'))
     for cx, cy in ((4280, 3400), (4580, 3400), (4430, 3640)):
-        s.append(f'<circle cx="{T(0, cy)[0]:.0f}" cy="{T(cx, 0)[1]:.0f}" r="95" fill="none" stroke="{C["line"]}" stroke-width="14"/>')
+        s.append(ellipse(cx, cy, 95, 95, f'fill="none" stroke="{C["line"]}" stroke-width="14"'))
     s.append(pl([(3970, 3480), (6370, 3480)], C["thin"], 12, 'stroke-dasharray="60 50"'))  # 吊戸（参考）
     # fridge
     s.append(rect(6430, 7120, 3120, 3780, "none", f'stroke="{C["line"]}" stroke-width="14" stroke-dasharray="50 40"'))
@@ -442,7 +460,7 @@ def floor_3f():
     s.append(pl([(4550, 1627.5), (5460, 1627.5)], C["line"], 30, 'stroke-dasharray="20 30"'))
     # toilet
     s.append(rect(4560, 4920, 3630, 3790, "#ffffff", f'stroke="{C["line"]}" stroke-width="14"'))
-    s.append(f'<ellipse cx="{T(0, 3360)[0]:.0f}" cy="{T(4740, 0)[1]:.0f}" rx="290" ry="215" fill="#ffffff" stroke="{C["line"]}" stroke-width="14"/>')
+    s.append(ellipse(4740, 3360, 215, 290, f'fill="#ffffff" stroke="{C["line"]}" stroke-width="14"'))
     # 可動はしご（ロフト①へ）
     s.append(rect(3320, 3560, 1500, 2050, "none", f'stroke="{C["accent"]}" stroke-width="18"'))
     for yy in (1640, 1775, 1910):
@@ -538,8 +556,9 @@ def floor_loft():
 FLOORS = {"1F": floor_1f, "2F": floor_2f, "3F": floor_3f, "LOFT": floor_loft}
 
 
-def compass(cx, cy, r, tilt=NORTH_TILT, color=None):
+def compass(cx, cy, r, tilt=None, color=None):
     color = color or C["ink"]
+    tilt = north_tilt() if tilt is None else tilt
     a = math.radians(tilt)
     tip = (cx + r * math.sin(a), cy - r * math.cos(a))
     tail = (cx - r * .55 * math.sin(a), cy + r * .55 * math.cos(a))
@@ -554,13 +573,15 @@ def compass(cx, cy, r, tilt=NORTH_TILT, color=None):
 
 def floor_svg(name, scale=1 / 90, label_pt=7.2, road=True, pad=(700, 900, 700, 650), width_mm=None):
     """1フロアのSVGを返す。scale=縮尺、label_pt=部屋名の文字サイズ(pt)。
-    pad=(上, 右, 下, 左) の余白（実寸mm）。"""
+    pad=(上, 右, 下, 左) の余白（実寸mm）。向きは ORIENT に従う。"""
     body, labels, _ = FLOORS[name]()
     fs = label_pt * 0.3528 / scale  # pt → 実寸mm
     top, right, bottom, left = pad
-    u0, v0 = -left, -top
-    w = YMAX + left + right
-    h = XMAX + top + bottom
+    (ua, va), (ub, vb) = T(0, 0), T(XMAX, YMAX)
+    umin, umax, vmin, vmax = min(ua, ub), max(ua, ub), min(va, vb), max(va, vb)
+    u0, v0 = umin - left, vmin - top
+    w = umax - umin + left + right
+    h = vmax - vmin + top + bottom
     wmm = w * scale if width_mm is None else width_mm
     hmm = h * scale if width_mm is None else width_mm * h / w
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{u0} {v0} {w} {h}" width="{wmm:.2f}mm" height="{hmm:.2f}mm" '
@@ -569,11 +590,16 @@ def floor_svg(name, scale=1 / 90, label_pt=7.2, road=True, pad=(700, 900, 700, 6
     out += [lb.svg(fs) for lb in labels]
     if road:
         rs = fs * .84
-        # 東側道路（右）・北側道路（上）
-        out.append(f'<text x="{YMAX + right * .55:.0f}" y="{XMAX * .52:.0f}" font-size="{rs:.0f}" font-weight="700" fill="{C["sub"]}" '
-                   f'text-anchor="middle" dominant-baseline="central" transform="rotate(90 {YMAX + right * .55:.0f} {XMAX * .52:.0f})" letter-spacing="{rs * .3:.0f}">東側道路</text>')
-        out.append(f'<text x="{YMAX * .5:.0f}" y="{-top * .55:.0f}" font-size="{rs:.0f}" font-weight="700" fill="{C["sub"]}" '
-                   f'text-anchor="middle" dominant-baseline="central" letter-spacing="{rs * .3:.0f}">北側道路</text>')
+        st = f'font-size="{rs:.0f}" font-weight="700" fill="{C["sub"]}" text-anchor="middle" dominant-baseline="central" letter-spacing="{rs * .3:.0f}"'
+        if ORIENT == "road":
+            ex, ey = (umin + umax) / 2, vmax + bottom * .55
+            nx, ny = umax + right * .55, (vmin + vmax) / 2
+            out.append(f'<text x="{ex:.0f}" y="{ey:.0f}" {st}>東側道路</text>')
+            out.append(f'<text x="{nx:.0f}" y="{ny:.0f}" {st} transform="rotate(90 {nx:.0f} {ny:.0f})">北側道路</text>')
+        else:
+            ex, ey = umax + right * .55, vmax * .52
+            out.append(f'<text x="{ex:.0f}" y="{ey:.0f}" {st} transform="rotate(90 {ex:.0f} {ey:.0f})">東側道路</text>')
+            out.append(f'<text x="{(umin + umax) / 2:.0f}" y="{-top * .55:.0f}" {st}>北側道路</text>')
     out.append("</svg>")
     return "\n".join(out)
 
