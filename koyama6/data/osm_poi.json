@@ -1,0 +1,3932 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-06-01T08:52:28Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 997874375,
+  "lat": 35.6067247,
+  "lon": 139.6854306,
+  "tags": {
+    "addr:block_number": "28",
+    "addr:city": "大田区",
+    "addr:housenumber": "12",
+    "addr:neighbourhood": "北千束三丁目",
+    "addr:postcode": "145-0062",
+    "addr:province": "東京都",
+    "amenity": "bank",
+    "atm": "yes",
+    "branch": "大岡山支店",
+    "brand": "みずほ銀行",
+    "brand:en": "Mizuho Bank",
+    "brand:ja": "みずほ銀行",
+    "brand:wikidata": "Q2882956",
+    "brand:wikipedia": "en:Mizuho Bank",
+    "name": "みずほ銀行",
+    "name:en": "Mizuho Bank",
+    "name:ja": "みずほ銀行",
+    "name:ja_rm": "Mizuho Ginkou",
+    "opening_hours": "Mo-Fr 09:00-15:00",
+    "operator": "みずほ銀行",
+    "phone": "+81-3-37292115",
+    "ref": "145",
+    "source": "Bing 2010; (URL)",
+    "website": "https://www.mizuhobank.co.jp/",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 1045035865,
+  "lat": 35.6203652,
+  "lon": 139.6876263,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "目黒サレジオ幼稚園",
+    "name:en": "Meguro Salesian Kindergarten",
+    "name:ja": "目黒サレジオ幼稚園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q65275537",
+    "wikipedia": "ja:目黒サレジオ幼稚園"
+  }
+},
+{
+  "type": "node",
+  "id": 1230597164,
+  "lat": 35.6058610,
+  "lon": 139.7069717,
+  "tags": {
+    "amenity": "kindergarten",
+    "education": "kindergarten",
+    "name": "文教大学付属幼稚園"
+  }
+},
+{
+  "type": "node",
+  "id": 1420763910,
+  "lat": 35.6036122,
+  "lon": 139.6987148,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "おきの会旗の台病院",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420763977,
+  "lat": 35.6224793,
+  "lon": 139.6945027,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "げっこうはらこども園",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420764344,
+  "lat": 35.6136320,
+  "lon": 139.6979410,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "ひまわり幼稚園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420764347,
+  "lat": 35.6226870,
+  "lon": 139.6879140,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "ひもんや保育園",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420765054,
+  "lat": 35.6183540,
+  "lon": 139.7039130,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "アライアンス幼稚園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420766307,
+  "lat": 35.6123830,
+  "lon": 139.7084130,
+  "tags": {
+    "amenity": "kindergarten",
+    "education": "kindergarten",
+    "name": "中延保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420766603,
+  "lat": 35.6039390,
+  "lon": 139.7104130,
+  "tags": {
+    "amenity": "kindergarten",
+    "education": "kindergarten",
+    "name": "亀田幼稚園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420770365,
+  "lat": 35.6135210,
+  "lon": 139.6891090,
+  "tags": {
+    "KSJ2:ADS": "南1-18-30",
+    "KSJ2:AdminArea": "東京都目黒区",
+    "KSJ2:PubFacAdmin": "市区町村",
+    "amenity": "kindergarten",
+    "name": "南保育園",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420771046,
+  "lat": 35.6179100,
+  "lon": 139.6951910,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "原町保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420771305,
+  "lat": 35.6091253,
+  "lon": 139.7118353,
+  "tags": {
+    "amenity": "post_office",
+    "name": "品川中延三郵便局",
+    "name:en": "Shinagawa Nakanobu 3 Post Office",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "operator": "日本郵便",
+    "operator:en": "Japan Post",
+    "operator:ja": "日本郵便",
+    "operator:short": "郵便局",
+    "operator:short:en": "JP",
+    "operator:short:ja": "郵便局",
+    "operator:wikidata": "Q11509260",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420771339,
+  "lat": 35.6054515,
+  "lon": 139.7099152,
+  "tags": {
+    "KSJ2:ADS": "中延4-14-17",
+    "KSJ2:AdminArea": "東京都品川区",
+    "KSJ2:PubFacAdmin": "市区町村",
+    "amenity": "library",
+    "name": "品川区立源氏前図書館",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420771340,
+  "lat": 35.6121560,
+  "lon": 139.7108780,
+  "tags": {
+    "amenity": "library",
+    "emergency": "defibrillator",
+    "fax": "+81 3-3784-8951",
+    "internet_access": "terminal",
+    "internet_access:fee": "no",
+    "level": "3",
+    "name": "品川区立荏原図書館",
+    "name:ja_rm": "Ebara Toshokan",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "phone": "+81 3-3784-2557",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://lib.city.shinagawa.tokyo.jp/lib03.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420771351,
+  "lat": 35.6206256,
+  "lon": 139.7071938,
+  "tags": {
+    "amenity": "post_office",
+    "name": "品川小山三郵便局",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420771352,
+  "lat": 35.6152351,
+  "lon": 139.7021324,
+  "tags": {
+    "amenity": "post_office",
+    "name": "品川小山五郵便局",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420771354,
+  "lat": 35.6157860,
+  "lon": 139.7094230,
+  "tags": {
+    "amenity": "post_office",
+    "name": "品川平塚橋郵便局",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420771358,
+  "lat": 35.6078000,
+  "lon": 139.7045800,
+  "tags": {
+    "KSJ2:ADS": "旗の台2-1-29",
+    "KSJ2:AdminArea": "東京都品川区",
+    "KSJ2:PubFacAdmin": "その他",
+    "amenity": "post_office",
+    "name": "品川旗の台郵便局",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420771362,
+  "lat": 35.6093550,
+  "lon": 139.6958580,
+  "tags": {
+    "KSJ2:ADS": "小山7-16-4",
+    "KSJ2:AdminArea": "東京都品川区",
+    "KSJ2:PubFacAdmin": "その他",
+    "amenity": "post_office",
+    "name": "品川洗足郵便局",
+    "name:ja_rm": "Shinagawa Senzoku Yūbinkyoku",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420773281,
+  "lat": 35.6072471,
+  "lon": 139.6863726,
+  "tags": {
+    "amenity": "post_office",
+    "level": "0",
+    "name": "大岡山駅前郵便局",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420773975,
+  "lat": 35.6053550,
+  "lon": 139.6937750,
+  "tags": {
+    "KSJ2:ADS": "北千束2-14-9",
+    "KSJ2:AdminArea": "東京都大田区",
+    "KSJ2:PubFacAdmin": "その他",
+    "amenity": "post_office",
+    "name": "大田北千束郵便局",
+    "source": "KSJ2;National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420776816,
+  "lat": 35.6050098,
+  "lon": 139.6870338,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "小鳩幼稚園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420779709,
+  "lat": 35.6088000,
+  "lon": 139.7004130,
+  "tags": {
+    "KSJ2:ADS": "旗の台6-5-30",
+    "KSJ2:AdminArea": "東京都品川区",
+    "KSJ2:PubFacAdmin": "民間",
+    "amenity": "kindergarten",
+    "name": "帝京にしき幼稚園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420779979,
+  "lat": 35.6208260,
+  "lon": 139.7043570,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "康済会病院",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 1420780743,
+  "lat": 35.6055035,
+  "lon": 139.7066167,
+  "tags": {
+    "amenity": "kindergarten",
+    "education": "kindergarten",
+    "name": "文教大学学園幼稚園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420780944,
+  "lat": 35.6038635,
+  "lon": 139.7001812,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "旗の台保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420781411,
+  "lat": 35.6077885,
+  "lon": 139.7035784,
+  "tags": {
+    "amenity": "hospital",
+    "contact:website": "https://www.showa-u.ac.jp/SUH/",
+    "healthcare": "hospital",
+    "name": "昭和医科大学病院",
+    "wikidata": "Q11514049",
+    "wikipedia": "ja:昭和医科大学病院"
+  }
+},
+{
+  "type": "node",
+  "id": 1420782427,
+  "lat": 35.6112990,
+  "lon": 139.7112180,
+  "tags": {
+    "amenity": "kindergarten",
+    "education": "kindergarten",
+    "name": "東中延保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420784013,
+  "lat": 35.6074200,
+  "lon": 139.6858343,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "healthcare:speciality": "internal;gastroenterology;nephrology;endocrinology;cardiology;pulmonology;surgery;plastic_surgery;urology;psychiatry;ophthalmology;otolaryngology;radiology;anaesthetics;physiatry;gynaecology;neurology",
+    "healthcare:speciality:ja": "内科;消化器・肝臓内科;肝臓・透析内科;糖尿病内科;循環器内科;呼吸器内科;心療内科;外科;消化器外科;肛門外科;整形外科;泌尿器科;皮膚科;眼科;耳鼻いんこう科;精神科;放射線科;麻酔科;リハビリテーション科;婦人科;神経内科",
+    "name": "東急病院",
+    "name:en": "TOKYU HOSPITAL",
+    "name:ja": "東急病院",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "opening_hours": "08:30-10:30,13:00-16:00; Dec 30-Jan 03,May 01 off",
+    "opening_hours:visitors": "Mo-Fr 13:00-20:00; Sa,Su,PH 11:00-20:00",
+    "operator:type": "business",
+    "smoking": "no",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wheelchair": "yes",
+    "wikidata": "Q11527018",
+    "wikipedia": "ja:東急病院"
+  }
+},
+{
+  "type": "node",
+  "id": 1420787867,
+  "lat": 35.6099380,
+  "lon": 139.6987470,
+  "tags": {
+    "KSJ2:ADS": "荏原7-18-15",
+    "KSJ2:AdminArea": "東京都品川区",
+    "KSJ2:PubFacAdmin": "民間",
+    "amenity": "kindergarten",
+    "name": "洗足うさぎ幼稚園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420788800,
+  "lat": 35.6117990,
+  "lon": 139.7013580,
+  "tags": {
+    "KSJ2:ADS": "荏原7-8-3",
+    "KSJ2:AdminArea": "東京都品川区",
+    "KSJ2:PubFacAdmin": "市区町村",
+    "amenity": "kindergarten",
+    "name": "清水台保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 1420789344,
+  "lat": 35.6143540,
+  "lon": 139.6856920,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "爽玄会碑文谷病院",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420790457,
+  "lat": 35.6151025,
+  "lon": 139.6893810,
+  "tags": {
+    "amenity": "community_centre",
+    "name": "目黒区立 原町住区センター児童館",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420790458,
+  "lat": 35.6186720,
+  "lon": 139.6985400,
+  "tags": {
+    "amenity": "community_centre",
+    "name": "目黒区立向原住区センター児童館",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420790465,
+  "lat": 35.6123530,
+  "lon": 139.6922910,
+  "tags": {
+    "addr:block_number": "8",
+    "addr:city": "目黒区",
+    "addr:housenumber": "26",
+    "addr:neighbourhood": "2丁目",
+    "addr:postcode": "152-0012",
+    "addr:province": "東京都",
+    "addr:quarter": "洗足",
+    "amenity": "library",
+    "name": "目黒区立洗足図書館",
+    "phone": "+81 3-3719-7651",
+    "ref:isil": "JP-1000979",
+    "source": "KSJ2;National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "https://www.meguro-library.jp/location/senzoku-loc/"
+  }
+},
+{
+  "type": "node",
+  "id": 1420790479,
+  "lat": 35.6137644,
+  "lon": 139.6851306,
+  "tags": {
+    "amenity": "post_office",
+    "name": "目黒南三郵便局",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420790481,
+  "lat": 35.6153942,
+  "lon": 139.6945878,
+  "tags": {
+    "amenity": "post_office",
+    "name": "目黒原町郵便局",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420790489,
+  "lat": 35.6214370,
+  "lon": 139.6955520,
+  "tags": {
+    "amenity": "post_office",
+    "name": "目黒本町郵便局",
+    "source": "KSJ2;National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420790515,
+  "lat": 35.6218810,
+  "lon": 139.6895250,
+  "tags": {
+    "amenity": "post_office",
+    "name": "目黒碑文谷二郵便局",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420790791,
+  "lat": 35.6210200,
+  "lon": 139.7072740,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "石井保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420791051,
+  "lat": 35.6151235,
+  "lon": 139.6915039,
+  "tags": {
+    "amenity": "police",
+    "check_date": "2025-02-16",
+    "name": "碑文谷警察署 原町交番",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420791063,
+  "lat": 35.6210929,
+  "lon": 139.7010003,
+  "tags": {
+    "amenity": "police",
+    "name": "本町地域安全センター",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "old_name": "碑文谷警察署本町五丁目交番",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420791068,
+  "lat": 35.6206182,
+  "lon": 139.6931488,
+  "tags": {
+    "amenity": "police",
+    "name": "碑文谷警察署 本町六丁目交番",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420793938,
+  "lat": 35.6056540,
+  "lon": 139.7067004,
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "私立文教大学付属中学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420793948,
+  "lat": 35.6055907,
+  "lon": 139.7065738,
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "私立文教大学付属高等学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420795745,
+  "lat": 35.6222140,
+  "lon": 139.6888310,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "第二ひもんや保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420796589,
+  "lat": 35.6166600,
+  "lon": 139.7089960,
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "荏原保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420796594,
+  "lat": 35.6139100,
+  "lon": 139.7061630,
+  "tags": {
+    "amenity": "kindergarten",
+    "education": "kindergarten",
+    "name": "荏原西保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420796595,
+  "lat": 35.6120519,
+  "lon": 139.7062293,
+  "tags": {
+    "KSJ2:ADS": "荏原6-19-10",
+    "KSJ2:AdminArea": "東京都品川区",
+    "KSJ2:PubFacAdmin": "都道府県",
+    "amenity": "police",
+    "name": "荏原警察署",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q11618311"
+  }
+},
+{
+  "type": "node",
+  "id": 1420796598,
+  "lat": 35.6152025,
+  "lon": 139.7090036,
+  "tags": {
+    "amenity": "police",
+    "name": "荏原警察署平塚橋交番",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420796600,
+  "lat": 35.6053369,
+  "lon": 139.7000221,
+  "tags": {
+    "amenity": "police",
+    "name": "荏原警察署旗の台交番",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420796601,
+  "lat": 35.6196516,
+  "lon": 139.7029386,
+  "tags": {
+    "addr:block_number": "2",
+    "addr:city": "品川区",
+    "addr:housenumber": "1",
+    "addr:neighbourhood": "4",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "addr:suburb": "小山",
+    "amenity": "police",
+    "name": "荏原警察署武蔵小山交番",
+    "note": "交番付近は、国道26号線に面してよりパルム商店街と住宅街が住宅が混在しています。近くに武蔵小山駅があり、乗降客も多く、活気があります。また800メートルのアーケードがあり、グルメ番組等の撮影で芸能人が来ることもあります。",
+    "operator": "荏原警察署",
+    "phone": "03-3781-0110",
+    "source": "KSJ2",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 1420796602,
+  "lat": 35.6122273,
+  "lon": 139.7005730,
+  "tags": {
+    "amenity": "police",
+    "name": "荏原警察署 江戸見坂交番",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 1420796603,
+  "lat": 35.6082440,
+  "lon": 139.6968580,
+  "tags": {
+    "KSJ2:ADS": "旗の台6-5-56",
+    "KSJ2:AdminArea": "東京都品川区",
+    "KSJ2:PubFacAdmin": "都道府県",
+    "amenity": "police",
+    "name": "荏原警察署洗足駐在所",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1420796608,
+  "lat": 35.6126880,
+  "lon": 139.7072740,
+  "tags": {
+    "amenity": "post_office",
+    "name": "荏原郵便局",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q11618314",
+    "wikipedia": "ja:荏原郵便局"
+  }
+},
+{
+  "type": "node",
+  "id": 1420797484,
+  "lat": 35.6073127,
+  "lon": 139.7081676,
+  "tags": {
+    "addr:city": "品川区西中延3-8-5",
+    "addr:province": "東京都",
+    "amenity": "kindergarten",
+    "education": "kindergarten",
+    "name": "西中延保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1655912938,
+  "lat": 35.6038560,
+  "lon": 139.7004410,
+  "tags": {
+    "amenity": "community_centre",
+    "community_centre": "youth_centre",
+    "name": "旗の台児童センター",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1711526543,
+  "lat": 35.6072465,
+  "lon": 139.7034574,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "name": "三井住友銀行旗ノ台支店",
+    "source": "knowledge",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 1881865358,
+  "lat": 35.6157981,
+  "lon": 139.7088175,
+  "tags": {
+    "addr:block_number": "4",
+    "addr:city": "品川区",
+    "addr:housenumber": "7",
+    "addr:neighbourhood": "荏原四丁目",
+    "addr:postcode": "142-0063",
+    "addr:province": "東京都",
+    "amenity": "bank",
+    "atm": "yes",
+    "branch": "荏原支店",
+    "brand": "みずほ銀行",
+    "brand:en": "Mizuho Bank",
+    "brand:ja": "みずほ銀行",
+    "brand:wikidata": "Q2882956",
+    "brand:wikipedia": "en:Mizuho Bank",
+    "emergency": "defibrillator",
+    "name": "みずほ銀行",
+    "name:en": "Mizuho Bank",
+    "name:ja": "みずほ銀行",
+    "name:ja_rm": "Mizuho Ginkou",
+    "opening_hours": "Mo-Fr 09:00-15:00",
+    "operator": "みずほ銀行",
+    "phone": "+81-3-37836111",
+    "ref": "216",
+    "source": "Bing 2010",
+    "website": "https://www.mizuhobank.co.jp/",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 1881917243,
+  "lat": 35.6106591,
+  "lon": 139.6940840,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "三井住友銀行",
+    "brand:en": "Sumitomo Mitsui Banking Corporation",
+    "brand:ja": "三井住友銀行",
+    "brand:wikidata": "Q2660418",
+    "brand:wikipedia": "en:Sumitomo Mitsui Banking Corporation",
+    "name": "三井住友銀行",
+    "name:en": "Sumitomo Mitsui Banking Corporation",
+    "name:ja": "三井住友銀行",
+    "short_name:en": "SMBC",
+    "source": "Bing 2010"
+  }
+},
+{
+  "type": "node",
+  "id": 1975078705,
+  "lat": 35.6195767,
+  "lon": 139.6974176,
+  "tags": {
+    "addr:block_number": "4",
+    "addr:city": "目黒区",
+    "addr:floor": "1F",
+    "addr:housename": "向原マンション",
+    "addr:housenumber": "4",
+    "addr:neighbourhood": "目黒本町六丁目",
+    "addr:postcode": "152-0002",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "level": "0",
+    "name": "PLS 西小山校",
+    "name:en": "Pacific Language School",
+    "name:ja": "PLS 西小山校",
+    "name:ja_rm": "PLS Nishikoyamakou",
+    "phone": "+81 3-3792-0655"
+  }
+},
+{
+  "type": "node",
+  "id": 1985213040,
+  "lat": 35.6200820,
+  "lon": 139.7032580,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "三菱UFJ銀行",
+    "brand:en": "MUFG Bank",
+    "brand:ja": "三菱UFJ銀行",
+    "brand:wikidata": "Q988284",
+    "brand:wikipedia": "en:MUFG Bank",
+    "name": "三菱UFJ銀行",
+    "name:en": "MUFG Bank",
+    "name:ja": "三菱UFJ銀行",
+    "source": "Bing 2010"
+  }
+},
+{
+  "type": "node",
+  "id": 2139966482,
+  "lat": 35.6057306,
+  "lon": 139.7046999,
+  "tags": {
+    "leisure": "playground",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 2142559245,
+  "lat": 35.6040435,
+  "lon": 139.7004465,
+  "tags": {
+    "leisure": "playground",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 2155406038,
+  "lat": 35.6177600,
+  "lon": 139.7035383,
+  "tags": {
+    "addr:block_number": "8",
+    "addr:city": "品川区",
+    "addr:housenumber": "12",
+    "addr:neighbourhood": "小山四丁目",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "amenity": "kindergarten",
+    "name": "なないろ保育園",
+    "phone": "+81-3-54980413",
+    "source": "Bing,2007-04;survey;URL",
+    "website": "http://nanairo-hoikuen.littlestar.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 2359477608,
+  "lat": 35.6038545,
+  "lon": 139.7076114,
+  "tags": {
+    "name:ja": "正面口",
+    "railway": "train_station_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 2527464743,
+  "lat": 35.6113469,
+  "lon": 139.7033005,
+  "tags": {
+    "leisure": "playground",
+    "source": "survey,2013-11"
+  }
+},
+{
+  "type": "node",
+  "id": 2527519501,
+  "lat": 35.6178515,
+  "lon": 139.7007141,
+  "tags": {
+    "access": "yes",
+    "leisure": "playground",
+    "source": "survey,2013-11"
+  }
+},
+{
+  "type": "node",
+  "id": 2528816653,
+  "lat": 35.6110313,
+  "lon": 139.7043968,
+  "tags": {
+    "amenity": "community_centre",
+    "name": "荏原第二区民集会所",
+    "operator": "品川区",
+    "source": "survey,2013-11"
+  }
+},
+{
+  "type": "node",
+  "id": 2532102531,
+  "lat": 35.6037404,
+  "lon": 139.7026615,
+  "tags": {
+    "leisure": "playground",
+    "source": "survey,2013-11"
+  }
+},
+{
+  "type": "node",
+  "id": 2958484876,
+  "lat": 35.6107456,
+  "lon": 139.6856641,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "branch": "大岡山支店",
+    "name": "城北信用金庫",
+    "source": "survey,2014-07"
+  }
+},
+{
+  "type": "node",
+  "id": 3230895666,
+  "lat": 35.6074213,
+  "lon": 139.6853927,
+  "tags": {
+    "entrance": "yes",
+    "railway": "train_station_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 3706577348,
+  "lat": 35.6098639,
+  "lon": 139.7117903,
+  "tags": {
+    "amenity": "police",
+    "emergency": "defibrillator",
+    "name": "荏原警察署荏原中延駅前交番"
+  }
+},
+{
+  "type": "node",
+  "id": 4242446379,
+  "lat": 35.6185285,
+  "lon": 139.7043137,
+  "tags": {
+    "addr:block_number": "4",
+    "addr:city": "品川区",
+    "addr:housenumber": "7",
+    "addr:neighbourhood": "小山四丁目",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "amenity": "kindergarten",
+    "level": "0",
+    "name": "ウィズブック保育園武蔵小山",
+    "source": "survey",
+    "website": "https://wb-hoikuen.jp/guide/"
+  }
+},
+{
+  "type": "node",
+  "id": 4409431301,
+  "lat": 35.6038557,
+  "lon": 139.7077399,
+  "tags": {
+    "name": "荏原町",
+    "name:en": "Ebara-machi",
+    "name:ja": "荏原町",
+    "name:ja-Hira": "えばらまち",
+    "name:ja-Latn": "Ebara-machi",
+    "name:ko": "에바라마치",
+    "network": "東急電鉄",
+    "network:en": "Tokyu Railways",
+    "network:ja": "東急電鉄",
+    "network:wikidata": "Q80229029",
+    "operator": "東急電鉄",
+    "platforms": "2",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "OM05",
+    "toilets:wheelchair": "yes",
+    "train": "yes",
+    "wheelchair": "yes",
+    "wikidata": "Q5331501",
+    "wikipedia": "ja:荏原町駅"
+  }
+},
+{
+  "type": "node",
+  "id": 5071151332,
+  "lat": 35.6104487,
+  "lon": 139.7114614,
+  "tags": {
+    "amenity": "bank",
+    "name": "目黒信用金庫",
+    "name:ja": "目黒信用金庫"
+  }
+},
+{
+  "type": "node",
+  "id": 5150945756,
+  "lat": 35.6037196,
+  "lon": 139.7069875,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "branch": "荏原町駅前支店",
+    "name": "大東京信用組合",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 5485701313,
+  "lat": 35.6111066,
+  "lon": 139.7115619,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "branch": "荏原支店",
+    "brand": "東日本銀行",
+    "brand:en": "Higashi-Nippon Bank",
+    "brand:ja": "東日本銀行",
+    "brand:wikidata": "Q11527211",
+    "brand:wikipedia": "ja:東日本銀行",
+    "drive_through": "no",
+    "name": "東日本銀行",
+    "name:en": "Higashi-Nippon Bank",
+    "name:ja": "東日本銀行",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 5487773662,
+  "lat": 35.6114123,
+  "lon": 139.7113385,
+  "tags": {
+    "amenity": "childcare",
+    "level": "0",
+    "name": "チャイルドマインダー荏原中延",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 5760939655,
+  "lat": 35.6150457,
+  "lon": 139.7076077,
+  "tags": {
+    "amenity": "kindergarten",
+    "education": "kindergarten",
+    "name": "平塚幼稚園"
+  }
+},
+{
+  "type": "node",
+  "id": 5826321034,
+  "lat": 35.6047383,
+  "lon": 139.7023536,
+  "tags": {
+    "name:ja": "南口",
+    "railway": "train_station_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 6289646643,
+  "lat": 35.6101514,
+  "lon": 139.6941664,
+  "tags": {
+    "name": "洗足",
+    "name:en": "Senzoku",
+    "name:ja": "洗足",
+    "name:ja-Hira": "せんぞく",
+    "name:ja_rm": "Senzoku",
+    "name:ko": "센조쿠",
+    "note": "National-Land Numerical Information (Railway) 2007, MLIT Japan",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "MG05",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-N02-v1_1.html",
+    "train": "yes",
+    "wheelchair": "yes",
+    "wikidata": "Q7451439",
+    "wikipedia": "ja:洗足駅"
+  }
+},
+{
+  "type": "node",
+  "id": 6289655849,
+  "lat": 35.6205612,
+  "lon": 139.7045734,
+  "tags": {
+    "int_name": "Musashi-koyama",
+    "name": "武蔵小山",
+    "name:en": "Musashi-koyama",
+    "name:es": "Musashi-koyama",
+    "name:ja": "武蔵小山",
+    "name:ja-Hira": "むさしこやま",
+    "name:ja_rm": "Musashi Koyama",
+    "name:ko": "무사시코야마",
+    "note": "National-Land Numerical Information (Railway) 2007, MLIT Japan",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "MG03",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-N02-v1_1.html",
+    "train": "yes",
+    "wheelchair": "yes",
+    "wikidata": "Q3097145",
+    "wikipedia": "ja:武蔵小山駅"
+  }
+},
+{
+  "type": "node",
+  "id": 6289850738,
+  "lat": 35.6074155,
+  "lon": 139.6857012,
+  "tags": {
+    "name": "大岡山",
+    "name:en": "Ookayama",
+    "name:ja": "大岡山",
+    "name:ja-Hira": "おおおかやま",
+    "name:ja-Latn": "Ōokayama",
+    "name:ko": "오오카야마",
+    "note": "National-Land Numerical Information (Railway) 2007, MLIT Japan",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "MG06;OM08",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-N02-v1_1.html",
+    "train": "yes",
+    "wheelchair": "yes",
+    "wikidata": "Q843724",
+    "wikipedia": "ja:大岡山駅"
+  }
+},
+{
+  "type": "node",
+  "id": 6289932019,
+  "lat": 35.6048880,
+  "lon": 139.7025878,
+  "tags": {
+    "name": "旗の台",
+    "name:en": "Hatanodai",
+    "name:ja": "旗の台",
+    "name:ja-Hira": "はたのだい",
+    "name:ja-Latn": "Hatanodai",
+    "name:ko": "하타노다이",
+    "network": "東急電鉄",
+    "network:en": "Tokyu Railways",
+    "network:ja": "東急電鉄",
+    "network:wikidata": "Q80229029",
+    "note": "National-Land Numerical Information (Railway) 2007, MLIT Japan",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "OM06",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-N02-v1_1.html",
+    "toilets:wheelchair": "yes",
+    "train": "yes",
+    "website": "https://www.tokyu.co.jp/railway/station/info/Pid=61.html",
+    "wheelchair": "yes",
+    "wikidata": "Q852281",
+    "wikipedia": "ja:旗の台駅"
+  }
+},
+{
+  "type": "node",
+  "id": 6289932022,
+  "lat": 35.6065472,
+  "lon": 139.6928877,
+  "tags": {
+    "name": "北千束",
+    "name:en": "Kita-senzoku",
+    "name:ja": "北千束",
+    "name:ja-Hira": "きたせんぞく",
+    "name:ja-Latn": "Kita-senzoku",
+    "name:ko": "기타센조쿠",
+    "network": "東急電鉄",
+    "network:en": "Tokyu Railways",
+    "network:ja": "東急電鉄",
+    "network:wikidata": "Q80229029",
+    "note": "National-Land Numerical Information (Railway) 2007, MLIT Japan",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "OM07",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-N02-v1_1.html",
+    "train": "yes",
+    "wheelchair": "yes",
+    "wikidata": "Q6417605",
+    "wikipedia": "ja:北千束駅"
+  }
+},
+{
+  "type": "node",
+  "id": 7169150948,
+  "lat": 35.6169621,
+  "lon": 139.7002695,
+  "tags": {
+    "addr:block_number": "３−１０",
+    "addr:city": "品川区",
+    "addr:neighbourhood": "５丁目",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "addr:quarter": "小山",
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "healthcare:speciality": "otolaryngology",
+    "name": "鳴海耳鼻咽喉科",
+    "name:en": "Narumi  Otolaryngology"
+  }
+},
+{
+  "type": "node",
+  "id": 7899349376,
+  "lat": 35.6099457,
+  "lon": 139.7120054,
+  "tags": {
+    "name": "荏原中延",
+    "name:en": "Ebara-nakanobu",
+    "name:ja": "荏原中延",
+    "name:ja-Hira": "えばらなかのぶ",
+    "name:ja_rm": "Ebara-nakanobu",
+    "name:ko": "에바라나카노부",
+    "network": "東急電鉄",
+    "network:en": "Tokyu Railways",
+    "network:ja": "東急電鉄",
+    "network:wikidata": "Q80229029",
+    "operator": "東急電鉄",
+    "phone": "03-3441-0939",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "IK04",
+    "train": "yes",
+    "website": "https://www.tokyu.co.jp/railway/station/info/Pid=71.html",
+    "wheelchair": "yes",
+    "wikidata": "Q5331497",
+    "wikipedia": "ja:荏原中延駅"
+  }
+},
+{
+  "type": "node",
+  "id": 7947512245,
+  "lat": 35.6154700,
+  "lon": 139.6987365,
+  "tags": {
+    "int_name": "Nishi-koyama",
+    "name": "西小山",
+    "name:en": "Nishi-koyama",
+    "name:ja": "西小山",
+    "name:ja-Hira": "にしこやま",
+    "name:ja_rm": "Nishi Koyama",
+    "name:ko": "니시코야마",
+    "note": "National-Land Numerical Information (Railway) 2007, MLIT Japan",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "MG04",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-N02-v1_1.html",
+    "toilets:wheelchair": "yes",
+    "train": "yes",
+    "wheelchair": "yes",
+    "wikidata": "Q5370722",
+    "wikipedia": "ja:西小山駅"
+  }
+},
+{
+  "type": "node",
+  "id": 7964667427,
+  "lat": 35.6156406,
+  "lon": 139.6990807,
+  "tags": {
+    "entrance": "yes",
+    "railway": "subway_entrance",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 8050852827,
+  "lat": 35.6203228,
+  "lon": 139.7038612,
+  "tags": {
+    "railway": "subway_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 8050868550,
+  "lat": 35.6105343,
+  "lon": 139.6945052,
+  "tags": {
+    "railway": "subway_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 8079211843,
+  "lat": 35.6155261,
+  "lon": 139.6986972,
+  "tags": {
+    "railway": "subway_entrance",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 8202732600,
+  "lat": 35.6138349,
+  "lon": 139.7001360,
+  "tags": {
+    "addr:city": "品川区",
+    "addr:neighbourhood": "８-12",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "addr:quarter": "６丁目",
+    "addr:suburb": "小山",
+    "amenity": "music_school",
+    "brand": "ヤマハ音楽教室",
+    "brand:en": "Yamaha Music School",
+    "brand:ja": "ヤマハ音楽教室",
+    "brand:ja-Latn": "Yamaha Ongaku Kyōshitsu",
+    "brand:wikidata": "Q90327852",
+    "name": "ヤマハ音楽教室スター楽器",
+    "name:en": "Yamaha Music School",
+    "name:ja": "ヤマハ音楽教室スター楽器西小山センター",
+    "name:ja-Latn": "Yamaha Ongaku Kyōshitsu"
+  }
+},
+{
+  "type": "node",
+  "id": 8202733847,
+  "lat": 35.6132770,
+  "lon": 139.7000384,
+  "tags": {
+    "addr:city": "品川区",
+    "addr:neighbourhood": "21-18",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "addr:quarter": "６丁目",
+    "addr:suburb": "小山",
+    "amenity": "bank",
+    "branch": "西小山支店",
+    "name": "目黒信用金庫"
+  }
+},
+{
+  "type": "node",
+  "id": 8202733869,
+  "lat": 35.6142026,
+  "lon": 139.6992449,
+  "tags": {
+    "addr:city": "品川区",
+    "addr:neighbourhood": "6-11",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "addr:quarter": "6丁目",
+    "addr:suburb": "小山",
+    "amenity": "prep_school",
+    "name": "奨学舎"
+  }
+},
+{
+  "type": "node",
+  "id": 8208750955,
+  "lat": 35.6054749,
+  "lon": 139.7037000,
+  "tags": {
+    "name:ja": "東口",
+    "railway": "train_station_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 8208750958,
+  "lat": 35.6077208,
+  "lon": 139.6857533,
+  "tags": {
+    "entrance": "yes",
+    "name:ja": "東口",
+    "railway": "train_station_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 8208836129,
+  "lat": 35.6098035,
+  "lon": 139.7117993,
+  "tags": {
+    "railway": "train_station_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 8208944043,
+  "lat": 35.6201816,
+  "lon": 139.7042167,
+  "tags": {
+    "railway": "subway_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 9216207028,
+  "lat": 35.6051865,
+  "lon": 139.7033846,
+  "tags": {
+    "name": "旗の台",
+    "name:en": "Hatanodai",
+    "name:ja": "旗の台",
+    "name:ja-Hira": "はたのだい",
+    "name:ja-Latn": "Hatanodai",
+    "name:ko": "하타노다이",
+    "network": "東急電鉄",
+    "network:en": "Tokyu Railways",
+    "network:ja": "東急電鉄",
+    "network:wikidata": "Q80229029",
+    "note": "National-Land Numerical Information (Railway) 2007, MLIT Japan",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "IK05",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-N02-v1_1.html",
+    "toilets:wheelchair": "yes",
+    "train": "yes",
+    "website": "https://www.tokyu.co.jp/railway/station/info/Pid=61.html",
+    "wheelchair": "yes",
+    "wikidata": "Q852281",
+    "wikipedia": "ja:旗の台駅"
+  }
+},
+{
+  "type": "node",
+  "id": 10284295688,
+  "lat": 35.6204029,
+  "lon": 139.6867544,
+  "tags": {
+    "amenity": "school",
+    "denomination": "catholic",
+    "grades": "1-6",
+    "isced:level": "1",
+    "level": "2",
+    "name": "私立サレジアン国際学園目黒星美小学校",
+    "polling_station": "no",
+    "religion": "christian",
+    "website": "https://www.meguroseibisho.ed.jp/"
+  }
+},
+{
+  "type": "node",
+  "id": 10779716899,
+  "lat": 35.6082762,
+  "lon": 139.6853133,
+  "tags": {
+    "amenity": "prep_school",
+    "brand": "明光義塾",
+    "brand:wikidata": "Q11512003",
+    "name": "明光義塾"
+  }
+},
+{
+  "type": "node",
+  "id": 10785313965,
+  "lat": 35.6096722,
+  "lon": 139.6857032,
+  "tags": {
+    "amenity": "prep_school",
+    "level": "1",
+    "name": "大岡山スクール"
+  }
+},
+{
+  "type": "node",
+  "id": 10785406371,
+  "lat": 35.6101377,
+  "lon": 139.6857809,
+  "tags": {
+    "amenity": "cram_school",
+    "name": "ユリウス"
+  }
+},
+{
+  "type": "node",
+  "id": 12395442201,
+  "lat": 35.6053996,
+  "lon": 139.6857280,
+  "tags": {
+    "amenity": "hospital",
+    "name": "中原病院",
+    "phone": "03-3729-5858"
+  }
+},
+{
+  "type": "node",
+  "id": 12866754159,
+  "lat": 35.6104787,
+  "lon": 139.6851852,
+  "tags": {
+    "amenity": "community_centre",
+    "name": "北千束北自治会館",
+    "operator": "北千束北自治会",
+    "operator:type": "community",
+    "website": "https://www.chokai.info/kitasenzoku_kita/"
+  }
+},
+{
+  "type": "node",
+  "id": 12894083077,
+  "lat": 35.6091505,
+  "lon": 139.6856569,
+  "tags": {
+    "amenity": "prep_school",
+    "level": "1",
+    "name": "マイベストラーニング 大岡山教室"
+  }
+},
+{
+  "type": "node",
+  "id": 12895051690,
+  "lat": 35.6059220,
+  "lon": 139.6853306,
+  "tags": {
+    "amenity": "bank",
+    "branch": "大岡山支店",
+    "name": "城南信用金庫"
+  }
+},
+{
+  "type": "node",
+  "id": 12956309497,
+  "lat": 35.6070244,
+  "lon": 139.6855843,
+  "tags": {
+    "amenity": "bank",
+    "branch": "大岡山支店",
+    "name": "共立信用組合"
+  }
+},
+{
+  "type": "node",
+  "id": 12956325060,
+  "lat": 35.6070391,
+  "lon": 139.6857427,
+  "tags": {
+    "amenity": "bank",
+    "bank": "investment",
+    "branch": "大岡山支店",
+    "name": "山和証券"
+  }
+},
+{
+  "type": "node",
+  "id": 12969517481,
+  "lat": 35.6061947,
+  "lon": 139.6919799,
+  "tags": {
+    "amenity": "townhall",
+    "name": "千束特別出張所",
+    "operator": "大田区",
+    "operator:wikidata": "Q217234"
+  }
+},
+{
+  "type": "node",
+  "id": 12969539243,
+  "lat": 35.6063197,
+  "lon": 139.6920224,
+  "tags": {
+    "amenity": "community_centre",
+    "community_centre": "youth_centre",
+    "name": "赤松放課後ひろば"
+  }
+},
+{
+  "type": "node",
+  "id": 12971215141,
+  "lat": 35.6065587,
+  "lon": 139.6928587,
+  "tags": {
+    "entrance": "yes",
+    "railway": "train_station_entrance"
+  }
+},
+{
+  "type": "way",
+  "id": 27719790,
+  "center": {
+    "lat": 35.6022886,
+    "lon": 139.6905478
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "洗足池公園",
+    "name:en": "Senzokuike Park",
+    "name:ja": "洗足池公園"
+  }
+},
+{
+  "type": "way",
+  "id": 27719864,
+  "center": {
+    "lat": 35.6039411,
+    "lon": 139.6894300
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "象さん公園",
+    "name:en": "Mr. Elephant Park",
+    "name:ja": "象さん公園"
+  }
+},
+{
+  "type": "way",
+  "id": 27719869,
+  "center": {
+    "lat": 35.6061221,
+    "lon": 139.6922735
+  },
+  "tags": {
+    "addr:block_number": "35",
+    "addr:city": "大田区",
+    "addr:housenumber": "8",
+    "addr:neighbourhood": "北千束二丁目",
+    "addr:postcode": "145-0062",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "fax": "03-3729-0947",
+    "name": "大田区立 赤松小学校",
+    "name:en": "Akamatsu Elementary School",
+    "name:ja": "赤松小学校",
+    "operator": "大田区教育委員会",
+    "operator:en": "Ota City Board of Education",
+    "operator:ja": "大田区教育委員会",
+    "operator:type": "public",
+    "operator:wikidata": "Q11437839",
+    "phone": "03-3729-0986",
+    "source": "KSJ2;Bing 2010;(URL) 2014;National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://academic2.plala.or.jp/akmte/",
+    "wikidata": "Q81916716"
+  }
+},
+{
+  "type": "way",
+  "id": 90140283,
+  "center": {
+    "lat": 35.6231836,
+    "lon": 139.6869225
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "田向公園"
+  }
+},
+{
+  "type": "way",
+  "id": 90141215,
+  "center": {
+    "lat": 35.6204247,
+    "lon": 139.6867230
+  },
+  "tags": {
+    "amenity": "school",
+    "denomination": "catholic",
+    "name": "私立サレジアン国際学園目黒星美小学校",
+    "religion": "christian",
+    "source": "KSJ2;National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "https://www.meguroseibisho.ed.jp/",
+    "wikidata": "Q11581655",
+    "wikipedia": "ja:目黒星美学園小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 91651129,
+  "center": {
+    "lat": 35.6148989,
+    "lon": 139.7131162
+  },
+  "tags": {
+    "addr:block_number": "19",
+    "addr:city": "品川区",
+    "addr:housenumber": "20",
+    "addr:neighbourhood": "平塚二丁目",
+    "addr:postcode": "142-0051",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "fax": "03-3781-4983",
+    "name": "品川区立京陽小学校",
+    "name:en": "Kyoyo Elementary School",
+    "name:ja": "品川区立京陽小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "operator": "品川区教育委員会",
+    "phone": "03-3781-4775",
+    "source": "KSJ2;Bing, 2007-04;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/912keiyo/",
+    "wikidata": "Q81916622",
+    "wikipedia": "ja:品川区立京陽小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 91651135,
+  "center": {
+    "lat": 35.6143294,
+    "lon": 139.7126103
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "ひらさん広場",
+    "source": "Bing, 2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 107024495,
+  "center": {
+    "lat": 35.6088176,
+    "lon": 139.7081248
+  },
+  "tags": {
+    "addr:block_number": "17",
+    "addr:city": "品川区",
+    "addr:housenumber": "5",
+    "addr:neighbourhood": "西中延二丁目",
+    "addr:postcode": "142-0054",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "education": "school",
+    "fax": "03-3781-3942",
+    "name": "品川区立 延山小学校",
+    "name:en": "Enzan Elementary School",
+    "name:ja": "延山小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "operator": "品川区教育委員会",
+    "phone": "03-3781-3806",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/enzan/",
+    "wikidata": "Q81916625",
+    "wikipedia": "ja:品川区立延山小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 107037784,
+  "center": {
+    "lat": 35.6058398,
+    "lon": 139.7056411
+  },
+  "tags": {
+    "amenity": "school"
+  }
+},
+{
+  "type": "way",
+  "id": 107037788,
+  "center": {
+    "lat": 35.6054708,
+    "lon": 139.7063544
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "文教大学学園"
+  }
+},
+{
+  "type": "way",
+  "id": 107037811,
+  "center": {
+    "lat": 35.6061701,
+    "lon": 139.7059580
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "旗の台広場公園",
+    "name:ja_rm": "Hatanodai Hiroba Kōen",
+    "operator": "品川区",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 107037826,
+  "center": {
+    "lat": 35.6068663,
+    "lon": 139.7065213
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "西中お日さま公園",
+    "source": "survey"
+  }
+},
+{
+  "type": "way",
+  "id": 107049231,
+  "center": {
+    "lat": 35.6036913,
+    "lon": 139.7026757
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "旗の台南公園",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 107049243,
+  "center": {
+    "lat": 35.6032554,
+    "lon": 139.7020307
+  },
+  "tags": {
+    "addr:block_number": "11",
+    "addr:city": "品川区",
+    "addr:housenumber": "13",
+    "addr:neighbourhood": "旗の台五丁目",
+    "addr:postcode": "142-0064",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "education": "school",
+    "fax": "03-3781-5810",
+    "name": "品川区立 荏原第五中学校",
+    "name:en": "Ebara Daigo Junior High School",
+    "name:ja": "荏原第五中学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報公共施設データ平成19年　国土交通省",
+    "operator": "品川区教育委員会",
+    "phone": "03-3781-5643",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/ebara5/",
+    "wikidata": "Q11418394",
+    "wikipedia": "ja:品川区立荏原第五中学校"
+  }
+},
+{
+  "type": "way",
+  "id": 107049244,
+  "center": {
+    "lat": 35.6031495,
+    "lon": 139.7041759
+  },
+  "tags": {
+    "addr:block_number": "7",
+    "addr:city": "品川区",
+    "addr:housenumber": "11",
+    "addr:neighbourhood": "旗の台四丁目",
+    "addr:postcode": "142-0064",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "education": "school",
+    "fax": "03-3785-1753",
+    "name": "品川区立 旗台小学校",
+    "name:en": "Hatanodai Elementary School",
+    "name:ja": "旗台小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報公共施設データ平成19年　国土交通省",
+    "operator": "品川区教育委員会",
+    "phone": "03-3785-1687",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/hatano/",
+    "wikidata": "Q11418389",
+    "wikipedia": "ja:品川区立旗台小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 159049006,
+  "center": {
+    "lat": 35.6098983,
+    "lon": 139.7036345
+  },
+  "tags": {
+    "addr:block_number": "6",
+    "addr:city": "品川区",
+    "addr:housenumber": "1",
+    "addr:neighbourhood": "旗の台一丁目",
+    "addr:postcode": "142-0064",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "fax": "03-3781-1579",
+    "name": "品川区立 第二延山小学校",
+    "name:en": "Enzan daini Elementary School",
+    "name:ja": "第二延山小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報公共施設データ平成19年　国土交通省",
+    "operator": "品川区教育委員会",
+    "phone": "03-3781-1348",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/enzan2/",
+    "wheelchair": "yes",
+    "wikidata": "Q81916640",
+    "wikipedia": "ja:品川区立第二延山小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 159049559,
+  "center": {
+    "lat": 35.6073115,
+    "lon": 139.7015095
+  },
+  "tags": {
+    "addr:postcode": "142-0064",
+    "amenity": "school",
+    "denomination": "anglican",
+    "name": "私立 香蘭女学校 中等科・高等科",
+    "name:en": "St.Hilda's School",
+    "name:ja": "香蘭女学校",
+    "operator": "学校法人香蘭女学校",
+    "religion": "christian",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "way",
+  "id": 159049560,
+  "center": {
+    "lat": 35.6073432,
+    "lon": 139.7026527
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "品川区立 清水台小学校",
+    "name:en": "Shimizudai Elementary School",
+    "name:ja": "清水台小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q18337029",
+    "wikipedia": "ja:品川区立清水台小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 159050952,
+  "center": {
+    "lat": 35.6032102,
+    "lon": 139.7116878
+  },
+  "tags": {
+    "addr:block_number": "2",
+    "addr:city": "品川区",
+    "addr:housenumber": "18",
+    "addr:neighbourhood": "中延六丁目",
+    "addr:postcode": "142-0053",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "contact:phone": "+81 3-3781-4348",
+    "education": "school",
+    "fax": "+81 3-3781-4383",
+    "name": "品川区立 源氏前小学校",
+    "name:en": "Genjimae Elementary School",
+    "name:ja": "源氏前小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "operator": "品川区教育委員会",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/genjimae/",
+    "wikidata": "Q17990868",
+    "wikipedia": "ja:品川区立源氏前小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 160713422,
+  "center": {
+    "lat": 35.6232553,
+    "lon": 139.7121115
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "西霧ヶ谷公園",
+    "name:ja_rm": "Nishi Kirigaya Kōen"
+  }
+},
+{
+  "type": "way",
+  "id": 161272866,
+  "center": {
+    "lat": 35.6192219,
+    "lon": 139.7134261
+  },
+  "tags": {
+    "addr:block_number": "24",
+    "addr:city": "品川区",
+    "addr:housenumber": "30",
+    "addr:neighbourhood": "荏原一丁目",
+    "addr:postcode": "142-0063",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "fax": "+81 3-3785-1737",
+    "name": "品川区立荏原第一中学校",
+    "name:en": "Ebara Daiichi Junior High School",
+    "name:ja": "品川区立荏原第一中学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "operator": "品川区教育委員会",
+    "phone": "+81 3-3785-1680",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/ebara1/",
+    "wheelchair": "no",
+    "wikidata": "Q81964023"
+  }
+},
+{
+  "type": "way",
+  "id": 169899662,
+  "center": {
+    "lat": 35.6152692,
+    "lon": 139.7102082
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "品川区立荏原平塚学園",
+    "name:ja": "品川区立荏原平塚学園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q109365145",
+    "wikipedia": "ja:品川区立荏原平塚学園"
+  }
+},
+{
+  "type": "way",
+  "id": 169899982,
+  "center": {
+    "lat": 35.6123494,
+    "lon": 139.7094211
+  },
+  "tags": {
+    "addr:block_number": "11",
+    "addr:city": "品川区",
+    "addr:housenumber": "15",
+    "addr:neighbourhood": "中延一丁目",
+    "addr:postcode": "142-0053",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "education": "school",
+    "fax": "03-3781-4063",
+    "name": "品川区立 中延小学校",
+    "name:en": "Nakanobu Elementary School",
+    "name:ja": "中延小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報公共施設データ平成19年　国土交通省",
+    "operator": "品川区教育委員会",
+    "phone": "03-3781-4016",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/nakanobu/",
+    "wikidata": "Q81916628"
+  }
+},
+{
+  "type": "way",
+  "id": 169901549,
+  "center": {
+    "lat": 35.6215132,
+    "lon": 139.7088915
+  },
+  "tags": {
+    "addr:block_number": "4",
+    "addr:city": "品川区",
+    "addr:housenumber": "6",
+    "addr:neighbourhood": "小山二丁目",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "education": "school",
+    "fax": "+81 3-3781-0229",
+    "name": "品川区立 後地小学校",
+    "name:ja": "後地小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "operator": "品川区教育委員会",
+    "phone": "+81 3-3781-0890",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/ushiroji/",
+    "wikidata": "Q81916642"
+  }
+},
+{
+  "type": "way",
+  "id": 169901785,
+  "center": {
+    "lat": 35.6211153,
+    "lon": 139.7035990
+  },
+  "tags": {
+    "addr:block_number": "3",
+    "addr:city": "品川区",
+    "addr:housenumber": "32",
+    "addr:neighbourhood": "小山三丁目",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "fax": "+81 3-3714-8163",
+    "name": "東京都立小山台高等学校",
+    "name:en": "Koyamadai High School",
+    "name:ja": "東京都立小山台高等学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "operator": "東京都教育委員会",
+    "phone": "+81 3-3714-8155",
+    "source": "KSJ2;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://www.koyamadai-h.metro.tokyo.jp/cms/html/top/main/",
+    "wheelchair": "yes",
+    "wikidata": "Q11525461",
+    "wikipedia": "ja:東京都立小山台高等学校"
+  }
+},
+{
+  "type": "way",
+  "id": 169902842,
+  "center": {
+    "lat": 35.6227417,
+    "lon": 139.7033245
+  },
+  "tags": {
+    "addr:block_number": "18",
+    "addr:city": "品川区",
+    "addr:housenumber": "24",
+    "addr:neighbourhood": "小山台一丁目",
+    "addr:postcode": "142-0061",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "fax": "+81 3-3712-7850",
+    "name": "品川区立 小山台小学校",
+    "name:en": "Koyamada Elementary School",
+    "name:ja": "小山台小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "operator": "品川区教育委員会",
+    "phone": "+81 3-3712-7587",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/koyamada/",
+    "wikidata": "Q81916645",
+    "wikipedia": "ja:品川区立小山台小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 170295896,
+  "center": {
+    "lat": 35.6226977,
+    "lon": 139.6919472
+  },
+  "tags": {
+    "addr:block_number": "1",
+    "addr:city": "目黒区",
+    "addr:housenumber": "33",
+    "addr:neighbourhood": "碑文谷一丁目",
+    "addr:postcode": "152-0003",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "emergency": "assembly_point",
+    "fax": "03-3714-3761",
+    "name": "目黒区立第七中学校",
+    "name:en": "Meguro7 Junior High School",
+    "name:ja": "目黒区立第七中学校",
+    "phone": "+81 3-3714-3794",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q11581639",
+    "wikipedia": "ja:目黒区立第七中学校"
+  }
+},
+{
+  "type": "way",
+  "id": 200082442,
+  "center": {
+    "lat": 35.6113607,
+    "lon": 139.7031464
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "荏原南公園",
+    "operator": "品川区",
+    "source": "survey,2013-11"
+  }
+},
+{
+  "type": "way",
+  "id": 203983238,
+  "center": {
+    "lat": 35.6046983,
+    "lon": 139.7057921
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "区立旗の台なか公園",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-4;survey"
+  }
+},
+{
+  "type": "way",
+  "id": 203983834,
+  "center": {
+    "lat": 35.6056951,
+    "lon": 139.7046633
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "区立旗の台北公園",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-4;survey"
+  }
+},
+{
+  "type": "way",
+  "id": 204198502,
+  "center": {
+    "lat": 35.6040401,
+    "lon": 139.7004217
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "区立旗の台公園",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-4;survey"
+  }
+},
+{
+  "type": "way",
+  "id": 205570954,
+  "center": {
+    "lat": 35.6148525,
+    "lon": 139.7032151
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "しいのき公園",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-04;survey",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 205579004,
+  "center": {
+    "lat": 35.6158369,
+    "lon": 139.7040273
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "荏原中央公園",
+    "operator": "品川区",
+    "source": "Bing,2007-04;survey",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 206210880,
+  "center": {
+    "lat": 35.6068950,
+    "lon": 139.7126518
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "東中延公園",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-04;survey"
+  }
+},
+{
+  "type": "way",
+  "id": 206790927,
+  "center": {
+    "lat": 35.6037825,
+    "lon": 139.7088005
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "弁天通り公園",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 217857319,
+  "center": {
+    "lat": 35.6036212,
+    "lon": 139.6940745
+  },
+  "tags": {
+    "leisure": "playground",
+    "name:ja": "南千束東児童公園",
+    "source": "bing,survey"
+  }
+},
+{
+  "type": "way",
+  "id": 218020592,
+  "center": {
+    "lat": 35.6050521,
+    "lon": 139.7029245
+  },
+  "tags": {
+    "building": "train_station",
+    "layer": "1",
+    "public_transport": "station",
+    "website": "http://timetable.ekitan.com/train/TimeSearch?SFNAME=%8A%F8%82%CC%91%E4&SFCODE=2801&AN="
+  }
+},
+{
+  "type": "way",
+  "id": 218877943,
+  "center": {
+    "lat": 35.6117998,
+    "lon": 139.7078257
+  },
+  "tags": {
+    "leisure": "park",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 218953605,
+  "center": {
+    "lat": 35.6037896,
+    "lon": 139.7084792
+  },
+  "tags": {
+    "amenity": "townhall",
+    "building": "yes",
+    "name": "品川区 荏原第四地域センター",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 222618315,
+  "center": {
+    "lat": 35.6083153,
+    "lon": 139.7112574
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "中三いこいの広場"
+  }
+},
+{
+  "type": "way",
+  "id": 223522832,
+  "center": {
+    "lat": 35.6055097,
+    "lon": 139.7099961
+  },
+  "tags": {
+    "amenity": "kindergarten",
+    "education": "kindergarten",
+    "name": "源氏前保育園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "way",
+  "id": 223522834,
+  "center": {
+    "lat": 35.6077006,
+    "lon": 139.7106058
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "中延三丁目特定児童遊園",
+    "source": "bing"
+  }
+},
+{
+  "type": "way",
+  "id": 224722563,
+  "center": {
+    "lat": 35.6128106,
+    "lon": 139.7114635
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "中延一丁目特定児童遊園",
+    "source": "bing"
+  }
+},
+{
+  "type": "way",
+  "id": 237469330,
+  "center": {
+    "lat": 35.6110632,
+    "lon": 139.7043941
+  },
+  "tags": {
+    "amenity": "townhall",
+    "building": "public",
+    "name": "荏原第二地域センター",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 238868450,
+  "center": {
+    "lat": 35.6224796,
+    "lon": 139.7080135
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "不動前緑道公園",
+    "name:en": "Fudōmae Ryokudō Park",
+    "name:es": "Parque Fudōmae Ryokudō",
+    "name:ja_rm": "Fudōmae Ryokudō Kōen"
+  }
+},
+{
+  "type": "way",
+  "id": 238868455,
+  "center": {
+    "lat": 35.6192948,
+    "lon": 139.7084793
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "あさひ公園",
+    "name:ja_rm": "Asahi Kōen"
+  }
+},
+{
+  "type": "way",
+  "id": 245567000,
+  "center": {
+    "lat": 35.6167402,
+    "lon": 139.7054328
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "荏原四丁目児童遊園",
+    "operator": "品川区",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 245621296,
+  "center": {
+    "lat": 35.6181334,
+    "lon": 139.7011101
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "武蔵小山 緑道公園",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 246123772,
+  "center": {
+    "lat": 35.6177511,
+    "lon": 139.7002642
+  },
+  "tags": {
+    "leisure": "park",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 246124620,
+  "center": {
+    "lat": 35.6184237,
+    "lon": 139.7002476
+  },
+  "tags": {
+    "leisure": "park",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 246128459,
+  "center": {
+    "lat": 35.6175747,
+    "lon": 139.6991463
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "金杉原南緑地公園",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 246595525,
+  "center": {
+    "lat": 35.6096157,
+    "lon": 139.7055797
+  },
+  "tags": {
+    "amenity": "hospital",
+    "building": "yes",
+    "building:levels": "6",
+    "contact:website": "https://www.showa-u.ac.jp/SUHE/",
+    "name": "昭和医科大学病院附属東病院",
+    "wikidata": "Q11514048",
+    "wikipedia": "ja:昭和医科大学病院附属東病院"
+  }
+},
+{
+  "type": "way",
+  "id": 251890434,
+  "center": {
+    "lat": 35.6134987,
+    "lon": 139.7046605
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "荏原西公園",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 251892642,
+  "center": {
+    "lat": 35.6131137,
+    "lon": 139.7053266
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "荏原6丁目 防災活動広場",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 258734702,
+  "center": {
+    "lat": 35.6154740,
+    "lon": 139.6908027
+  },
+  "tags": {
+    "addr:block_number": "18",
+    "addr:city": "目黒区",
+    "addr:housenumber": "12",
+    "addr:neighbourhood": "原町二丁目",
+    "addr:postcode": "152-0003",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "education": "school",
+    "emergency": "assembly_point",
+    "fax": "03-3714-3995",
+    "name": "目黒区立原町小学校",
+    "name:ja": "目黒区立原町小学校",
+    "phone": "03-3714-2794",
+    "source": "KSJ2;Bing 2010",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q81916661",
+    "wikipedia": "ja:目黒区立原町小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 258734703,
+  "center": {
+    "lat": 35.6185288,
+    "lon": 139.6963147
+  },
+  "tags": {
+    "addr:block_number": "7",
+    "addr:city": "目黒区",
+    "addr:housenumber": "15",
+    "addr:neighbourhood": "目黒本町六丁目",
+    "addr:postcode": "152-0002",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "emergency": "assembly_point",
+    "fax": "+81 3-3714-6204",
+    "name": "目黒区立 向原小学校",
+    "name:ja": "向原小学校",
+    "operator": "目黒区教育委員会",
+    "phone": "+81 3-3714-1794",
+    "source": "Bing 2010;KSJ2;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://www.meguro.ed.jp/memkhreh/",
+    "wikidata": "Q81916652",
+    "wikipedia": "ja:目黒区立向原小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 258734705,
+  "center": {
+    "lat": 35.6194604,
+    "lon": 139.6908512
+  },
+  "tags": {
+    "addr:block_number": "18",
+    "addr:city": "目黒区",
+    "addr:housenumber": "2",
+    "addr:neighbourhood": "碑文谷一丁目",
+    "addr:postcode": "152-0003",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "emergency": "assembly_point",
+    "fax": "+81 3-3714-1770",
+    "name": "目黒区立碑小学校",
+    "name:ja": "目黒区立碑小学校",
+    "phone": "+81 3-3714-1594",
+    "source": "KSJ2;Bing 2010",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q11581637",
+    "wikipedia": "ja:目黒区立碑小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 258734706,
+  "center": {
+    "lat": 35.6227936,
+    "lon": 139.6949447
+  },
+  "tags": {
+    "addr:block_number": "15",
+    "addr:city": "目黒区",
+    "addr:housenumber": "3",
+    "addr:neighbourhood": "目黒本町四丁目",
+    "addr:postcode": "152-0002",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "emergency": "assembly_point",
+    "fax": "+81 3-3714-3260",
+    "name": "目黒区立月光原小学校",
+    "name:ja": "目黒区立月光原小学校",
+    "phone": "+81 3-3714-2694",
+    "source": "KSJ2;National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q81916659",
+    "wikipedia": "ja:目黒区立月光原小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 258734707,
+  "center": {
+    "lat": 35.6091707,
+    "lon": 139.6879163
+  },
+  "tags": {
+    "addr:postcode": "145-0062",
+    "amenity": "school",
+    "education": "school",
+    "fax": "03-3718-3537",
+    "name": "大田区立 清水窪小学校",
+    "name:ja": "清水窪小学校",
+    "phone": "03-3718-3536",
+    "source": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan;KSJ2;Bing 2010",
+    "source:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q81916720"
+  }
+},
+{
+  "type": "way",
+  "id": 258734708,
+  "center": {
+    "lat": 35.6133753,
+    "lon": 139.6949401
+  },
+  "tags": {
+    "addr:block_number": "29",
+    "addr:city": "目黒区",
+    "addr:housenumber": "26",
+    "addr:neighbourhood": "洗足一丁目",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "emergency": "assembly_point",
+    "fax": "03-3714-4776",
+    "name": "目黒区立 第九中学校",
+    "name:ja": "第九中学校",
+    "phone": "03-3714-4694",
+    "source": "KSJ2;Bing 2010;National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "wikidata": "Q60986281",
+    "wikipedia": "ja:目黒区立第九中学校"
+  }
+},
+{
+  "type": "way",
+  "id": 259878295,
+  "center": {
+    "lat": 35.6181028,
+    "lon": 139.7073057
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "荏三公園",
+    "name:en": "Esan Park",
+    "name:ja-Hira": "えさんこうえん",
+    "operator": "品川区",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 265212222,
+  "center": {
+    "lat": 35.6049645,
+    "lon": 139.6894077
+  },
+  "tags": {
+    "addr:block_number": "16",
+    "addr:city": "大田区",
+    "addr:housenumber": "19",
+    "addr:neighbourhood": "南千束二丁目",
+    "addr:postcode": "145-0063",
+    "addr:province": "東京都",
+    "amenity": "townhall",
+    "building": "yes",
+    "name": "大田区役所 千束特別出張所",
+    "phone": "+81-3-37264441",
+    "source": "Bing,2007-04"
+  }
+},
+{
+  "type": "way",
+  "id": 266285994,
+  "center": {
+    "lat": 35.6161642,
+    "lon": 139.7033944
+  },
+  "tags": {
+    "addr:block_number": "10",
+    "addr:city": "品川区",
+    "addr:housenumber": "6",
+    "addr:neighbourhood": "小山五丁目",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "fax": "03-3781-0319",
+    "name": "品川区立 小山小学校",
+    "name:en": "Koyama Elementary School",
+    "name:ja": "小山小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "operator": "品川区教育委員会",
+    "phone": "03-3781-0044",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/koyama/",
+    "wikidata": "Q81916631",
+    "wikipedia": "ja:品川区立小山小学校"
+  }
+},
+{
+  "type": "way",
+  "id": 266285995,
+  "center": {
+    "lat": 35.6164569,
+    "lon": 139.7000349
+  },
+  "tags": {
+    "addr:block_number": "20",
+    "addr:city": "品川区",
+    "addr:housenumber": "19",
+    "addr:neighbourhood": "小山五丁目",
+    "addr:postcode": "142-0062",
+    "addr:province": "東京都",
+    "amenity": "school",
+    "contact:phone": "+81 3-3781-7776",
+    "fax": "+81 3-3781-4315",
+    "name": "品川区立 荏原第六中学校",
+    "name:en": "Ebara Dairoku Junior High School",
+    "name:es": "Colegio secundario Ebara Dairoku",
+    "name:ja": "荏原第六中学校",
+    "operator": "品川区教育委員会",
+    "source": "KSJ2;Bing 2010;(URL) 2014",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://school.cts.ne.jp/ebara6/",
+    "wikidata": "Q81964025"
+  }
+},
+{
+  "type": "way",
+  "id": 281484712,
+  "center": {
+    "lat": 35.6082160,
+    "lon": 139.7090450
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "延山くすのき公園",
+    "operator": "品川区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233495",
+    "source": "Bing,2007-04; survey,2014-05"
+  }
+},
+{
+  "type": "way",
+  "id": 292282814,
+  "center": {
+    "lat": 35.6073132,
+    "lon": 139.6889585
+  },
+  "tags": {
+    "access": "yes",
+    "leisure": "playground",
+    "name": "あすなろ児童公園",
+    "operator": "大田区",
+    "source": "Bing,2007-04; survey,2014-07"
+  }
+},
+{
+  "type": "way",
+  "id": 292283875,
+  "center": {
+    "lat": 35.6074813,
+    "lon": 139.6872837
+  },
+  "tags": {
+    "barrier": "fence",
+    "leisure": "playground",
+    "name": "千束児童遊園",
+    "operator": "大田区",
+    "source": "Bing,2007-04;survey,2014-07",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "way",
+  "id": 292287043,
+  "center": {
+    "lat": 35.6061299,
+    "lon": 139.6948655
+  },
+  "tags": {
+    "access": "yes",
+    "leisure": "playground",
+    "name": "北千束児童公園",
+    "operator": "大田区",
+    "source": "Bing,2007-04; survey,2014-07"
+  }
+},
+{
+  "type": "way",
+  "id": 292295682,
+  "center": {
+    "lat": 35.6100884,
+    "lon": 139.6883722
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "清水窪児童公園",
+    "operator": "大田区",
+    "source": "Bing,2007-04; survey,2014-07"
+  }
+},
+{
+  "type": "way",
+  "id": 292298633,
+  "center": {
+    "lat": 35.6109306,
+    "lon": 139.6860985
+  },
+  "tags": {
+    "addr:block_number": "29",
+    "addr:city": "大田区",
+    "addr:housenumber": "12",
+    "addr:neighbourhood": "1",
+    "addr:province": "東京都",
+    "addr:quarter": "北千束",
+    "leisure": "park",
+    "name": "北千束北児童公園",
+    "operator": "大田区",
+    "operator:type": "government",
+    "operator:wikidata": "Q217234",
+    "source": "Bing,2007-04;survey,2014-07",
+    "website": "https://www.city.ota.tokyo.jp/shisetsu/park/orderby_parkname.html#cms1FDE1"
+  }
+},
+{
+  "type": "way",
+  "id": 292301500,
+  "center": {
+    "lat": 35.6059657,
+    "lon": 139.6868050
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "千束西児童公園",
+    "operator": "大田区",
+    "operator:type": "government",
+    "operator:wikidata": "Q217234",
+    "source": "Bing,2007-04; survey,2014-07"
+  }
+},
+{
+  "type": "way",
+  "id": 292680523,
+  "center": {
+    "lat": 35.6174377,
+    "lon": 139.7047738
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "小山四丁目 児童遊園",
+    "operator": "品川区",
+    "source": "Bing,2007-04; survey,2014-07"
+  }
+},
+{
+  "type": "way",
+  "id": 294217489,
+  "center": {
+    "lat": 35.6095143,
+    "lon": 139.7120034
+  },
+  "tags": {
+    "amenity": "bank",
+    "brand": "三菱UFJ銀行",
+    "brand:en": "MUFG Bank",
+    "brand:ja": "三菱UFJ銀行",
+    "brand:wikidata": "Q988284",
+    "brand:wikipedia": "en:MUFG Bank",
+    "building": "yes",
+    "name": "三菱UFJ銀行",
+    "name:en": "MUFG Bank",
+    "name:ja": "三菱UFJ銀行",
+    "source": "bing, survey"
+  }
+},
+{
+  "type": "way",
+  "id": 424881310,
+  "center": {
+    "lat": 35.6211837,
+    "lon": 139.6986870
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "本町北公園",
+    "operator": "目黒区"
+  }
+},
+{
+  "type": "way",
+  "id": 424882787,
+  "center": {
+    "lat": 35.6209082,
+    "lon": 139.6970703
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "向原町児童遊園",
+    "operator": "目黒区",
+    "source": "GSI/KIBAN 2500; NARO"
+  }
+},
+{
+  "type": "way",
+  "id": 449505018,
+  "center": {
+    "lat": 35.6182410,
+    "lon": 139.6949117
+  },
+  "tags": {
+    "leisure": "playground",
+    "source": "survey"
+  }
+},
+{
+  "type": "way",
+  "id": 570652837,
+  "center": {
+    "lat": 35.6103768,
+    "lon": 139.7106290
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "中二さくらひろば",
+    "operator": "品川区",
+    "source": "Bing;survey"
+  }
+},
+{
+  "type": "way",
+  "id": 591400526,
+  "center": {
+    "lat": 35.6202299,
+    "lon": 139.6896981
+  },
+  "tags": {
+    "amenity": "kindergarten",
+    "education": "kindergarten",
+    "name": "円融寺幼稚園"
+  }
+},
+{
+  "type": "way",
+  "id": 607996797,
+  "center": {
+    "lat": 35.6125465,
+    "lon": 139.7107263
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "中延児童遊園"
+  }
+},
+{
+  "type": "way",
+  "id": 607996844,
+  "center": {
+    "lat": 35.6157420,
+    "lon": 139.7082274
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "平塚公園"
+  }
+},
+{
+  "type": "way",
+  "id": 608164321,
+  "center": {
+    "lat": 35.6196141,
+    "lon": 139.7119569
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "荏原児童遊園"
+  }
+},
+{
+  "type": "way",
+  "id": 608164323,
+  "center": {
+    "lat": 35.6198770,
+    "lon": 139.7117853
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "荏原1丁目防災活動広場"
+  }
+},
+{
+  "type": "way",
+  "id": 608173927,
+  "center": {
+    "lat": 35.6219421,
+    "lon": 139.7124877
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "中原公園"
+  }
+},
+{
+  "type": "way",
+  "id": 608190056,
+  "center": {
+    "lat": 35.6178255,
+    "lon": 139.7083490
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "荏原３丁目防災活動広場"
+  }
+},
+{
+  "type": "way",
+  "id": 608190058,
+  "center": {
+    "lat": 35.6173783,
+    "lon": 139.7093005
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "品川区立荏原2丁目児童遊園"
+  }
+},
+{
+  "type": "way",
+  "id": 609628688,
+  "center": {
+    "lat": 35.6192477,
+    "lon": 139.7065359
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "武蔵小山児童遊園"
+  }
+},
+{
+  "type": "way",
+  "id": 609826406,
+  "center": {
+    "lat": 35.6204526,
+    "lon": 139.7091689
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "後地公園"
+  }
+},
+{
+  "type": "way",
+  "id": 609858315,
+  "center": {
+    "lat": 35.6214561,
+    "lon": 139.7080793
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "後地クマさん広場"
+  }
+},
+{
+  "type": "way",
+  "id": 610575988,
+  "center": {
+    "lat": 35.6110599,
+    "lon": 139.7126911
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "東中はなみずき公園"
+  }
+},
+{
+  "type": "way",
+  "id": 616000658,
+  "center": {
+    "lat": 35.6105393,
+    "lon": 139.7085184
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "西中延公園"
+  }
+},
+{
+  "type": "way",
+  "id": 616214332,
+  "center": {
+    "lat": 35.6048499,
+    "lon": 139.7057525
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川児童遊園"
+  }
+},
+{
+  "type": "way",
+  "id": 616214347,
+  "center": {
+    "lat": 35.6044378,
+    "lon": 139.7084167
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "旗岡児童遊園"
+  }
+},
+{
+  "type": "way",
+  "id": 616214348,
+  "center": {
+    "lat": 35.6075457,
+    "lon": 139.7087251
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "西中延三丁目児童遊園"
+  }
+},
+{
+  "type": "way",
+  "id": 616221115,
+  "center": {
+    "lat": 35.6065435,
+    "lon": 139.7043183
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川児童遊園"
+  }
+},
+{
+  "type": "way",
+  "id": 617436365,
+  "center": {
+    "lat": 35.6026844,
+    "lon": 139.7099500
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道"
+  }
+},
+{
+  "type": "way",
+  "id": 630976249,
+  "center": {
+    "lat": 35.6145482,
+    "lon": 139.7022172
+  },
+  "tags": {
+    "amenity": "community_centre",
+    "name": "荏原区民センター"
+  }
+},
+{
+  "type": "way",
+  "id": 633523781,
+  "center": {
+    "lat": 35.6153449,
+    "lon": 139.6891579
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 633523798,
+  "center": {
+    "lat": 35.6180930,
+    "lon": 139.6846956
+  },
+  "tags": {
+    "addr:city": "目黒区 (Meguro)",
+    "addr:housenumber": "碑文谷3-11-22",
+    "leisure": "park",
+    "name": "すずめのお宿緑地公園",
+    "source": "http://www.city.meguro.tokyo.jp/shisetsu/shisetsu/koen/suzume.html",
+    "wikidata": "Q11269700",
+    "wikipedia": "ja:すずめのお宿緑地公園"
+  }
+},
+{
+  "type": "way",
+  "id": 633523821,
+  "center": {
+    "lat": 35.6209826,
+    "lon": 139.6945963
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "向原西街かど公園"
+  }
+},
+{
+  "type": "way",
+  "id": 640836084,
+  "center": {
+    "lat": 35.6165105,
+    "lon": 139.7019229
+  },
+  "tags": {
+    "leisure": "playground",
+    "name": "小山五丁目児童遊園"
+  }
+},
+{
+  "type": "way",
+  "id": 648304127,
+  "center": {
+    "lat": 35.6102364,
+    "lon": 139.7020981
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "旗の台一丁目特定児童遊園"
+  }
+},
+{
+  "type": "way",
+  "id": 648388114,
+  "center": {
+    "lat": 35.6084645,
+    "lon": 139.7024284
+  },
+  "tags": {
+    "garden:type": "school",
+    "leisure": "garden",
+    "name": "昭和医科大学 薬用植物園"
+  }
+},
+{
+  "type": "way",
+  "id": 648615280,
+  "center": {
+    "lat": 35.6128008,
+    "lon": 139.6991681
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "江戸見坂公園"
+  }
+},
+{
+  "type": "way",
+  "id": 648615391,
+  "center": {
+    "lat": 35.6133952,
+    "lon": 139.6969522
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "西小山緑道",
+    "name:en": "Nishikoyama Midori Road",
+    "name:es": "Carretera Nishikoyama Midori"
+  }
+},
+{
+  "type": "way",
+  "id": 653554728,
+  "center": {
+    "lat": 35.6222728,
+    "lon": 139.7063833
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "小山台東公園"
+  }
+},
+{
+  "type": "way",
+  "id": 676926693,
+  "center": {
+    "lat": 35.6120009,
+    "lon": 139.7092885
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 693504843,
+  "center": {
+    "lat": 35.6095908,
+    "lon": 139.6900517
+  },
+  "tags": {
+    "access": "private",
+    "garden:type": "residential",
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 693846856,
+  "center": {
+    "lat": 35.6142459,
+    "lon": 139.6880236
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 694174405,
+  "center": {
+    "lat": 35.6170171,
+    "lon": 139.6966369
+  },
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 694174534,
+  "center": {
+    "lat": 35.6162121,
+    "lon": 139.6961163
+  },
+  "tags": {
+    "amenity": "bank",
+    "brand": "芝信用金庫",
+    "brand:en": "Shiba Shinkin Bank",
+    "brand:ja": "芝信用金庫",
+    "brand:wikidata": "Q11614605",
+    "brand:wikipedia": "ja:芝信用金庫",
+    "building": "yes",
+    "name": "芝信用金庫",
+    "name:en": "Shiba Shinkin Bank",
+    "name:ja": "芝信用金庫"
+  }
+},
+{
+  "type": "way",
+  "id": 1038826191,
+  "center": {
+    "lat": 35.6167232,
+    "lon": 139.6972244
+  },
+  "tags": {
+    "addr:block_number": "3-16",
+    "addr:city": "目黒区",
+    "addr:neighbourhood": "1丁目",
+    "addr:province": "東京都",
+    "addr:suburb": "原町",
+    "leisure": "park",
+    "name": "西小山公園",
+    "website": "https://www.city.meguro.tokyo.jp/shisetsu/shisetsu/koen/nishikoyama.html"
+  }
+},
+{
+  "type": "way",
+  "id": 1105440370,
+  "center": {
+    "lat": 35.6177821,
+    "lon": 139.6887416
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道",
+    "opening_hours": "allday",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903"
+  }
+},
+{
+  "type": "way",
+  "id": 1105440371,
+  "center": {
+    "lat": 35.6178229,
+    "lon": 139.6895921
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道",
+    "opening_hours": "allday",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903"
+  }
+},
+{
+  "type": "way",
+  "id": 1105440372,
+  "center": {
+    "lat": 35.6178732,
+    "lon": 139.6906808
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道",
+    "opening_hours": "allday",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903"
+  }
+},
+{
+  "type": "way",
+  "id": 1105440373,
+  "center": {
+    "lat": 35.6179192,
+    "lon": 139.6916951
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道",
+    "opening_hours": "allday",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903"
+  }
+},
+{
+  "type": "way",
+  "id": 1105440374,
+  "center": {
+    "lat": 35.6179563,
+    "lon": 139.6924394
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道",
+    "opening_hours": "allday",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903"
+  }
+},
+{
+  "type": "way",
+  "id": 1105440375,
+  "center": {
+    "lat": 35.6180067,
+    "lon": 139.6935646
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道",
+    "opening_hours": "allday",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903"
+  }
+},
+{
+  "type": "way",
+  "id": 1105440376,
+  "center": {
+    "lat": 35.6180675,
+    "lon": 139.6949694
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道",
+    "opening_hours": "allday",
+    "operator": "目黒区"
+  }
+},
+{
+  "type": "way",
+  "id": 1105440377,
+  "center": {
+    "lat": 35.6181312,
+    "lon": 139.6963007
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道",
+    "opening_hours": "allday",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903"
+  }
+},
+{
+  "type": "way",
+  "id": 1105440378,
+  "center": {
+    "lat": 35.6179364,
+    "lon": 139.6973318
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道",
+    "opening_hours": "allday",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903"
+  }
+},
+{
+  "type": "way",
+  "id": 1105440379,
+  "center": {
+    "lat": 35.6175809,
+    "lon": 139.6976336
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "立会川緑道",
+    "opening_hours": "allday",
+    "operator": "目黒区",
+    "operator:type": "government",
+    "operator:wikidata": "Q233903"
+  }
+},
+{
+  "type": "way",
+  "id": 1331617066,
+  "center": {
+    "lat": 35.6109110,
+    "lon": 139.6891787
+  },
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "若竹幼稚園"
+  }
+},
+{
+  "type": "way",
+  "id": 1379103968,
+  "center": {
+    "lat": 35.6090620,
+    "lon": 139.6938094
+  },
+  "tags": {
+    "addr:block_number": "1",
+    "addr:city": "大田区",
+    "addr:housenumber": "1",
+    "addr:neighbourhood": "北千束二丁目",
+    "addr:postcode": "145-8515",
+    "addr:province": "東京都",
+    "alt_name": "昭和医科大学 洗足キャンパス",
+    "amenity": "hospital",
+    "contact:phone": "+81 3 3787 1151",
+    "contact:website": "https://www.showa-u.ac.jp/SUHD/",
+    "name": "昭和医科大学歯科病院"
+  }
+},
+{
+  "type": "way",
+  "id": 1391618784,
+  "center": {
+    "lat": 35.6074757,
+    "lon": 139.6853440
+  },
+  "tags": {
+    "addr:block_number": "27",
+    "addr:city": "大田区",
+    "addr:housenumber": "1",
+    "addr:neighbourhood": "北千束三丁目",
+    "addr:province": "東京都",
+    "amenity": "police",
+    "building": "yes",
+    "name": "田園調布警察署大岡山駅前交番",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "way",
+  "id": 1392649004,
+  "center": {
+    "lat": 35.6105125,
+    "lon": 139.6934943
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 1392649080,
+  "center": {
+    "lat": 35.6137569,
+    "lon": 139.6981065
+  },
+  "tags": {
+    "leisure": "playground"
+  }
+},
+{
+  "type": "way",
+  "id": 1488988906,
+  "center": {
+    "lat": 35.6157418,
+    "lon": 139.6981531
+  },
+  "tags": {
+    "addr:block_number": "8",
+    "addr:housenumber": "10",
+    "addr:neighbourhood": "原町一丁目",
+    "leisure": "park",
+    "name": "にこまる MINE PARK",
+    "name:ja": "にこまるまいんぱーく"
+  }
+},
+{
+  "type": "relation",
+  "id": 13313559,
+  "center": {
+    "lat": 35.6199886,
+    "lon": 139.7038679
+  },
+  "tags": {
+    "leisure": "garden",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}
