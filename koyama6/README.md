@@ -82,3 +82,16 @@ python3 tools/deck.py                    # → out/koyama6-house-deck.pdf（--ht
 - エリア紹介の事実関係（2006年の目黒線地下化、2023年の東急新横浜線開業、サミット西小山店の建替え再開業、林試の森公園の沿革・面積）は公的機関・事業者の発表で確認しています。
 
 出典：地図は国土地理院ベクトルタイルを加工して作成。施設位置 © OpenStreetMap contributors（ODbL）。
+
+## スキル化
+
+この資料の作り方は、別の物件にも使えるよう Claude のスキルにしてあります：`.claude/skills/property-intro-deck/`
+（`SKILL.md` が手順。`examples/koyama6/` がこの物件の設定・間取り JSON で、そのまま再出力できます）。
+
+```bash
+cd .claude/skills/property-intro-deck/scripts
+bash setup.sh                                   # 初回のみ（フォントなど）
+mkdir -p /tmp/k6 && cp -r ../examples/koyama6/* /tmp/k6/
+python3 fetch.py /tmp/k6                         # 国土地理院タイルを取得（OSM は同梱の data/osm.json を使う）
+python3 deck.py /tmp/k6 && python3 check.py /tmp/k6/out/koyama6-house-deck.pdf
+```
