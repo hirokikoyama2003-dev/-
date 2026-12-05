@@ -7,10 +7,11 @@
 """
 import itertools
 import math
+import sys
 
 from common import config, lot_center, lot_polygon, m10, work_path
 from geo import gsi, lines_of
-from places import CATS, facilities, gsi_stations, parks, resolve, station, stations
+from places import CATS, facilities, gsi_stations, parks, point_of, resolve, station, stations
 
 COL = dict(ground="#efefec", bld="#e3e3df", bld_line="#d5d5d0", road="#ffffff", road_case="#d3d3ce",
            major="#ffffff", major_case="#bcbcb6", water="#d3dce1", park="#d6e0cc", park_line="#c3d0b6",
@@ -26,6 +27,10 @@ _ids = itertools.count(1)
 def name_lines():
     n = config().get("name_en", ["Property", ""])
     return [x for x in n if x] if isinstance(n, list) else [n]
+
+
+def warn(msg):
+    print(f"注意: {msg}", file=sys.stderr)
 
 
 def tw(s, size):
@@ -228,18 +233,31 @@ def lot_svg(c):
     return f'<path d="{d_of([lot_polygon()], True)}" fill="{BRAND}" stroke="#ffffff" stroke-width="{c.pt(.4):.1f}"/>'
 
 
-def box_marker(c, x, y, pt=7.0):
-    """物件名ボックス（下の三角の先が地点）。"""
+def box_marker(c, x, y, pt=7.0, avoid=()):
+    """物件名ボックス（三角の先が地点）。avoid の地点（駅など）がボックスの下に隠れるときは、ボックスを地点の下側に置く。"""
     size = c.pt(pt)
     names = name_lines()
     w = max(size * 5.0, max(tw(n, size) for n in names) + size * 1.2)
     tri = size * .9
-    bot = y + tri
     hh = max(w, size * (1.4 * len(names) + 1.2)) if len(names) > 1 else size * 2.6
-    c.occupy((x - w / 2, bot, x + w / 2, bot + hh))
+    pad = size * 1.2
+
+    def box(sign):
+        b = y + sign * tri
+        return (x - w / 2, min(b, b + sign * hh), x + w / 2, max(b, b + sign * hh))
+
+    def hits(bx):
+        return sum(1 for (ax, ay) in avoid if bx[0] - pad <= ax <= bx[2] + pad and bx[1] - pad <= ay <= bx[3] + pad)
+
+    sign = 1
+    if hits(box(1)) and hits(box(-1)) < hits(box(1)):
+        sign = -1
+    bx = box(sign)
+    c.occupy(bx)
+    bot = y + sign * tri
     out = (f'<g><path d="M{x - tri * .8:.1f},{-bot:.1f}L{x:.1f},{-y:.1f}L{x + tri * .8:.1f},{-bot:.1f}Z" fill="{BRAND}"/>'
-           f'<rect x="{x - w / 2:.1f}" y="{-(bot + hh):.1f}" width="{w:.1f}" height="{hh:.1f}" fill="{BRAND}"/>')
-    cy = bot + hh / 2
+           f'<rect x="{bx[0]:.1f}" y="{-bx[3]:.1f}" width="{w:.1f}" height="{hh:.1f}" fill="{BRAND}"/>')
+    cy = (bx[1] + bx[3]) / 2
     n = len(names)
     for i, ln in enumerate(names):
         yy = cy + size * 1.24 * ((n - 1) / 2 - i)
@@ -386,16 +404,6 @@ def area_map(wmm, hmm, spec):
     detail = mpm < 7
     out = base(c, buildings=detail, min_class=0 if detail else 1, scale_w=1.25 if detail else 1.0, case_extra=6 if detail else 4)
     frame_reserve(c)
-    lx, ly = lot_center()
-    out.append(lot_svg(c))
-    marker = box_marker(c, lx, ly + c.pt(.6), 7.2)
-    out.append(town_names(c))
-    out.append(park_names(c))
-    if route and route["path"]:
-        out.append(route_svg(c, route["path"], arrow=not spec.get("route", "").startswith("station:")))
-    for f in facs:
-        if c.inside(f["x"], f["y"], -c.pt(4)):
-            out.append(fac_marker(c, f))
     names = spec.get("stations")
     if names is None:
         names = [stations()[0]["name"]] if stations() else []
@@ -404,13 +412,28 @@ def area_map(wmm, hmm, spec):
         tags = nearby_station_points(c)
     else:
         tags = [(n, (station(n)["x"], station(n)["y"])) for n in names]
+    tags = [(n, p) for n, p in tags if c.inside(p[0], p[1], -c.pt(4))]
+    lx, ly = lot_center()
+    out.append(lot_svg(c))
+    marker = box_marker(c, lx, ly + c.pt(.6), 7.2, avoid=[p for _, p in tags] + [(f["x"], f["y"]) for f in facs])
+    out.append(town_names(c))
+    out.append(park_names(c))
+    if route and route["path"]:
+        out.append(route_svg(c, route["path"], arrow=not spec.get("route", "").startswith("station:")))
+    c.off_map = []
+    for f in facs:
+        if c.inside(f["x"], f["y"], -c.pt(4)):
+            out.append(fac_marker(c, f))
+        else:
+            c.off_map.append(f["name"])
     for n, (x, y) in tags:
-        if c.inside(x, y, -c.pt(4)):
-            out.append(station_tag(c, x, y, n, 7.4, main=(n == main)))
+        out.append(station_tag(c, x, y, n, 7.4, main=(n == main)))
     for lb in spec.get("labels", []):
         r = resolve(dict(lb, name=lb["text"]))
         if c.inside(r["x"], r["y"]):
             out.append(text(c, r["x"], r["y"], lb["text"], lb.get("pt", 8.2), COL["parkname"] if lb.get("park") else COL["ink"], 800))
+        else:
+            warn(f"地図の範囲外のため「{lb['text']}」を描いていません（fit に入れるか mpm を大きく）")
     if route and route.get("path"):
         mid = route["path"][len(route["path"]) // 2]
         nm = spec.get("route_label") or (route["name"] + ("駅" if spec["route"].startswith("station:") else ""))
@@ -419,17 +442,20 @@ def area_map(wmm, hmm, spec):
     return finish(c, out), c
 
 
-def access_map(wmm, hmm, names=None):
-    """駅までの徒歩ルート（最大3駅）。"""
+def access_map(wmm, hmm, names=None, spec=None):
+    """駅までの徒歩ルート（最大3駅）。spec（property.json の access.map）: fit（収める地点）, mpm（縮尺 m/mm）"""
+    spec = spec or {}
     st = [s for s in stations() if names is None or s["name"] in names][:3]
     pts = [p for s in st for p in s["path"]] + [lot_center()]
+    pts += [(r["x"], r["y"]) for r in (resolve(sp) for sp in spec.get("fit", []))]
     cx, cy, mpm = fit(pts, wmm, hmm, margin=(.70, .74))
+    mpm = spec.get("mpm", mpm)
     c = Canvas(*extent(cx, cy + hmm * mpm * .02, wmm, hmm, mpm), wmm)
     out = base(c, buildings=False, min_class=0, scale_w=1.0, case_extra=4)
     frame_reserve(c, left_north=True, right_bar=True)
     lx, ly = lot_center()
     out.append(lot_svg(c))
-    marker = box_marker(c, lx, ly + c.pt(.6), 7.2)
+    marker = box_marker(c, lx, ly + c.pt(.6), 7.2, avoid=[(s["x"], s["y"]) for s in st])
     out.append(town_names(c, 7.2))
     for s in st:
         out.append(route_svg(c, s["path"], 2.0, arrow=True))
@@ -473,7 +499,7 @@ def facilities_map(wmm, hmm, max_m=None):
     out = base(c, buildings=mpm < 7, min_class=0, scale_w=1.25 if mpm < 7 else 1.0, case_extra=6)
     frame_reserve(c)
     out.append(lot_svg(c))
-    marker = box_marker(c, lx, ly + c.pt(.6), 7.2)
+    marker = box_marker(c, lx, ly + c.pt(.6), 7.2, avoid=[(s["x"], s["y"]) for s in st] + [(f["x"], f["y"]) for f in near])
     out.append(town_names(c))
     if st:
         out.append(route_svg(c, st[0]["path"]))
@@ -505,14 +531,28 @@ def zoom_map(wmm, hmm, mpm=13.0, spec=None):
     c.occupy((c.x0 + (ccx - R) * c.s, c.y1 - (ccy + R) * c.s, c.x0 + (ccx + R) * c.s, c.y1 - (ccy - R) * c.s))
     c.occupy((lx - 8 * c.s, ly, lx + 8 * c.s, ly + 18 * c.s))
     frame_reserve(c)
+    box = (lx - 8 * c.s, ly, lx + 8 * c.s, ly + 18 * c.s)
+
+    def covered(x, y, m=0):
+        inc = math.hypot((x - c.x0) / c.s - ccx, (c.y1 - y) / c.s - ccy) < R + m / c.s
+        inb = box[0] - m <= x <= box[2] + m and box[1] - m <= y <= box[3] + m
+        return inc or inb
+
     for lb in spec.get("labels", []):
         r = resolve(dict(lb, name=lb["text"]))
-        if c.inside(r["x"], r["y"], -c.pt(15)):
-            w = tw(lb["text"], c.pt(lb.get("pt", 7.5)))
-            c.occupy((r["x"] - w / 2, r["y"] - c.pt(5), r["x"] + w / 2, r["y"] + c.pt(5)))
-            out.append(text(c, r["x"], r["y"], lb["text"], lb.get("pt", 7.5), COL["parkname"] if lb.get("park") else COL["town"], 700,
-                            extra="" if lb.get("park") else f'letter-spacing="{c.pt(3):.1f}"'))
+        if not c.inside(r["x"], r["y"], -c.pt(15)):
+            warn(f"広域図の範囲外のため「{lb['text']}」を描いていません（outline_map.mpm を大きく）")
+            continue
+        if covered(r["x"], r["y"]):
+            warn(f"広域図の「{lb['text']}」は拡大図の円か物件ボックスに隠れるため描いていません（位置をずらす）")
+            continue
+        w = tw(lb["text"], c.pt(lb.get("pt", 7.5)))
+        c.occupy((r["x"] - w / 2, r["y"] - c.pt(5), r["x"] + w / 2, r["y"] + c.pt(5)))
+        out.append(text(c, r["x"], r["y"], lb["text"], lb.get("pt", 7.5), COL["parkname"] if lb.get("park") else COL["town"], 700,
+                        extra="" if lb.get("park") else f'letter-spacing="{c.pt(3):.1f}"'))
     for n, (x, y) in nearby_station_points(c, exclude=tuple(spec.get("hide_stations", ()))):
+        if covered(x, y, c.pt(6)):
+            continue                                   # 円・物件ボックスの下の駅は描かない（円の中に最寄駅がある）
         out.append(station_tag(c, x, y, n, 7.0, main=bool(main and n == main["name"])))
     out.append(park_names(c, 7.4, min_area=40000))
     out.append("</g>")
@@ -575,32 +615,69 @@ def pin(c, x, y, pt=7):
             f'<circle cx="{x:.1f}" cy="{-y - h + r:.1f}" r="{r * .42:.1f}" fill="#ffffff"/>')
 
 
-def locate_map(half=60, wmm=240):
-    """区画を決めるための確認図：原点まわりの建物・道路に 10m グリッドと座標。"""
-    c = Canvas(-half, half, -half, half, wmm)
+def locate_map(half=60, wmm=240, center=(0.0, 0.0), step=10):
+    """確認図：center（m）まわりの建物・道路・線路に step m のグリッドと座標（x=東・y=北、原点は site.origin）。
+    区画の四隅を決めるとき（原点まわり）と、OSM がないときに駅の出入口の位置を読むとき（--at 駅名）に使う。"""
+    ox, oy = center
+    c = Canvas(ox - half, ox + half, oy - half, oy + half, wmm)
+    fs = c.s * 1.6
     out = [c.header(), f'<rect x="{c.x0}" y="{-c.y1}" width="{2 * half}" height="{2 * half}" fill="#fafaf8"/>']
     rings = [r for f in gsi() if f["layer"] == "BldA" for r in lines_of(f) if any(c.inside(p[0], p[1], 5) for p in r)]
-    out.append(f'<path d="{d_of(rings, True)}" fill="#e6e1d8" stroke="#9a9488" stroke-width=".15"/>')
+    out.append(f'<path d="{d_of(rings, True)}" fill="#e6e1d8" stroke="#9a9488" stroke-width="{c.s * .15:.2f}"/>')
     for f in gsi():
-        if f["layer"] in ("RdEdg", "RdCL"):
-            col, w = ("#b0b0aa", .25) if f["layer"] == "RdEdg" else ("#d08a2e", .12)
-            out.append(f'<path d="{d_of(lines_of(f))}" fill="none" stroke="{col}" stroke-width="{w}"/>')
-    for v in range(-half, half + 1, 10):
-        out.append(f'<path d="M{v},{-c.y0}V{-c.y1}M{c.x0},{-v}H{c.x1}" stroke="#4a90d9" stroke-width=".08" opacity=".6"/>')
-        out.append(f'<text x="{v + .4}" y="{-c.y0 - .6}" font-size="1.6" fill="#4a90d9">{v}</text>')
-        out.append(f'<text x="{c.x0 + .4}" y="{-v - .4}" font-size="1.6" fill="#4a90d9">{v}</text>')
+        if f["layer"] in ("RdEdg", "RdCL", "RailCL"):
+            col, w = {"RdEdg": ("#b0b0aa", .25), "RdCL": ("#d08a2e", .12), "RailCL": ("#3d6fb6", .35)}[f["layer"]]
+            out.append(f'<path d="{d_of(lines_of(f))}" fill="none" stroke="{col}" stroke-width="{c.s * w:.2f}"/>')
+    g0 = math.floor((ox - half) / step) * step
+    h0 = math.floor((oy - half) / step) * step
+    for v in range(int(g0), int(ox + half) + 1, step):
+        out.append(f'<path d="M{v},{-c.y0}V{-c.y1}" stroke="#4a90d9" stroke-width="{c.s * .08:.2f}" opacity=".6"/>'
+                   f'<text x="{v + c.s * .4:.1f}" y="{-c.y0 - c.s * .6:.1f}" font-size="{fs:.1f}" fill="#4a90d9">{v}</text>')
+    for v in range(int(h0), int(oy + half) + 1, step):
+        out.append(f'<path d="M{c.x0},{-v}H{c.x1}" stroke="#4a90d9" stroke-width="{c.s * .08:.2f}" opacity=".6"/>'
+                   f'<text x="{c.x0 + c.s * .4:.1f}" y="{-v - c.s * .4:.1f}" font-size="{fs:.1f}" fill="#4a90d9">{v}</text>')
     if config()["site"].get("lot_m") or config()["site"].get("lot_latlon"):
-        out.append(f'<path d="{d_of([lot_polygon()], True)}" fill="#b5473a" fill-opacity=".35" stroke="#b5473a" stroke-width=".2"/>')
-    out.append('<circle cx="0" cy="0" r=".8" fill="#b5473a"/>')
+        out.append(f'<path d="{d_of([lot_polygon()], True)}" fill="#b5473a" fill-opacity=".35" stroke="#b5473a" stroke-width="{c.s * .2:.2f}"/>')
+    for n, (x, y) in gsi_stations().items():
+        if c.inside(x, y):
+            out.append(f'<circle cx="{x:.1f}" cy="{-y:.1f}" r="{c.s * 1.2:.1f}" fill="#3d6fb6"/>'
+                       f'<text x="{x + c.s * 2:.1f}" y="{-y:.1f}" font-size="{fs * 1.3:.1f}" fill="#3d6fb6">{n}（ホーム中心）</text>')
+    for s in config().get("stations", []):
+        for e in s.get("entrances", []):
+            try:
+                x, y = point_of(e)
+            except SystemExit:
+                continue
+            if c.inside(x, y):
+                out.append(f'<circle cx="{x:.1f}" cy="{-y:.1f}" r="{c.s * 1.2:.1f}" fill="#2e9e5b"/>'
+                           f'<text x="{x + c.s * 2:.1f}" y="{-y:.1f}" font-size="{fs * 1.3:.1f}" fill="#2e9e5b">{s["name"]} 出入口</text>')
+    out.append(f'<circle cx="0" cy="0" r="{c.s * .8:.1f}" fill="#b5473a"/>')
     out.append("</g></svg>")
     return "\n".join(out)
 
 
 if __name__ == "__main__":
-    import sys
-    if len(sys.argv) > 2 and sys.argv[1] == "locate":
-        sys.argv.pop(1)
-        o = work_path("out")
-        o.mkdir(exist_ok=True)
-        (o / "locate.svg").write_text(locate_map(), encoding="utf-8")
-        print(o / "locate.svg", "（x=東・y=北の m。原点は site.origin）")
+    import argparse
+    ap = argparse.ArgumentParser(description="確認図（10m グリッド）")
+    ap.add_argument("cmd", choices=["locate"])
+    ap.add_argument("work")
+    ap.add_argument("--at", help="中心：駅名（国土地理院のホーム中心）か「緯度,経度」。省略で site.origin")
+    ap.add_argument("--half", type=float, help="中心から端までの m（既定：原点 60・駅 180）")
+    a = ap.parse_args()
+    sys.argv = [sys.argv[0], a.work]
+    o = work_path("out")
+    o.mkdir(exist_ok=True)
+    if a.at:
+        if "," in a.at:
+            la, lo = (float(v) for v in a.at.split(","))
+            ctr = point_of([la, lo])
+        else:
+            ctr = gsi_stations().get(a.at.replace("駅", ""))
+            if ctr is None:
+                raise SystemExit(f"駅「{a.at}」が国土地理院の注記にありません。「緯度,経度」で指定してください")
+        f = o / f"locate-{a.at.replace(',', '_')}.svg"
+        f.write_text(locate_map(a.half or 180, 240, ctr, 10 if (a.half or 180) <= 200 else 20), encoding="utf-8")
+    else:
+        f = o / "locate.svg"
+        f.write_text(locate_map(a.half or 60), encoding="utf-8")
+    print(f, "（x=東・y=北の m。原点は site.origin。読んだ座標は {\"x\": …, \"y\": …} で entrances や lot_m に書ける）")

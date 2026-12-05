@@ -21,6 +21,7 @@ import maps
 import plans
 import siteplan
 from common import FONTS, SCRIPTS, config, m10, work_path
+from geo import osm
 from places import CATS, facilities, facility, resolve, station, stations
 
 W, H = 338.67, 190.5          # 13.333in × 7.5in（PowerPoint の 16:9 と同じ）
@@ -76,7 +77,21 @@ MARK = ('<svg class="mark" viewBox="0 0 60 60"><g fill="none" stroke="currentCol
         '</g></svg>')
 
 MAP_NOTE = "地図：国土地理院ベクトルタイルを加工して作成"
-OSM_NOTE = "施設位置：© OpenStreetMap contributors"
+
+
+@lru_cache(None)
+def osm_used():
+    """data/osm.json に要素があれば OSM（公園の面・駅出入口・施設位置）を使っている。"""
+    return bool(osm())
+
+
+def map_note(sep="。"):
+    """地図ページの出典。OSM を使ったときだけ OSM を入れる。"""
+    return MAP_NOTE + (f"{sep}施設位置：© OpenStreetMap contributors" if osm_used() else "")
+
+
+def warn(msg):
+    print(f"注意: {msg}", file=sys.stderr)
 
 
 def logo():
@@ -203,23 +218,29 @@ def s_outline(n):
     <table class="spec">{spec_rows(c.get("spec", []))}</table>
   </div>
   <div class="bleed-right">{maps.zoom_map(W / 2, H, spec=c.get("outline_map"))}</div>
-  {foot(n, MAP_NOTE)}
+  {foot(n, map_note())}
 </section>'''
 
 
-def fac_table(names):
+def fac_table(names, c=None):
+    """施設の小さな表。c（その地図の Canvas）を渡すと、地図に入っていない施設に（地図外）を付ける。"""
     rows = ""
     fs = sorted((facility(k) for k in names), key=lambda f: f["m"])
     for f in fs:
-        rows += (f'<tr><td><span class="no" style="background:{CATS[f["cat"]][0]}">{f["no"]}</span></td><td>{esc(f["name"])}</td>'
-                 f'<td class="r">徒歩{f["min"]}分</td><td class="r sub">約{m10(f["m"]):,}m</td></tr>')
+        off = c is not None and not c.inside(f["x"], f["y"], -c.pt(4))
+        rows += (f'<tr><td><span class="no" style="background:{CATS[f["cat"]][0]}">{f["no"]}</span></td><td>{esc(f["name"])}'
+                 + ('<small>（地図外）</small>' if off else "")
+                 + f'</td><td class="r">徒歩{f["min"]}分</td><td class="r sub">約{m10(f["m"]):,}m</td></tr>')
     return f'<table class="mini">{rows}</table>'
 
 
 def s_area(n, page):
-    svg, _ = maps.area_map(150, 128, page.get("map", {}))
-    extra = fac_table(page["table"]) if page.get("table") else ""
-    note = page.get("note", f"{MAP_NOTE}。{OSM_NOTE}")
+    svg, c = maps.area_map(150, 128, page.get("map", {}))
+    extra = fac_table(page["table"], c) if page.get("table") else ""
+    if page.get("map", {}).get("facilities") and not page.get("table"):
+        warn(f"エリアページ「{page['title']}」の地図に番号マーカーがありますが、一覧（table）がありません。"
+             "table に入れるか、map.facilities を外してください")
+    note = page.get("note", map_note())
     return f'''
 <section class="slide">
   <div class="half beige-panel">{MARK}{head(page.get("kicker", "Location Highlights"), page["title"])}<div class="body">{para(page.get("body", []))}</div>{extra}</div>
@@ -231,8 +252,11 @@ def s_area(n, page):
 def s_access(n):
     a = cfg().get("access", {})
     names = a.get("stations")
-    svg, _ = maps.access_map(114, 106, names)
+    svg, _ = maps.access_map(114, 106, names, a.get("map"))
     st = [s for s in stations() if names is None or s["name"] in names][:3]
+    for s in st:
+        if s.get("approx"):
+            warn(f"{s['name']}駅の徒歩分数はホーム中心までの暫定値です。出入口の位置を stations[].entrances に入れてください")
     rows = "".join(f'<div class="walk"><span class="st">{esc(s["name"])}駅</span><span class="mn">徒歩<b>{s["min"]}</b>分</span>'
                    f'<span class="m">道路距離 約{m10(s["m"]):,}m</span></div>' for s in st)
     notes = "".join(f"<li>{fmt(x)}</li>" for x in a.get("notes", []))
@@ -247,7 +271,7 @@ def s_access(n):
   <div class="taupe-right">{logo()}{right}
     <ul class="rail-notes">{notes}</ul>
   </div>
-  {foot(n, a.get("note", "徒歩分数は道路距離80m＝1分換算（端数切上げ）。路線図は位置関係を示す模式図です。"))}
+  {foot(n, a.get("note", "徒歩分数は道路距離80m＝1分換算（端数切上げ）。路線図は位置関係を示す模式図です。" + map_note()))}
 </section>'''
 
 
@@ -263,7 +287,7 @@ def s_amenities(n):
                      + ("" if on else '<small>（地図外）</small>') + f'</span><span class="mn">徒歩{f["min"]}分</span><span class="m">約{m10(f["m"]):,}m</span></li>')
     used = {f["cat"] for f in fs}
     legend = "".join(f'<span><i style="background:{c_}"></i>{nm}</span>' for k, (c_, nm) in CATS.items() if k in used)
-    note = am.get("note", f"道路距離（80m＝1分換算）。{OSM_NOTE}")
+    note = am.get("note", f"道路距離（80m＝1分換算）。{map_note()}")
     return f'''
 <section class="slide">
   <div class="left-col">{MARK}{head("Living", "周辺施設")}
@@ -335,7 +359,8 @@ def disclaimer():
     d = issued()
     parts = [f"情報作成日：{d.year}年{d.month}月{d.day}日。掲載内容は{c.get('source_docs', '販売図面・計画図面')}にもとづくもので、変更となる場合があります。",
              "徒歩分数は地図データ上の道路距離（80m＝1分換算・端数切上げ）から算出しており、現地の実測とは異なる場合があります。",
-             f"地図は国土地理院ベクトルタイルを加工して作成。施設・公園の位置は © OpenStreetMap contributors（ODbL）。"]
+             "地図は国土地理院ベクトルタイルを加工して作成。"
+             + ("施設・公園の位置は © OpenStreetMap contributors（ODbL）。" if osm_used() else "")]
     if c.get("name_note", True):
         parts.append(f"物件名「{fullname()}」は本資料上の仮称です。")
     return "".join(parts)
@@ -518,7 +543,7 @@ ul.rail-notes { margin: 2mm 0 0; padding-left: 4mm; font-size: 7.8pt; line-heigh
 ol.fac { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; column-gap: 6mm }
 ol.fac li { display: flex; align-items: center; gap: 1.6mm; border-bottom: .2mm solid #e6e1d4; padding: .9mm 0; font-size: 7.6pt; line-height: 1.35 }
 ol.fac .nm { flex: 1 }
-ol.fac .nm small { color: #8a8a85; font-size: 7pt }
+ol.fac .nm small, table.mini small { color: #8a8a85; font-size: 7pt }
 ol.fac .mn { font-weight: 700; white-space: nowrap }
 ol.fac .m { color: #7a7466; white-space: nowrap; font-size: 7pt; width: 11mm; text-align: right }
 .map-right { position: absolute; right: 0; top: 0; bottom: 0; width: 50%; padding: 22mm 14mm 14mm 6mm; display: flex; justify-content: center }
