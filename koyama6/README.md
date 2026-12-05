@@ -4,6 +4,7 @@
 
 - **16:9 スライド版（15ページ）**：[`out/koyama6-house-deck.pdf`](out/koyama6-house-deck.pdf)
 - A4縦版（5ページ）：[`out/koyama6-introduction.pdf`](out/koyama6-introduction.pdf)
+- 先行案内メールの文面：[`email/senko-annai.txt`](email/senko-annai.txt)（件名・プリヘッダー・本文。【　】は記入箇所）
 
 物件名「Koyama 6 House」は資料上の仮称です（`tools/deckmaps.py` の `NAME` で差し替え）。
 
