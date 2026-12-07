@@ -1,8 +1,9 @@
 """売地マイソク（A4横・Word）— 新町3／深沢6をベースに、代田の街のイメージで構成。
 
-広告の定石に合わせた構成（v3）:
+広告の定石に合わせた構成（v4）:
   ・視線はZ型（左上→右上→左下→右下）。左上にメイン写真＋メインキャッチ、右下の終点は帯の電話番号。
-  ・写真は「メイン1枚を大きく＋サブ写真」。枚数を絞り、全写真にキャプション。
+  ・高級・富裕層路線：写真は3枚（メイン＋縦長2枚）に絞って大きく。塗りの箱やグラデーションは使わず、
+    深い緑1色・細い金線・白地の余白で品よく。見出しは字間を空けた英字。全写真にキャプション。
   ・写真枠ごとに入れるものを決め（キャプションに表示）、同じ画像を2回使わない。間取り図は Floor plan 欄だけ。
   ・文字はキャッチ／見出し／本文の3段階で大きさに差をつける。
 
@@ -52,9 +53,9 @@ def tw(v):
 
 # ---- 書体（両方の見本と同じ HGP明朝E）----
 JP, EN = "HGP明朝E", "Times New Roman"
-# ---- 代田の配色：羽根木公園・北沢川緑道のみどり／梅／細い金 ----
-GREEN_DK, GREEN, GREEN_MID, GREEN_LT = "1F3A2D", "2F5641", "4A7360", "EAF0EB"
-IVORY, GOLD, GOLD_LT, PLUM = "F6F2E7", "B99A5B", "E3CF9B", "A8354F"
+# ---- 配色（高級路線）：代田のみどりを深い緑1色に絞り、細い金と白地の余白で品よく ----
+GREEN_DK = "1F3A2D"
+IVORY, GOLD, GOLD_LT = "F6F2E7", "B99A5B", "E3CF9B"
 INK, MUTED, FRAME = "262626", "5F5F5F", "D9D9D9"
 S = "　"  # 全角スペース（記入欄）
 
@@ -91,6 +92,8 @@ def rpr(font=JP, pt=8, color=INK, bold=False, italic=False, spacing=0, hl=False)
 def run(text, **kw):
     if text == "\t":
         return f'<w:r>{rpr(**kw)}<w:tab/></w:r>'
+    if text == "\n":
+        return f'<w:r>{rpr(**kw)}<w:br/></w:r>'
     return f'<w:r>{rpr(**kw)}<w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
 
 
@@ -119,11 +122,6 @@ def anchor(x, y, w, h, name, graphic, descr=""):
 def solid(c, alpha=None):
     a = f'<a:alpha val="{alpha}"/>' if alpha is not None else ''
     return f'<a:solidFill><a:srgbClr val="{c}">{a}</a:srgbClr></a:solidFill>'
-
-
-def grad(stops, ang):
-    gs = "".join(f'<a:gs pos="{p}"><a:srgbClr val="{c}"/></a:gs>' for p, c in stops)
-    return f'<a:gradFill rotWithShape="1"><a:gsLst>{gs}</a:gsLst><a:lin ang="{ang}" scaled="0"/></a:gradFill>'
 
 
 def line_xml(color=None, pt=0.75):
@@ -174,34 +172,46 @@ UME = os.path.join(ASSETS, "ume.png")
 R = []
 
 
-def heading(x, y, text, name, w=2.4):
-    """梅マーク＋英字見出し（新町3の「■ Land plan」を代田仕様に）"""
-    R.append(picture(x, y + 0.03, 0.22, 0.22, f"梅マーク_{name}", UME, "梅の花のマーク（羽根木公園の梅にちなむ）"))
-    R.append(shape(x + 0.28, y, w, 0.28, f"見出し_{name}", None,
-                   para([(text, dict(font=EN, pt=14, color=GREEN_DK))]), anchor_v="ctr"))
+def grad_alpha(stops, ang):
+    """透明度つきグラデーション（stops: (位置, 色, 不透明度 0〜100000)）"""
+    gs = "".join(f'<a:gs pos="{p}"><a:srgbClr val="{c}"><a:alpha val="{a}"/></a:srgbClr></a:gs>' for p, c, a in stops)
+    return f'<a:gradFill rotWithShape="1"><a:gsLst>{gs}</a:gsLst><a:lin ang="{ang}" scaled="0"/></a:gradFill>'
+
+
+def heading(x, y, text, name, w):
+    """見出し：小さな梅マーク＋字間を空けた英字（大文字）＋右へ伸びる細い金線"""
+    R.append(picture(x, y + 0.05, 0.16, 0.16, f"梅マーク_{name}", UME, "梅の花のマーク（羽根木公園の梅にちなむ）"))
+    tw_ = 0.10 + len(text) * 0.14
+    R.append(shape(x + 0.22, y, tw_, 0.26, f"見出し_{name}", None,
+                   para([(text, dict(font=EN, pt=10.5, color=GREEN_DK, spacing=50))]), anchor_v="ctr"))
+    R.append(shape(x + 0.27 + tw_, y + 0.13, max(0.1, w - 0.27 - tw_), 0.008, f"見出し_金線_{name}", solid(GOLD)))
 
 
 def caption(x, y, w, h, name, text):
-    """写真キャプション（白ラベル）。初期値はその枠に入れる写真の種類。実際の内容に書き換える（例：羽根木公園（約480ｍ））"""
-    cw, ch = (1.55 if w > 4 else min(1.35, w - 0.12)), 0.20   # メイン写真は撮影時期なども入る長さ
-    R.append(shape(x + w - cw - 0.06, y + h - ch - 0.06, cw, ch, "キャプション_" + name, solid("FFFFFF", 82000),
-                   para([(text, dict(pt=7))], jc="center"), anchor_v="ctr"))
+    """写真キャプション（濃い緑の半透明ラベル）。初期値はその枠に入れる写真の種類。実際の内容に書き換える"""
+    cw, ch = (1.55 if w > 4 else min(1.30, w - 0.16)), 0.19
+    R.append(shape(x + w - cw - 0.08, y + h - ch - 0.08, cw, ch, "キャプション_" + name, solid(GREEN_DK, 62000),
+                   para([(text, dict(pt=6.5, color=IVORY))], jc="center"), anchor_v="ctr"))
 
 
-# ================= 上段：メイン写真1枚（大）＋サブ写真4枚 =================
-# 写真は「主役1枚を大きく、残りは補足」。全枠ほぼ同じ横長比（約2.2：1）で揃える。
-# 枠ごとに入れるものを決めておき（キャプションの初期値）、同じ画像を2か所に使わない。
-TOP_H, G = 2.62, 0.03
-HERO_W = round(W / 2, 3)
-ROLES = ["現地写真", "前面道路", "街並み", "外観パース（参考プラン）", "最寄り駅"]
-PHOTOS = [("写真枠1_メイン", 0, 0, HERO_W, TOP_H, ROLES[0])]
-gx = HERO_W + G
-cw = (W - gx - G) / 2
-ch = (TOP_H - G) / 2
-for r in range(2):
-    for c in range(2):
-        k = 1 + r * 2 + c
-        PHOTOS.append((f"写真枠{k + 1}", gx + c * (cw + G), r * (ch + G), cw, ch, ROLES[k]))
+def opt_runs(path, style):
+    """値があればそのラン、無ければ空（段落記号の書式だけ）"""
+    t, h = get(path, "")
+    out = []
+    for k, part in enumerate(t.split("\n") if t else []):   # 値の中の改行（\n）は行送り
+        out += ([("\n", dict(style, hl=h))] if k else []) + [(part, dict(style, hl=h))]
+    return out
+
+
+# ================= 上段：メイン写真（大）＋サブ写真2枚（縦長） =================
+# 高級物件の定石：写真は少なく大きく。枠ごとに入れるものを決め（キャプションの初期値）、同じ画像は使わない。
+TOP_H, G = 2.80, 0.03
+HERO_W = 7.00
+SUB_W = (W - HERO_W - 2 * G) / 2
+ROLES = ["現地写真", "前面道路", "街並み"]
+PHOTOS = [("写真枠1_メイン", 0, 0, HERO_W, TOP_H, ROLES[0]),
+          ("写真枠2", HERO_W + G, 0, SUB_W, TOP_H, ROLES[1]),
+          ("写真枠3", HERO_W + 2 * G + SUB_W, 0, SUB_W, TOP_H, ROLES[2])]
 
 
 def photo_descr(role):
@@ -211,128 +221,131 @@ def photo_descr(role):
 
 for n, x, y, w, h, role in PHOTOS:
     R.append(shape(x, y, w, h, n, solid(FRAME), descr=photo_descr(role)))
+# メイン写真の下側だけをやわらかく暗くして、その上にコピーを白で載せる（箱は置かない）
+R.append(shape(0, TOP_H - 1.15, HERO_W, 1.15, "メイン写真_陰影",
+               grad_alpha([(0, GREEN_DK, 0), (100000, GREEN_DK, 72000)], 5400000)))
 for n, x, y, w, h, role in PHOTOS:
     caption(x, y, w, h, n, role)
-def opt_runs(path, style):
-    """値があればそのラン、無ければ空（段落記号の書式だけ）"""
-    t, h = get(path, "")
-    return [(t, dict(style, hl=h))] if t else []
-
-
-# メインキャッチ（写真の上に重ねる。住所ではなく「暮らしの魅力」を一文で）
-MC_Y, MC_H, MC_W = TOP_H - 0.64, 0.52, 4.15
-R.append(shape(0, MC_Y, MC_W, MC_H, "メインキャッチ_帯", solid(GREEN_DK, 80000)))
-R.append(shape(0, MC_Y, MC_W, 0.012, "メインキャッチ_金線", solid(GOLD)))
-R.append(shape(0.22, MC_Y, MC_W - 0.30, MC_H, "メインキャッチ", None,
-               para(opt_runs(["メインキャッチ"], dict(pt=18, color=IVORY)), mark=dict(pt=18, color=IVORY)), anchor_v="ctr"))
-
-# ================= タイトル帯（深い緑＋細い金の内枠） =================
-TY, TH = 2.65, 0.82
-R.append(shape(0, TY, W, TH, "タイトル帯", grad([(0, "2F5641"), (100000, "1A3226")], 5400000)))
-R.append(shape(0.08, TY + 0.06, W - 0.16, TH - 0.12, "タイトル帯_金枠", None, ln=GOLD, ln_pt=0.75))
-t, h = get(["物件名"], "")
-R.append(shape(0.30, TY + 0.06, 4.30, 0.48, "物件名", None,
-               para([(t if t else blank(7), dict(pt=24, color=IVORY, hl=h)),
-                     (("　" if t else "") + "売地", dict(pt=24, color=IVORY))]), anchor_v="ctr"))
-R.append(shape(0.32, TY + 0.52, 4.30, 0.22, "物件名_英字", None,
-               para([(get(["英字"], "-" + blank(9) + "LAND-")[0], dict(font=EN, pt=10, color=GOLD_LT, italic=True, spacing=20))]),
+R.append(shape(0.38, TOP_H - 0.80, 4.9, 0.20, "メインキャッチ_英字", None,
+               para(opt_runs(["英字コピー"], dict(font=EN, pt=8.5, color=GOLD_LT, spacing=80)),
+                    mark=dict(font=EN, pt=8.5, color=GOLD_LT)), anchor_v="ctr"))
+R.append(shape(0.36, TOP_H - 0.60, 4.9, 0.46, "メインキャッチ", None,
+               para(opt_runs(["メインキャッチ"], dict(pt=20, color=IVORY, spacing=20)), mark=dict(pt=20, color=IVORY)),
                anchor_v="ctr"))
-R.append(shape(4.72, TY + 0.28, 0.86, 0.27, "販売価格_ラベル", None,
-               para([("販売価格", dict(pt=9.5, color=IVORY))], jc="center"), anchor_v="ctr", ln=IVORY, ln_pt=0.75))
-R.append(shape(5.66, TY + 0.03, 2.70, 0.56, "販売価格", None,
-               para([(get(["販売価格"], blank(5))[0], dict(font=EN, pt=30, color=GOLD_LT, hl=get(["販売価格"], "")[1])),
-                     ("万円", dict(pt=14, color=IVORY))],
-                    mark=dict(font=EN, pt=30, color=GOLD_LT)), anchor_v="ctr"))
-R.append(shape(5.66, TY + 0.57, 2.70, 0.19, "坪単価", None,
-               para([("（坪単価　約", dict(pt=7.5, color=IVORY)),
-                     (get(["坪単価"], blank(4))[0], dict(pt=7.5, color=IVORY, hl=get(["坪単価"], "")[1])),
-                     ("万円）", dict(pt=7.5, color=IVORY))]), anchor_v="ctr"))
-R.append(shape(8.46, TY + 0.13, 0.56, 0.56, "ACCESS丸", solid(IVORY),
-               para([("ACCESS", dict(font=EN, pt=7, color=GREEN_DK))], jc="center"), anchor_v="ctr", geom="ellipse"))
+
+# ================= タイトル帯（深い緑の無地＋細い金線） =================
+TY, TH = TOP_H + G, 0.74
+R.append(shape(0, TY, W, TH, "タイトル帯", solid(GREEN_DK)))
+R.append(shape(0.20, TY + 0.06, W - 0.40, 0.008, "タイトル帯_金線上", solid(GOLD)))
+R.append(shape(0.20, TY + TH - 0.068, W - 0.40, 0.008, "タイトル帯_金線下", solid(GOLD)))
+t, h = get(["物件名"], "")
+R.append(shape(0.30, TY + 0.09, 4.45, 0.40, "物件名", None,
+               para([(t if t else blank(7), dict(pt=22, color=IVORY, hl=h, spacing=30)),
+                     (("　" if t else "") + "売地", dict(pt=22, color=IVORY, spacing=30))]), anchor_v="ctr"))
+R.append(shape(0.32, TY + 0.48, 4.45, 0.17, "物件名_英字", None,
+               para([(get(["英字"], blank(9) + "LAND")[0], dict(font=EN, pt=7.5, color=GOLD_LT, spacing=60))]),
+               anchor_v="ctr"))
+R.append(shape(4.86, TY + 0.17, 0.008, TH - 0.34, "タイトル帯_区切り1", solid(GOLD)))
+R.append(shape(5.05, TY + 0.11, 3.0, 0.16, "販売価格_ラベル", None,
+               para([("PRICE", dict(font=EN, pt=7, color=GOLD_LT, spacing=60)), ("　販売価格", dict(pt=7, color=IVORY))]),
+               anchor_v="ctr"))
+R.append(shape(5.05, TY + 0.25, 2.05, 0.40, "販売価格", None,
+               para([(get(["販売価格"], blank(5))[0], dict(font=EN, pt=24, color=GOLD_LT, hl=get(["販売価格"], "")[1])),
+                     ("万円", dict(pt=11, color=IVORY))], mark=dict(font=EN, pt=24, color=GOLD_LT)), anchor_v="ctr"))
+R.append(shape(7.10, TY + 0.40, 1.10, 0.18, "坪単価", None,
+               para([("坪単価 約", dict(pt=7, color=IVORY)),
+                     (get(["坪単価"], blank(3))[0], dict(pt=7, color=IVORY, hl=get(["坪単価"], "")[1])),
+                     ("万円", dict(pt=7, color=IVORY))]), anchor_v="ctr"))
+R.append(shape(8.26, TY + 0.17, 0.008, TH - 0.34, "タイトル帯_区切り2", solid(GOLD)))
+R.append(shape(8.42, TY + 0.11, 1.2, 0.16, "ACCESS_ラベル", None,
+               para([("ACCESS", dict(font=EN, pt=7, color=GOLD_LT, spacing=60))]), anchor_v="ctr"))
 acc = []
 for i in range(2):
     ln_, _ = get(["駅", i, 0], blank(4) + "線")
     st_, _ = get(["駅", i, 1], blank(4))
     mi_, mh_ = get(["駅", i, 2], blank(2))
-    acc.append(para([(ln_, dict(pt=8, color=IVORY)),
-                     ("「" + st_ + "」", dict(pt=13, color=IVORY)),
-                     ("駅徒歩", dict(pt=8, color=IVORY)),
-                     (mi_, dict(font=EN, pt=13, color=GOLD_LT, hl=mh_)),
-                     ("分", dict(pt=8, color=IVORY))], line=int(13 * 1.3 * 20), before=(2 if i else 0)))
-R.append(shape(9.10, TY + 0.10, 2.48, 0.62, "ACCESS_駅", None, "".join(acc), anchor_v="ctr"))
+    acc.append(para([(ln_, dict(pt=7.5, color=IVORY)),
+                     ("「" + st_ + "」", dict(pt=11, color=IVORY)),
+                     ("駅徒歩", dict(pt=7.5, color=IVORY)),
+                     (mi_, dict(font=EN, pt=11, color=GOLD_LT, hl=mh_)),
+                     ("分", dict(pt=7.5, color=IVORY))], line=int(11 * 1.3 * 20), before=(1 if i else 0)))
+R.append(shape(8.42, TY + 0.26, 3.10, 0.42, "ACCESS_駅", None, "".join(acc), anchor_v="ctr"))
 
-# ================= 下段 =================
-Y0 = 3.55
-# --- 列A：キャッチ×3（新町3）＋ Life information ---
-AX, AW = 0.20, 2.85
+# ================= 下段（白地に4列。箱や塗りは使わず、余白と細い金線で区切る） =================
+Y0 = TY + TH + 0.16
+AX, AW = 0.20, 2.55
+BX, BW = 2.97, 2.00
+CX, CW = 5.19, 3.34
+DX, DW = 8.75, W - 0.20 - 8.75
+
+# --- 列A：CONCEPT（短い紹介文）＋ POINT 01〜03 ---
+heading(AX, Y0, "CONCEPT", "Concept", AW)
+ct, chl = get(["コンセプト"], "")   # 改行（\n）で段落を分ける：1文1段落にすると行末に1〜2字だけ残りにくい
+R.append(shape(AX, Y0 + 0.36, AW, 0.86, "コンセプト", None,
+               "".join(para([(line_, dict(pt=8.5, hl=chl))] if line_ else [], mark=dict(pt=8.5), line=300)
+                       for line_ in (ct.split("\n") if ct else [""])), anchor_v="t"))
 for i in range(3):
-    y = Y0 + 0.02 + i * 0.47
-    R.append(shape(AX, y, AW, 0.40, f"キャッチ枠{i + 1}",
-                   grad([(0, GREEN_DK), (50000, GREEN_MID), (100000, GREEN_DK)], 0)))
-    R.append(shape(AX + 0.03, y + 0.04, 0.38, 0.32, f"POINT{i + 1}", None,
-                   para([("POINT", dict(font=EN, pt=5.5, color=GOLD_LT, spacing=10))], jc="center")
-                   + para([(f"{i + 1:02d}", dict(font=EN, pt=11, color=GOLD_LT))], jc="center"), anchor_v="ctr"))
-    R.append(shape(AX + 0.44, y + 0.07, 0.01, 0.26, f"POINT{i + 1}_区切り", solid(GOLD_LT)))
-    # 1行（約14字）が理想。2行になっても枠に収まるよう行間は固定13pt
-    R.append(shape(AX + 0.50, y, AW - 0.53, 0.40, f"キャッチ{i + 1}", None,
-                   para(opt_runs(["キャッチ", i], dict(pt=11.5, color=IVORY)), mark=dict(pt=11.5, color=IVORY), line=260),
+    y = Y0 + 1.33 + i * 0.58
+    R.append(shape(AX, y, 0.44, 0.44, f"POINT{i + 1}", None,
+                   para([(f"{i + 1:02d}", dict(font=EN, pt=18, color=GOLD))], jc="center"), anchor_v="ctr"))
+    R.append(shape(AX + 0.48, y + 0.07, 0.008, 0.30, f"POINT{i + 1}_区切り", solid(GOLD)))
+    # 1行（約14字）が理想。2行でも収まるよう行間は固定13pt
+    R.append(shape(AX + 0.58, y, AW - 0.58, 0.44, f"キャッチ{i + 1}", None,
+                   para(opt_runs(["キャッチ", i], dict(pt=10, color=GREEN_DK)), mark=dict(pt=10, color=GREEN_DK), line=260),
                    anchor_v="ctr"))
-heading(AX, 4.97, "Life information", "LifeInformation")
-TAB = f'<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{tw(AW) - 10}"/></w:tabs>'
+
+# --- 列B：LAND PLAN（区画図） ---
+heading(BX, Y0, "LAND PLAN", "LandPlan", BW)
+pw, ph = Image.open(os.path.join(ASSETS, "区画図.jpg")).size
+R.append(picture(BX, Y0 + 0.36, BW, BW * ph / pw, "区画図", os.path.join(ASSETS, "区画図.jpg"),
+                 "区画図（土地面積137.41m²、間口7.07m、西側約4.0m公道）"))
+
+# --- 列C：FLOOR PLAN（参考プラン：作成中のため空き枠） ---
+heading(CX, Y0, "FLOOR PLAN", "FloorPlan", CW)
+R.append(shape(CX, Y0 + 0.34, CW, 0.32, "プラン_間取り", None,
+               para([(blank(1), dict(font=EN, pt=20, color=GREEN_DK)), ("LDK＋", dict(pt=11)), (blank(8), dict(pt=11))],
+                    mark=dict(pt=11)), anchor_v="ctr"))
+R.append(shape(CX, Y0 + 0.66, CW, 0.24, "プラン_延床面積", None,
+               para([("延床面積　", dict(pt=9)), (blank(4), dict(font=EN, pt=12, color=GREEN_DK)),
+                     ("㎡（約", dict(pt=9)), (blank(3), dict(font=EN, pt=12, color=GREEN_DK)), ("坪）", dict(pt=9))]),
+               anchor_v="ctr"))
+R.append(shape(CX, Y0 + 0.96, CW, 1.85, "間取り図枠", None, ln="C9C9C9", ln_pt=0.5,
+               descr="間取り図（参考プラン）を挿入する枠。間取り図はこの枠だけに載せる（写真枠には入れない）"))
+note = [para([("※本プランは参考プラン（一例）であり、採用するか否かは購入者の自由です。", dict(pt=6.5, color=MUTED))]),
+        para([("　建物の建築代金：" + blank(4) + "万円（税込）　その他必要な費用：" + blank(8), dict(pt=6.5, color=MUTED))])]
+R.append(shape(CX, Y0 + 2.84, CW, 0.28, "参考プラン_注記", None, "".join(note)))
+
+# --- 列D：LOCATION（学区＋周辺環境。点線リーダーで右端に距離） ---
+heading(DX, Y0, "LOCATION", "Location", DW)
+TAB = f'<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{tw(DW) - 10}"/></w:tabs>'
+ROW = int(0.25 * 72 * 20)
+
+
+def sublabel(y, text, name):
+    R.append(shape(DX, y, DW, 0.18, name, None, para([(text, dict(pt=7.5, color=GOLD, spacing=40))]), anchor_v="ctr"))
+
+
+sublabel(Y0 + 0.36, "学区", "学区_ラベル")
+school = []
+for k, kind in enumerate(["小学校", "中学校"]):
+    nm, nh = get(["学区", k, 0], blank(4) + kind)
+    mi, mh = get(["学区", k, 1], blank(1))
+    school.append(para([("◇", dict(pt=7.5, color=GOLD)), (nm, dict(pt=7.5, hl=nh)), ("\t", dict(pt=7.5, color=MUTED)),
+                        ("徒歩", dict(pt=7.5)), (mi, dict(pt=7.5, hl=mh)), ("分", dict(pt=7.5))],
+                       mark=dict(pt=7.5), line=ROW, tabs=TAB))
+R.append(shape(DX, Y0 + 0.56, DW, 0.52, "学区", None, "".join(school)))
+sublabel(Y0 + 1.14, "周辺環境", "周辺環境_ラベル")
 life = []
 for i in range(6):
     nm, nh = get(["Life", i, 0], blank(8))
     ds, dh = get(["Life", i, 1], "約" + blank(3) + "ｍ（徒歩" + blank(2) + "分）")
-    life.append(para([("◆", dict(pt=8, color=GREEN)), (nm, dict(pt=8, hl=nh)), ("\t", dict(pt=8, color=MUTED)),
-                      (ds, dict(pt=8, hl=dh))],
-                     mark=dict(pt=8), line=int(0.222 * 72 * 20), tabs=TAB))
-life.append(para([("※徒歩分数は道路距離80ｍ＝1分で換算（1分未満切上げ）", dict(pt=6, color=MUTED))], before=2))
-R.append(shape(AX, 5.28, AW, 1.62, "LifeInformation_一覧", None, "".join(life)))
-
-# --- 列B：Land plan（区画図） ---
-BX, BW = 3.25, 2.15
-heading(BX, Y0, "Land plan", "LandPlan")
-pw, ph = Image.open(os.path.join(ASSETS, "区画図.jpg")).size
-PH_ = BW * ph / pw
-R.append(picture(BX, 3.90, BW, PH_, "区画図", os.path.join(ASSETS, "区画図.jpg"),
-                 "区画図（土地面積137.41㎡、間口7.07m、西側約4.0m公道）"))
-
-# --- 列C：Floor plan（参考プラン：作成中のため空き枠） ---
-CX, CW = 5.62, 3.93
-heading(CX, Y0, "Floor plan", "FloorPlan")
-R.append(shape(CX, 3.86, CW, 0.34, "プラン_間取り", None,
-               para([(blank(1), dict(font=EN, pt=22, color=PLUM)), ("LDK＋", dict(pt=12)), (blank(8), dict(pt=12))],
-                    mark=dict(pt=12)), anchor_v="ctr"))
-R.append(shape(CX, 4.20, CW, 0.26, "プラン_延床面積", None,
-               para([("延床面積　", dict(pt=10)), (blank(4), dict(font=EN, pt=14, color=PLUM)),
-                     ("㎡（約", dict(pt=10)), (blank(3), dict(font=EN, pt=14, color=PLUM)), ("坪）", dict(pt=10))]),
-               anchor_v="ctr"))
-R.append(shape(CX, 4.50, CW, 2.04, "間取り図枠", None, ln="BFBFBF", ln_pt=0.5,
-               descr="間取り図（参考プラン）を挿入する枠。間取り図はこの枠だけに載せる（上段・右列の写真枠には入れない）"))
-note = [para([("※本プランは参考プラン（一例）であり、採用するか否かは購入者の自由です。", dict(pt=6.5, color=MUTED))]),
-        para([("　建物の建築代金：" + blank(4) + "万円（税込）　その他必要な費用：" + blank(8), dict(pt=6.5, color=MUTED))])]
-R.append(shape(CX, 6.58, CW, 0.28, "参考プラン_注記", None, "".join(note)))
-
-# --- 列D：学区＋周辺写真×2（Life information に載せた施設。約3：2） ---
-DX, DW = 9.68, W - 0.20 - 9.68
-R.append(shape(DX, 3.57, 0.32, 0.62, "学区_ラベル", solid(GREEN),
-               para([("学", dict(pt=8.5, color=IVORY))], jc="center") + para([("区", dict(pt=8.5, color=IVORY))], jc="center"),
-               anchor_v="ctr"))
-R.append(shape(DX + 0.32, 3.57, DW - 0.32, 0.62, "学区", solid(GREEN_LT),
-               "".join(para([(get(["学区", k, 0], blank(3) + kind)[0] + "まで徒歩", dict(pt=7.5)),
-                              (get(["学区", k, 1], blank(1))[0], dict(pt=7.5, hl=get(["学区", k, 1], "")[1])),
-                              ("分", dict(pt=7.5))], before=3 if k else 0)
-                       for k, kind in enumerate(["小学校", "中学校"])),
-               inset=0.05, anchor_v="ctr"))
-AY0, AY1, AG = 4.25, 6.86, 0.06
-AH = (AY1 - AY0 - AG) / 2
-for i in range(2):
-    y = AY0 + i * (AH + AG)
-    R.append(shape(DX, y, DW, AH, f"周辺写真枠{i + 1}", solid(FRAME), descr=photo_descr("周辺施設")))
-    caption(DX, y, DW, AH, f"周辺写真枠{i + 1}", "周辺施設")
+    life.append(para([("◇", dict(pt=7.5, color=GOLD)), (nm, dict(pt=7.5, hl=nh)), ("\t", dict(pt=7.5, color=MUTED)),
+                      (ds, dict(pt=7.5, hl=dh))], mark=dict(pt=7.5), line=ROW, tabs=TAB))
+life.append(para([("※徒歩分数は道路距離80ｍ＝1分で換算（1分未満切上げ）", dict(pt=6, color=MUTED))], before=3))
+R.append(shape(DX, Y0 + 1.34, DW, 1.75, "LifeInformation_一覧", None, "".join(life)))
 
 # ================= 物件概要（新町3式：帯の上に横並び） =================
-R.append(shape(0.20, 6.93, W - 0.40, 0.012, "物件概要_罫線", solid(GOLD)))
+R.append(shape(0.20, 6.93, W - 0.40, 0.008, "物件概要_罫線", solid(GOLD)))
 ITEMS = [("所在", 6), ("地目", 2), ("権利", 3), ("土地面積", None), ("私道負担", 3), ("用途地域", 6),
          ("建ぺい率", "％"), ("容積率", "％"), ("防火指定", 3), ("高度地区", 4), ("その他制限", 3),
          ("接道状況", 7), ("セットバック", 2), ("建築条件", 2), ("現況", 2), ("設備", 6), ("引渡し", 3),
@@ -346,7 +359,7 @@ for k, v in ITEMS:
     else:
         dflt = blank(v)
     t, h = get(["物件概要", k], dflt)
-    gai += [("■", dict(pt=7.5, color=GREEN)), (f"{k}／", dict(pt=7.5)), (t, dict(pt=7.5, hl=h)), ("　", dict(pt=7.5))]
+    gai += [("■", dict(pt=7.5, color=GOLD)), (f"{k}／", dict(pt=7.5)), (t, dict(pt=7.5, hl=h)), ("　", dict(pt=7.5))]
 R.append(shape(0.20, 6.96, W - 0.40, BAND_Y - 6.98, "物件概要", None,
                para(gai, line=200) + para([("※図面と現況が異なる場合は現況を優先とさせていただきます。", dict(pt=7))], line=180),
                anchor_v="t"))
