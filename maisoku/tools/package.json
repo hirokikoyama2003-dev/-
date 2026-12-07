@@ -3,7 +3,8 @@
   "private": true,
   "description": "売地マイソク（A4横）の枠テンプレートを生成",
   "scripts": {
-    "build": "node build.js 区画図.jpg raw.pptx && python3 postprocess.py raw.pptx ../売地_販売図面.pptx && rm -f raw.pptx"
+    "build": "node build.js 区画図.jpg raw.pptx && python3 postprocess.py raw.pptx ../売地_販売図面.pptx && rm -f raw.pptx",
+    "build:word": "python3 gen_docx.py 区画図.jpg ../売地_販売図面.docx"
   },
   "dependencies": {
     "pptxgenjs": "4.0.1"
