@@ -1,8 +1,9 @@
 """売地マイソク（A4横・Word）— 新町3／深沢6をベースに、代田の街のイメージで構成。
 
 広告の定石に合わせた構成（v3）:
-  ・視線はZ型（左上→右上→左下→右下）。左上にメイン写真＋メインキャッチ、右下の終点に問い合わせ（QR＋帯の電話）。
+  ・視線はZ型（左上→右上→左下→右下）。左上にメイン写真＋メインキャッチ、右下の終点は帯の電話番号。
   ・写真は「メイン1枚を大きく＋サブ写真」。枚数を絞り、全写真にキャプション。
+  ・写真枠ごとに入れるものを決め（キャプションに表示）、同じ画像を2回使わない。間取り図は Floor plan 欄だけ。
   ・文字はキャッチ／見出し／本文の3段階で大きさに差をつける。
 
 参考の docx と同じく、図形・テキストボックス・図をページ上に配置する方式。
@@ -98,18 +99,17 @@ def grad(stops, ang):
     return f'<a:gradFill rotWithShape="1"><a:gsLst>{gs}</a:gsLst><a:lin ang="{ang}" scaled="0"/></a:gradFill>'
 
 
-def line_xml(color=None, pt=0.75, dash=None):
+def line_xml(color=None, pt=0.75):
     if not color:
         return '<a:ln><a:noFill/></a:ln>'
-    d = f'<a:prstDash val="{dash}"/>' if dash else ''
-    return f'<a:ln w="{int(pt * 12700)}">{solid(color)}{d}</a:ln>'
+    return f'<a:ln w="{int(pt * 12700)}">{solid(color)}</a:ln>'
 
 
 TXBOX_ATTR = ' txBox="1"'
 
 
 def shape(x, y, w, h, name, fill=None, content=None, inset=0.0, anchor_v="t", ln=None, ln_pt=0.75,
-          geom="rect", effects="", descr="", dash=None):
+          geom="rect", effects="", descr=""):
     """図形（content があればテキストボックス）。"""
     txbx = f'<wps:txbx><w:txbxContent>{content}</w:txbxContent></wps:txbx>' if content is not None else ''
     ins = e(inset)
@@ -117,7 +117,7 @@ def shape(x, y, w, h, name, fill=None, content=None, inset=0.0, anchor_v="t", ln
     g = ('<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
          '<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp>'
          f'<wps:cNvSpPr{attr}/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{e(w)}" cy="{e(h)}"/></a:xfrm>'
-         f'<a:prstGeom prst="{geom}"><a:avLst/></a:prstGeom>{fill or "<a:noFill/>"}{line_xml(ln, ln_pt, dash)}{effects}</wps:spPr>'
+         f'<a:prstGeom prst="{geom}"><a:avLst/></a:prstGeom>{fill or "<a:noFill/>"}{line_xml(ln, ln_pt)}{effects}</wps:spPr>'
          f'{txbx}<wps:bodyPr rot="0" vert="horz" wrap="square" lIns="{ins}" tIns="{ins}" rIns="{ins}" bIns="{ins}" '
          f'anchor="{anchor_v}" anchorCtr="0" upright="1"><a:noAutofit/></wps:bodyPr></wps:wsp></a:graphicData></a:graphic>')
     a, _ = anchor(x, y, w, h, name, g, descr)
@@ -154,29 +154,38 @@ def heading(x, y, text, name, w=2.4):
                    para([(text, dict(font=EN, pt=14, color=GREEN_DK))]), anchor_v="ctr"))
 
 
-def caption(x, y, w, h, name):
-    """写真キャプション（空欄の白ラベル。例：外観パース、現地写真、〇〇公園まで徒歩〇分）"""
-    cw, ch = (1.55 if w > 4 else min(1.15, w - 0.12)), 0.20   # メイン写真は撮影時期なども入る長さ
+def caption(x, y, w, h, name, text):
+    """写真キャプション（白ラベル）。初期値はその枠に入れる写真の種類。実際の内容に書き換える（例：羽根木公園（約480ｍ））"""
+    cw, ch = (1.55 if w > 4 else min(1.35, w - 0.12)), 0.20   # メイン写真は撮影時期なども入る長さ
     R.append(shape(x + w - cw - 0.06, y + h - ch - 0.06, cw, ch, "キャプション_" + name, solid("FFFFFF", 82000),
-                   para([], jc="center", mark=dict(pt=7)), anchor_v="ctr"))
+                   para([(text, dict(pt=7))], jc="center"), anchor_v="ctr"))
 
 
 # ================= 上段：メイン写真1枚（大）＋サブ写真4枚 =================
 # 写真は「主役1枚を大きく、残りは補足」。全枠ほぼ同じ横長比（約2.2：1）で揃える。
+# 枠ごとに入れるものを決めておき（キャプションの初期値）、同じ画像を2か所に使わない。
 TOP_H, G = 2.62, 0.03
 HERO_W = round(W / 2, 3)
-PHOTOS = [("写真枠1_メイン", 0, 0, HERO_W, TOP_H)]
+ROLES = ["現地写真", "前面道路", "街並み", "外観パース（参考プラン）", "最寄り駅"]
+PHOTOS = [("写真枠1_メイン", 0, 0, HERO_W, TOP_H, ROLES[0])]
 gx = HERO_W + G
 cw = (W - gx - G) / 2
 ch = (TOP_H - G) / 2
 for r in range(2):
     for c in range(2):
-        PHOTOS.append((f"写真枠{2 + r * 2 + c}", gx + c * (cw + G), r * (ch + G), cw, ch))
-PHOTO_DESCR = "写真枠：図形の塗りつぶし→図 で写真を挿入（トリミング→塗りつぶし で位置調整）"
-for n, x, y, w, h in PHOTOS:
-    R.append(shape(x, y, w, h, n, solid(FRAME), descr=PHOTO_DESCR))
-for n, x, y, w, h in PHOTOS:
-    caption(x, y, w, h, n)
+        k = 1 + r * 2 + c
+        PHOTOS.append((f"写真枠{k + 1}", gx + c * (cw + G), r * (ch + G), cw, ch, ROLES[k]))
+
+
+def photo_descr(role):
+    return (f"写真枠（{role}）：図形の塗りつぶし→図 で写真を挿入（トリミング→塗りつぶし で位置調整）。"
+            "ほかの枠と同じ写真は使わない。間取り図は Floor plan 欄だけ")
+
+
+for n, x, y, w, h, role in PHOTOS:
+    R.append(shape(x, y, w, h, n, solid(FRAME), descr=photo_descr(role)))
+for n, x, y, w, h, role in PHOTOS:
+    caption(x, y, w, h, n, role)
 # メインキャッチ（写真の上に重ねる。住所ではなく「暮らしの魅力」を一文で）
 MC_Y, MC_H, MC_W = TOP_H - 0.64, 0.52, 4.15
 R.append(shape(0, MC_Y, MC_W, MC_H, "メインキャッチ_帯", solid(GREEN_DK, 80000)))
@@ -255,12 +264,12 @@ R.append(shape(CX, 4.20, CW, 0.26, "プラン_延床面積", None,
                      ("㎡（約", dict(pt=10)), (blank(3), dict(font=EN, pt=14, color=PLUM)), ("坪）", dict(pt=10))]),
                anchor_v="ctr"))
 R.append(shape(CX, 4.50, CW, 2.04, "間取り図枠", None, ln="BFBFBF", ln_pt=0.5,
-               descr="間取り図（参考プラン）を挿入する枠"))
+               descr="間取り図（参考プラン）を挿入する枠。間取り図はこの枠だけに載せる（上段・右列の写真枠には入れない）"))
 note = [para([("※本プランは参考プラン（一例）であり、採用するか否かは購入者の自由です。", dict(pt=6.5, color=MUTED))]),
         para([("　建物の建築代金：" + blank(4) + "万円（税込）　その他必要な費用：" + blank(8), dict(pt=6.5, color=MUTED))])]
 R.append(shape(CX, 6.58, CW, 0.28, "参考プラン_注記", None, "".join(note)))
 
-# --- 列D：学区＋周辺写真×2＋問い合わせ（Z型の終点＝右下。すぐ下の帯の電話番号へつなぐ） ---
+# --- 列D：学区＋周辺写真×2（Life information に載せた施設。約3：2） ---
 DX, DW = 9.68, W - 0.20 - 9.68
 R.append(shape(DX, 3.57, 0.32, 0.62, "学区_ラベル", solid(GREEN),
                para([("学", dict(pt=8.5, color=IVORY))], jc="center") + para([("区", dict(pt=8.5, color=IVORY))], jc="center"),
@@ -269,21 +278,12 @@ R.append(shape(DX + 0.32, 3.57, DW - 0.32, 0.62, "学区", solid(GREEN_LT),
                para([(blank(3) + "小学校まで徒歩" + blank(1) + "分", dict(pt=7.5))])
                + para([(blank(3) + "中学校まで徒歩" + blank(1) + "分", dict(pt=7.5))], before=3),
                inset=0.05, anchor_v="ctr"))
+AY0, AY1, AG = 4.25, 6.86, 0.06
+AH = (AY1 - AY0 - AG) / 2
 for i in range(2):
-    y = 4.25 + i * 0.86
-    R.append(shape(DX, y, DW, 0.80, f"周辺写真枠{i + 1}", solid(FRAME), descr=PHOTO_DESCR))
-    caption(DX, y, DW, 0.80, f"周辺写真枠{i + 1}")
-QR = 0.78                                   # 約2cm（読み取りやすい最小サイズの目安）
-CY, CH = 5.98, 0.88
-R.append(shape(DX, CY, DW, CH, "問い合わせ_枠", solid(GREEN_LT), ln=GOLD, ln_pt=0.75))
-R.append(shape(DX + DW - QR - 0.05, CY + (CH - QR) / 2, QR, QR, "QRコード枠", solid("FFFFFF"), ln=MUTED, ln_pt=0.5,
-               dash="dash", descr="QRコード：図形の塗りつぶし→図 で物件ページのQRコードを挿入（印刷前に2台以上のスマホで読み取り確認）"))
-cta = (para([("CONTACT", dict(font=EN, pt=8, color=GOLD, spacing=20))])
-       + para([("詳しい資料・", dict(pt=7.5, color=GREEN_DK))], before=1)
-       + para([("現地のご案内は", dict(pt=7.5, color=GREEN_DK))])
-       + para([("QRコードから ▶", dict(pt=7.5, color=PLUM))])
-       + para([("▼お電話でも承ります", dict(pt=6.5, color=MUTED))], before=2))
-R.append(shape(DX + 0.07, CY, DW - QR - 0.15, CH, "問い合わせ_文言", None, cta, anchor_v="ctr"))
+    y = AY0 + i * (AH + AG)
+    R.append(shape(DX, y, DW, AH, f"周辺写真枠{i + 1}", solid(FRAME), descr=photo_descr("周辺施設")))
+    caption(DX, y, DW, AH, f"周辺写真枠{i + 1}", "周辺施設")
 
 # ================= 物件概要（新町3式：帯の上に横並び） =================
 R.append(shape(0.20, 6.93, W - 0.40, 0.012, "物件概要_罫線", solid(GOLD)))
