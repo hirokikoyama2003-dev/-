@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="現地写真ごとのCG加工用プロンプト集。写真の縮小画像の横に、夕景・青空・シネマの3テイストから選んだプロンプト全文とコピーボタンが並ぶ。画像生成ツールに写真を添付して貼り付けるためのプロンプトシート、現像指示書のような一覧。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, calm and exact
+   IDEA a darkroom print-instruction sheet: each frame of the shoot beside the instruction for its print
+   PICTURE the on-site photos themselves, one frame per card, the sky band above takes the chosen taste
+   COLOUR white ground, charcoal ink; the band is the chosen sky (dusk / blue / teal); amber window-glow accent
+   TYPE Noto Sans JP 700 + Noto Sans JP
+   LAYOUT sky band with title and taste switch, slim sticky switch, then frames: photo left, prompt right; phone stacks photo over prompt */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111317);--ink:light-dark(#1b1d21,#e9eaed);--sub:light-dark(#555a63,#a9aeb7);--panel:light-dark(#f4f5f7,#1a1d22);--line:light-dark(#e2e4e8,#2a2e35);--glow:#f2a531;--warn:light-dark(#9a4a00,#ffb366);--warnbg:light-dark(#fff3e4,#2a2016)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.sky{color:#fff;padding-block:clamp(28px,5vw,56px) clamp(22px,3vw,34px);transition:background .6s ease}
+.sky[data-light=twilight]{background:linear-gradient(180deg,#232b57 0%,#4d4785 52%,#c98a74 88%,#eaa46a 100%)}
+.sky[data-light=daylight]{background:linear-gradient(180deg,#1856ad 0%,#2f7fd0 60%,#79b6ec 100%)}
+.sky[data-light=cinematic]{background:linear-gradient(180deg,#0c3f4c 0%,#1d6874 60%,#4b9aa2 100%)}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;letter-spacing:-.01em;margin:0 0 12px;font-weight:700;text-wrap:balance}
+h1 .nw{white-space:nowrap}
+.lede{max-width:44em;margin:0;font-size:16px;color:#f1f3ff}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:10px}
+.bar .lab{font-size:14px;color:var(--sub)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.seg button i{width:18px;height:18px;border-radius:50%;flex:none}
+.seg button[data-l=twilight] i{background:linear-gradient(180deg,#232b57,#4d4785 55%,#eaa46a)}
+.seg button[data-l=daylight] i{background:linear-gradient(180deg,#1856ad,#79b6ec)}
+.seg button[data-l=cinematic] i{background:linear-gradient(180deg,#0c3f4c,#4b9aa2)}
+.seg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+.seg button:focus-visible,.copy:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.how{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;padding:18px 0 4px;margin:0;color:var(--sub);font-size:15px}
+.how li b{color:var(--ink);font-weight:700}
+.cap{margin:6px 0 8px;font-size:15px;color:var(--sub)}
+.cap b{color:var(--ink)}
+.frame{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;padding-block:26px;border-top:1px solid var(--line)}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border-radius:6px;background:var(--panel)}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px;overflow-wrap:anywhere}
+h2{font-size:22px;line-height:1.3;margin:0 0 6px}
+.note{margin:0 0 12px;font-size:15px;color:var(--sub)}
+.note.warn{color:var(--warn);background:var(--warnbg);padding:8px 12px;border-radius:6px}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
+.copy{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 20px;border-radius:8px;border:0;background:var(--glow);color:#1b1d21;cursor:pointer}
+.copy:active{transform:translateY(1px)}
+.st{font-size:14px;color:var(--sub)}
+pre.pr{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.foot{font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-block:18px 40px;margin:0}
+.foot code{overflow-wrap:anywhere}
+@media(max-width:680px){.frame{grid-template-columns:minmax(0,1fr);gap:14px}.bar .lab{display:none}}
+@media(prefers-reduced-motion:reduce){.sky{transition:none}}
+</style>
+</head>
+<body>
+<header class="sky" id="sky" data-light="twilight">
+  <div class="wrap">
+    <h1 id="ttl">__H1__</h1>
+    <p class="lede">現地写真を画像生成ツールに添付し、ここのプロンプトを貼ってください。建物・外構・構図・周辺はそのままで、光と仕上げだけを街並み完成予想CGのテイストに変える文面です。</p>
+  </div>
+</header>
+<div class="bar">
+  <div class="wrap">
+    <span class="lab">テイスト</span>
+    <div class="seg" id="seg" role="group" aria-label="テイスト"></div>
+  </div>
+</div>
+<main class="wrap">
+  <ul class="how">
+    <li><b>写真を添付</b>（各カードの写真）</li>
+    <li><b>コピーして貼り付け</b>（テイストは上で切り替え）</li>
+    <li><b>生成画像をチャットに送る</b>（見本と比べて文面を直します）</li>
+  </ul>
+  <p class="cap">画像の右下に入れる注記：<b id="notice"></b></p>
+  <div id="frames"></div>
+  <p class="foot">文面は <code>render/presets.json</code> から作っています（<code>python3 render/cg_prompt.py sheet</code>）。仕様は <code>CLAUDE.md</code>。</p>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const sky = document.getElementById('sky');
+  const seg = document.getElementById('seg');
+  const frames = document.getElementById('frames');
+  document.getElementById('notice').textContent = D.notice;
+
+  let light = D.lights[0].id;
+  try {
+    const saved = localStorage.getItem('cg-light');
+    if (D.lights.some(l => l.id === saved)) light = saved;
+  } catch (e) {}
+
+  seg.innerHTML = D.lights.map(l =>
+    `<button type="button" data-l="${esc(l.id)}" aria-pressed="false"><i aria-hidden="true"></i>${esc(l.short)}</button>`).join('');
+
+  frames.innerHTML = D.items.map((it, i) => `
+    <article class="frame" id="${esc(it.id)}">
+      <figure><img src="${esc(it.thumb)}" alt="${esc(it.label)}" loading="lazy"><figcaption>${esc(it.file)}</figcaption></figure>
+      <div>
+        <h2>${esc(it.label)}</h2>
+        ${it.note ? `<p class="note${it.warn ? ' warn' : ''}">${esc(it.note)}</p>` : ''}
+        <div class="act"><button type="button" class="copy" data-i="${i}">プロンプトをコピー</button><span class="st" aria-live="polite"></span></div>
+        <pre class="pr" tabindex="0"></pre>
+      </div>
+    </article>`).join('');
+
+  const pres = [...frames.querySelectorAll('pre.pr')];
+  const render = () => {
+    sky.dataset.light = light;
+    for (const b of seg.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.l === light));
+    pres.forEach((p, i) => { p.textContent = D.items[i].prompts[light]; });
+    for (const s of frames.querySelectorAll('.st')) s.textContent = '';
+  };
+
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    light = b.dataset.l;
+    try { localStorage.setItem('cg-light', light); } catch (err) {}
+    render();
+  });
+
+  frames.addEventListener('click', async e => {
+    const b = e.target.closest('button.copy');
+    if (!b) return;
+    const i = Number(b.dataset.i);
+    const st = b.parentElement.querySelector('.st');
+    const label = D.lights.find(l => l.id === light).short;
+    try {
+      await navigator.clipboard.writeText(D.items[i].prompts[light]);
+      st.textContent = `${label}のプロンプトをコピーしました`;
+    } catch (err) {
+      const r = document.createRange();
+      r.selectNodeContents(pres[i]);
+      const sel = getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+      st.textContent = '全文を選択しました。長押しでコピーしてください';
+    }
+  });
+
+  render();
+}
+</script>
+</body>
+</html>

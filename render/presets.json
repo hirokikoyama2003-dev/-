@@ -15,16 +15,19 @@
   "lighting": {
     "twilight": {
       "label": "夕景（見本1・4）",
+      "short": "夕景",
       "scene": "Magic hour just after sunset. Sky gradient from warm amber and soft peach-pink at the horizon to lavender and deep blue at the zenith, with sunset-lit stratocumulus clouds. All interior lights on: warm 2700K glow pouring from every window. Warm downlights in carport ceilings and eaves soffits, lamps on the gate pillars, uplights on the trees. Cool blue ambient light on the facades, giving a strong warm/cool color-temperature contrast. The asphalt is slightly damp, with soft reflections of the warm lights.",
       "photo": "Relight the scene to twilight just after sunset (magic hour). Replace the sky with a gradient from warm amber and soft peach-pink near the horizon to lavender and deep blue overhead, with a few sunset-lit clouds. The daytime sun and its hard shadows are gone. Turn on all of the building's existing lights: a warm 2700K glow from inside every window and slit window, the existing wall lights, the downlights and spotlights in soffits and in the garage, and the stair footlights. Cool blue ambient light on the facade and the street, giving a strong warm/cool color-temperature contrast. The asphalt is slightly damp, with soft reflections of the warm lights."
     },
     "daylight": {
       "label": "青空・昼景（見本2）",
+      "short": "青空",
       "scene": "Clear late-morning sun under a saturated cerulean sky with soft white cumulus clouds. Soft, diffused sunlight with short, gentle shadows; a high-key, airy, fresh atmosphere; bright neutral tones and true-to-life material colors; a subtle warm glow from interior lights behind the windows; slight aerial haze in the distance.",
       "photo": "Keep it daytime and refine it into a brochure-grade clear day: a saturated cerulean sky with a few soft white cumulus clouds; soft, even sunlight with gentle, slightly lifted shadows so dark surfaces still read in detail; a bright, clean, high-key look with neutral whites and true-to-life material colors; a subtle warm glow from the interior lights behind the windows."
     },
     "cinematic": {
       "label": "シネマティック昼景（見本3）",
+      "short": "シネマ",
       "scene": "Stylized daytime with a teal-cyan sky and soft drifting clouds. Directional but soft light; high micro-contrast that brings out the stone relief; deep yet detailed shadows; a moody, premium cinematic color grade. Warm interior lights glow through the windows; the asphalt is slightly wet with subtle reflections.",
       "photo": "Daytime with a stylized teal-cyan sky and soft drifting clouds. Directional but soft light; high micro-contrast that brings out surface relief; deep yet detailed shadows; a moody, premium cinematic color grade. Warm interior lights glow through the windows; the asphalt is slightly wet with subtle reflections."
     }
@@ -95,7 +98,101 @@
   "properties": {
     "fukasawa6": {
       "label": "世田谷区深沢6丁目 新築戸建",
-      "details": "This includes, wherever visible: the dark charcoal box-shaped facade in rough trowel-textured stucco with a lighter gray stucco volume rising behind it; five tall vertical slit windows on the right part of the facade separated by projecting vertical fins whose folded ends continue as a pleated band; the thin horizontal reveal line above the garage; the wide two-car garage opening with exposed-concrete interior and ceiling track spotlights; the concrete exterior stairs with wood-tone treads and white side walls leading up to the black entrance door under a cedar-tone soffit; the reddish rough-sawn wood-look tile wall with its black and light-wood mailbox and wall lights; the exposed-concrete wing wall with tie holes and a chamfered corner, with the young multi-stem tree behind it; and the dark gray small-square cobble paving with its curb."
+      "details": "This includes, wherever visible: the dark charcoal box-shaped facade in rough trowel-textured stucco with a lighter gray stucco volume rising behind it; five tall vertical slit windows on the right part of the facade separated by projecting vertical fins whose folded ends continue as a pleated band; the thin horizontal reveal line above the garage; the wide two-car garage opening with exposed-concrete interior and ceiling track spotlights; the concrete exterior stairs with wood-tone treads and white side walls leading up to the black entrance door under a cedar-tone soffit; the reddish rough-sawn wood-look tile wall with its black and light-wood mailbox and wall lights; the exposed-concrete wing wall with tie holes and a chamfered corner, with the young multi-stem tree behind it; and the dark gray small-square cobble paving with its curb.",
+      "photos": {
+        "6fc1": {
+          "label": "外観・斜め 加工済み（6fc1）",
+          "file": "Gemini_Generated_Image_6fc1556fc1556fc1.jpg",
+          "aliases": [
+            "6fc1",
+            "加工済み"
+          ],
+          "warn": true,
+          "note": "IMG_1727に近い構図をAIで加工した画像で、元写真と比べると構図や細部が変わっています（輪郭の一致率36%）。IMG_1727を使うことをおすすめします。",
+          "view": "an oblique view from across the street on the left: the dark box facade with the five slit windows, the garage opening, the entrance stairs and the concrete wing wall, with the neighboring houses on the left and the side driveway on the right."
+        },
+        "approach": {
+          "label": "アプローチと玄関階段（jh2c）",
+          "file": "Gemini_Generated_Image_jh2ciojh2ciojh2c.jpg",
+          "aliases": [
+            "jh2c",
+            "アプローチ"
+          ],
+          "warn": true,
+          "note": "AIで加工済みの画像です。加工前の元写真があれば、そちらを使ってください。",
+          "view": "a close oblique view from the sidewalk on the left: the concrete exterior stairs with wood-tone treads rising to the black entrance door, the reddish wood-look tile wall with the mailbox and wall light, the garage opening with its ceiling track spotlights, and the dark gray cobble paving."
+        },
+        "stairs": {
+          "label": "玄関階段の正面（a2e1）",
+          "file": "Gemini_Generated_Image_a2e1cba2e1cba2e1.jpg",
+          "aliases": [
+            "a2e1",
+            "階段",
+            "玄関"
+          ],
+          "warn": true,
+          "note": "AIで加工済みの画像です。加工前の元写真があれば、そちらを使ってください。",
+          "view": "a frontal view up the entrance stairs: concrete steps with wood-tone treads, white walls with cube-shaped wall lights, the cedar-tone soffit and the black entrance door at the top, and the wood-look tile wall with the mailbox on the right."
+        },
+        "garage-front": {
+          "label": "ガレージ入口から道路側（2vcj）",
+          "file": "Gemini_Generated_Image_2vcjad2vcjad2vcj.jpg",
+          "aliases": [
+            "2vcj",
+            "ガレージ入口",
+            "ガレージ手前"
+          ],
+          "warn": true,
+          "note": "AIで加工済みの画像です。加工前の元写真があれば、そちらを使ってください。",
+          "view": "a view from just inside the garage looking out through the wide opening: the exposed-concrete ceiling edge and black opening frame, the street, and a stone retaining wall with layered shrubs and camellia trees across the street.",
+          "light_hint": "Most of the frame is the garage interior: its ceiling track spotlights are on, casting warm pools of light on the concrete floor and walls, while the street and greenery seen through the opening take on the new light."
+        },
+        "garage-deep": {
+          "label": "ガレージ奥から道路側（oxu0）",
+          "file": "Gemini_Generated_Image_oxu0fwoxu0fwoxu0.jpg",
+          "aliases": [
+            "oxu0",
+            "ガレージ奥",
+            "ガレージ",
+            "車庫"
+          ],
+          "warn": true,
+          "note": "AIで加工済みの画像です。加工前の元写真があれば、そちらを使ってください。",
+          "view": "an interior view from deep inside the two-car garage looking out through the wide opening: exposed-concrete walls and ceiling with a beam, ceiling track spotlights, the smooth concrete floor, and the street with a hedge and stone retaining wall beyond.",
+          "light_hint": "Most of the frame is the garage interior: its ceiling track spotlights are on, casting warm pools of light on the concrete floor and walls, while the street and greenery seen through the opening take on the new light."
+        },
+        "1726": {
+          "label": "外観・正面（IMG_1726）",
+          "file": "IMG_1726.JPEG",
+          "aliases": [
+            "1726",
+            "正面"
+          ],
+          "note": "正面からの立面に近い構図です。奥行きは出にくい一方、ファサード全体が見えます。",
+          "view": "a frontal view from across the street, centered on the house: the dark box facade with the five slit windows, the full width of the garage opening, the entrance stairs on the left and the concrete wing wall on the right."
+        },
+        "1727": {
+          "label": "外観・斜め（IMG_1727）",
+          "file": "IMG_1727.JPEG",
+          "aliases": [
+            "1727",
+            "斜め"
+          ],
+          "note": "おすすめ。見本と同じ2点透視の構図で、テイストが最も出やすい写真です。",
+          "view": "an oblique view from across the street on the left: the dark box facade with the five slit windows, the garage opening, the entrance stairs and the concrete wing wall, with the neighboring houses on the left and the side driveway on the right."
+        }
+      },
+      "default_photo": "1727",
+      "short": "深沢6丁目",
+      "sheet_order": [
+        "1727",
+        "1726",
+        "approach",
+        "stairs",
+        "garage-front",
+        "garage-deep",
+        "6fc1"
+      ]
     }
   },
   "aliases": {

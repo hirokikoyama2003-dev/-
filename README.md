@@ -44,12 +44,13 @@ QRコードから開く、物件のWeb内覧ページです。`site/` がその�
 APIやネットワークは使いません。画像の生成は各自のツール（Geminiアプリなど）で行います。
 
 - **仕様:** 必須の要素とNG要素は `CLAUDE.md` に、プロンプトの本文は `render/presets.json` にあります。
-- **Claudeへの頼み方:** 「夕景の3棟並びで」「青空の角地バージョンで」「この写真を夕景で」のような短い指示、または `/cg` で頼めます（手順は `.claude/skills/cg/SKILL.md`）。
+- **Claudeへの頼み方:** 「1727を夕景で」「ガレージを青空で」「写真なしで夕景の3棟並び」のような短い指示、または `/cg` で頼めます（手順は `.claude/skills/cg/SKILL.md`）。既定は、現地写真をベースにテイストだけを変える作業です。
 
 ```
-python3 render/cg_prompt.py prompt "夕景の3棟並びで"          # 写真なしの架空の街並み
-python3 render/cg_prompt.py prompt "深沢の写真を夕景で、植栽も"  # 写真加工（建物・周辺は写真のまま）
-python3 render/cg_prompt.py list                              # 光・構図・建築テイスト・演出・物件の一覧
+python3 render/cg_prompt.py prompt "1727を夕景で"              # 既定：現地写真のテイストだけ変える
+python3 render/cg_prompt.py prompt "写真なしで夕景の3棟並び"     # 写真なしの架空の街並み
+python3 render/cg_prompt.py sheet --photos 写真のフォルダ        # 全写真×全テイストの一覧ページ（コピーボタン付き）
+python3 render/cg_prompt.py list                              # 光・構図・建築テイスト・演出・物件・写真の一覧
 python3 render/cg_prompt.py compare 元写真.jpg 生成画像.png      # 建物の輪郭がずれていないかを確認
 python3 render/cg_prompt.py finish 生成画像.png --width 2400     # 注記を入れ、EXIFを削除（写真なしの場合は --scene）
 ```
@@ -60,3 +61,4 @@ python3 render/cg_prompt.py finish 生成画像.png --width 2400     # 注記を
 - **写真加工の演出:** 植栽に葉を付ける（`foliage`）・車を置く（`car`）・電線を消す（`no-wires`）。使うと注記にその旨が加わります。
 - **出力先:** `render/out/`（git の管理外）
 - **見本画像:** `ref1〜4.jpg`（他社の制作物）は git の管理外です。生成ツールには入力しません。
+- **現地写真:** このリポジトリは公開なので、現地写真と写真入りの一覧ページはコミットしません。

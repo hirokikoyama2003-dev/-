@@ -6,8 +6,11 @@
   prompt  短い日本語の指示からプロンプトを作る（標準出力＝貼り付ける本文、標準エラー＝解釈と注記）
             python3 render/cg_prompt.py prompt "夕景の3棟並びで"
             python3 render/cg_prompt.py prompt "青空の角地バージョンで"
-            python3 render/cg_prompt.py prompt "深沢の写真を夕景で、植栽も"
-  list    使える光・構図・建築テイスト・演出・物件の一覧
+            python3 render/cg_prompt.py prompt "1727を夕景で"         （現地写真ベース。既定）
+            python3 render/cg_prompt.py prompt "ガレージの写真を青空で"
+  list    使える光・構図・建築テイスト・演出・物件・写真の一覧
+  sheet   物件の全写真×全テイストのプロンプトを、コピーボタン付きの一覧ページ（HTML）にする
+            python3 render/cg_prompt.py sheet --photos 写真のフォルダ
   compare 写真加工の前後を並べ、建物の輪郭がずれていないかを重ね合わせ画像で確認する
             python3 render/cg_prompt.py compare 元写真.jpg 生成画像.png
   finish  生成画像に注記を入れ、位置情報などのEXIFを消して書き出す
@@ -15,6 +18,8 @@
             python3 render/cg_prompt.py finish 生成画像.png --scene                  （写真なしの架空の街並み）
 """
 import argparse
+import base64
+import io
 import json
 import os
 import pathlib
@@ -26,7 +31,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFo
 HERE = pathlib.Path(__file__).resolve().parent
 PHOTO_NOTICE = "写真をCG加工したイメージです"
 SCENE_NOTICE = "イメージCG"
-NO_PHOTO = ("写真なし", "写真無し", "テキストのみ")
+NO_PHOTO = ("写真なし", "写真無し", "テキストのみ", "架空")
 DEFAULTS = {"lighting": "twilight", "scenes": "row2"}
 FONTS = [
     "/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf",
@@ -50,22 +55,55 @@ def first_match(table, text):
     return None
 
 
+def find_photo(d, text, prop=None):
+    """指示文に含まれる写真の呼び名（1727、正面、ガレージ など）から (物件, 写真) を探す。"""
+    for pk, pv in d["properties"].items():
+        if prop and pk != prop:
+            continue
+        for ik, iv in pv.get("photos", {}).items():
+            if any(w in text for w in iv.get("aliases", [])):
+                return pk, ik
+    return prop, None
+
+
 def interpret(d, request, overrides):
-    """指示文から {mode, lighting, scene, style, options, property} を決める。明示の引数が優先。"""
+    """指示文から {mode, lighting, scene, style, options, property, photo} を決める。明示の引数が優先。
+
+    既定は「現地写真をベースにテイストだけ変える」写真加工。架空の街並み（写真なし）になるのは、
+    「写真なし・架空」と書かれたとき、または写真の指定がなく構図・建築の指定（3棟・角地など）があるときだけ。
+    """
     t = unicodedata.normalize("NFKC", request or "")
     al = d["aliases"]
+    no_photo = any(w in t for w in NO_PHOTO)
     prop = overrides.get("property") or first_match(al["properties"], t)
-    photo = bool(prop) or (any(w in t for w in al["photo"]) and not any(w in t for w in NO_PHOTO))
+    photo_id = overrides.get("photo")
+    if not photo_id and not no_photo:
+        prop, photo_id = find_photo(d, t, prop)
+    scene_kw = overrides.get("scene") or first_match(al["scenes"], t)
+    style_kw = overrides.get("style") or first_match(al["styles"], t)
+    asked_photo = bool(prop or photo_id) or any(w in t for w in al["photo"])
+    notes = []
+    if no_photo:
+        mode = "scene"
+    elif asked_photo:
+        mode = "photo"
+    elif scene_kw or style_kw:
+        mode = "scene"
+        notes.append("構図・建築の指定があるため、写真なし（架空の街並み）で作成しました。"
+                     "現地写真をベースにする場合は写真名（1727・正面・ガレージなど）を入れてください")
+    else:
+        mode = "photo"
     r = {
-        "mode": "photo" if photo else "scene",
+        "mode": mode,
         "lighting": overrides.get("lighting") or first_match(al["lighting"], t),
-        "scene": overrides.get("scene") or first_match(al["scenes"], t),
-        "style": overrides.get("style") or first_match(al["styles"], t),
+        "scene": scene_kw,
+        "style": style_kw,
         "options": overrides.get("options") or [k for k, w in al["options"].items()
                                                 if not k.startswith("_") and any(x in t for x in w)],
         "property": prop,
+        "photo": photo_id,
         "defaulted": [],
-        "notes": [],
+        "notes": notes,
     }
     bad = [o for o in r["options"] if o not in d["options"]]
     if bad:
@@ -73,12 +111,20 @@ def interpret(d, request, overrides):
     if not r["lighting"]:
         r["lighting"] = DEFAULTS["lighting"]
         r["defaulted"].append("光")
-    if photo:
+    if mode == "photo":
         if not r["property"]:
             if len(d["properties"]) != 1:
                 raise SystemExit(f"どの物件の写真か指定してください: {list(d['properties'])}")
             r["property"] = next(iter(d["properties"]))
-        r["scene"] = r["style"] = None  # 構図と建築は写真で決まる
+        photos = d["properties"][r["property"]].get("photos", {})
+        if r["photo"] and r["photo"] not in photos:
+            raise SystemExit(f"写真 {r['photo']} はありません: {list(photos)}")
+        if not r["photo"]:
+            r["notes"].append("写真の指定がないため、どの写真にも使える共通の文面です"
+                              "（写真名を入れると、その写真に合わせた文面になります）")
+        if scene_kw or style_kw:
+            r["notes"].append("写真加工では構図と建築は写真のままなので、構図・建築の指定は使っていません")
+        r["scene"] = r["style"] = None
     else:
         if r["options"]:  # 演出オプションは写真加工用（架空の街並みは植栽・車を仕様どおり入れる）
             r["notes"].append("演出オプションは写真加工用のため無視しました")
@@ -112,11 +158,13 @@ def build_prompt(d, r):
             f"AVOID: {c['avoid_style']}; {c['avoid_scene']}.",
         ]
     else:
-        parts = [
-            c["photo_task"],
-            f"PRESERVE: {c['photo_keep']} {d['properties'][r['property']]['details']}",
-            f"LIGHTING: {light['photo']}",
-        ]
+        prop = d["properties"][r["property"]]
+        ph = prop.get("photos", {}).get(r.get("photo")) or {}
+        parts = [c["photo_task"]]
+        if ph:
+            parts.append(f"THIS PHOTO: {ph['view'][0].upper()}{ph['view'][1:]}")
+        parts.append(f"PRESERVE: {c['photo_keep']} {prop['details']}")
+        parts.append(f"LIGHTING: {light['photo']}" + (f" {ph['light_hint']}" if ph.get("light_hint") else ""))
         if r["options"]:
             parts.append("STAGING: " + " ".join(d["options"][o]["text"] for o in r["options"]))
         parts += [c["quality"], f"AVOID: {c['avoid_photo']}; {c['avoid_style']}."]
@@ -132,9 +180,13 @@ def notice(d, mode, options):
 def describe(d, r):
     label = lambda group, key: d[group][key]["label"] if key else "—"
     if r["mode"] == "photo":
+        prop = d["properties"][r["property"]]
+        ph = prop.get("photos", {}).get(r["photo"])
         opts = "、".join(d["options"][o]["label"] for o in r["options"]) or "なし"
-        s = (f"写真加工（{label('properties', r['property'])}） / 光={label('lighting', r['lighting'])}"
-             f" / 演出={opts} / 構図と建築は写真のまま")
+        s = (f"写真加工・テイストのみ変更（{prop['label']} / 写真={ph['label'] if ph else '指定なし'}）"
+             f" / 光={label('lighting', r['lighting'])} / 演出={opts}")
+        if ph and ph.get("warn"):
+            s += f"\n# 注意: {ph['note']}"
     else:
         s = (f"写真なし（架空の街並み） / 光={label('lighting', r['lighting'])}"
              f" / 構図={label('scenes', r['scene'])} / 建築={label('styles', r['style'])}")
@@ -216,19 +268,70 @@ def compare(orig_path, gen_path, out_dir, panel_w=900):
         print(f"注意: 縦横比が違います（元 {ra:.3f} / 生成 {rb:.3f}）。構図が変わっていないか確認してください。")
 
 
+def thumb_uri(path, size=640):
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    im.thumbnail((size, size), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=72, optimize=True)  # EXIF（位置情報など）は入れない
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def sheet(d, prop_key, photos_dir, out_path):
+    """物件の全写真 × 全テイストのプロンプトを、写真の縮小画像付きの一覧ページにする。"""
+    prop = d["properties"][prop_key]
+    photos = prop.get("photos", {})
+    items = []
+    for pid in prop.get("sheet_order", list(photos)):
+        ph = photos[pid]
+        path = pathlib.Path(photos_dir) / ph["file"]
+        if not path.exists():
+            print(f"見つからないため省略: {path}", file=sys.stderr)
+            continue
+        r = {"mode": "photo", "property": prop_key, "photo": pid, "options": [], "scene": None, "style": None}
+        items.append({
+            "id": pid, "label": ph["label"], "file": ph["file"], "note": ph.get("note", ""),
+            "warn": bool(ph.get("warn")), "thumb": thumb_uri(path),
+            "prompts": {lk: build_prompt(d, dict(r, lighting=lk)) for lk in d["lighting"]},
+        })
+    if not items:
+        raise SystemExit("写真が1枚も見つかりません。--photos に写真のフォルダを指定してください")
+    title = f"{prop.get('short', prop['label'])} CG加工プロンプト"
+    data = {
+        "notice": PHOTO_NOTICE,
+        "lights": [{"id": k, "short": v.get("short", v["label"])} for k, v in d["lighting"].items()],
+        "items": items,
+    }
+    html = (HERE / "sheet_template.html").read_text(encoding="utf-8")
+    short = prop.get("short", prop["label"]).replace("&", "&amp;").replace("<", "&lt;")
+    html = html.replace("__TITLE__", f"{short} CG加工プロンプト")
+    html = html.replace("__H1__", f'{short} <span class="nw">CG加工プロンプト</span>')
+    html = html.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+    out_path = pathlib.Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(html, encoding="utf-8")
+    print(f"{out_path}  （写真{len(items)}枚 × テイスト{len(d['lighting'])}種、{len(html) // 1024}KB）")
+    return title
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--presets", default=str(HERE / "presets.json"))
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("list", help="光・構図・建築テイスト・演出・物件の一覧")
+    sub.add_parser("list", help="光・構図・建築テイスト・演出・物件・写真の一覧")
 
     p = sub.add_parser("prompt", help="短い指示からプロンプトを作る")
     p.add_argument("request", nargs="?", default="", help="例: 夕景の3棟並びで")
     p.add_argument("--light", help="twilight / daylight / cinematic")
     p.add_argument("--scene", help="row2 / row3 / corner / common / street")
     p.add_argument("--style", help="modern / stone / gable")
-    p.add_argument("--photo", dest="property", help="写真加工にする物件（例: fukasawa6）")
+    p.add_argument("--property", help="写真加工にする物件（例: fukasawa6）")
+    p.add_argument("--image", help="写真加工にする写真（例: 1727。一覧は list）")
     p.add_argument("--with", dest="opts", default="", help="写真加工の演出（カンマ区切り）例: foliage,car")
+
+    h = sub.add_parser("sheet", help="全写真×全テイストのプロンプト一覧ページを作る")
+    h.add_argument("--photos", required=True, help="現地写真のフォルダ")
+    h.add_argument("--property", default=None, help="物件（省略時は登録が1件ならそれ）")
+    h.add_argument("--out", help="出力するHTMLのパス（既定: render/out/<物件>_sheet.html）")
 
     c = sub.add_parser("compare", help="写真加工の前後で建物の輪郭を比べる")
     c.add_argument("original")
@@ -250,14 +353,21 @@ def main():
             print(f"[{group}]")
             for k, v in d[group].items():
                 print(f"  {k:10s} {v['label']}")
+                for ik, iv in v.get("photos", {}).items() if group == "properties" else ():
+                    print(f"      {ik:12s} {iv['label']}  呼び名: {'・'.join(iv.get('aliases', []))}")
         return
+    if a.cmd == "sheet":
+        prop = a.property or (next(iter(d["properties"])) if len(d["properties"]) == 1 else None)
+        if not prop:
+            raise SystemExit(f"--property を指定してください: {list(d['properties'])}")
+        return sheet(d, prop, a.photos, a.out or HERE / "out" / f"{prop}_sheet.html")
     if a.cmd == "compare":
         return compare(a.original, a.generated, pathlib.Path(a.out))
 
     opts = [o for o in a.opts.split(",") if o]
     if a.cmd == "prompt":
         r = interpret(d, a.request, {"lighting": a.light, "scene": a.scene, "style": a.style,
-                                     "property": a.property, "options": opts})
+                                     "property": a.property, "photo": a.image, "options": opts})
         print(f"# 解釈: {describe(d, r)}\n# 注記の推奨: 「{notice(d, r['mode'], r['options'])}」",
               file=sys.stderr, flush=True)
         print(build_prompt(d, r))
