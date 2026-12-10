@@ -478,6 +478,108 @@ def guided(p, r, eps):
     return bx(a) * p + bx(m - a * m)
 
 
+def _region(poly, h, w, pad):
+    xs, ys = [q[0] * w for q in poly], [q[1] * h for q in poly]
+    return (max(0, int(min(ys)) - pad), min(h, int(max(ys)) + pad), max(0, int(min(xs)) - pad), min(w, int(max(xs)) + pad))
+
+
+def tidy_surface(rgb, poly, w, k=1.0, bright=False, keep=()):
+    """周辺の家・塀・歩道などの面をCGらしく整える：しみ・雨だれ・汚れ・ざらつきを消して面を均一にする（k＝1 で中くらい）。
+    形・色・素材の種類は変えない。縁・目地・窓・電線・電柱など、まわりとの差が大きい所は元のまま残す。
+    葉（緑・紅葉）と空の画素、keep の多角形の中は触らない。
+    bright：壁に落ちた日だまり・窓の反射の、まわりより明るく暖かい斑もならす（白い樋や窓の映り込みは残す）。"""
+    h = rgb.shape[0]
+    y0, y1, x0, x1 = _region(poly, h, w, int(w * 0.012))
+    ms = poly_mask((h, w), [poly], w * 0.002)[y0:y1, x0:x1]
+    if keep:
+        ms = ms * (1 - poly_mask((h, w), list(keep), w * 0.002)[y0:y1, x0:x1])
+    sub = rgb[y0:y1, x0:x1]
+    wts = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    r_, g_, b_ = sub[..., 0], sub[..., 1], sub[..., 2]
+    mx, mn = sub.max(-1), sub.min(-1)
+    sat = (mx - mn) / (mx + 0.02)
+    leaf = ((g_ > r_ * 1.03) & (g_ > b_ * 1.03)) | (r_ > g_ * 1.35)
+    sky = (b_ > r_ * 1.25) & (b_ > g_ * 1.04)
+    nat = (smooth(0.10, 0.22, sat) * (leaf | sky)).astype(np.float32)
+    nat = blur(np.asarray(Image.fromarray(nat, "F").filter(ImageFilter.MaxFilter(5)), np.float32), 1.5)
+    # 明るさだけをならす（色は元の画素のまま。縁で色がずれない）。強い縁は残し、しみ・雨だれ・塗りのむらは消し、
+    # 吹き付け・リシンなどの粗い凹凸は弱め、細かな質感は半分ほど残す
+    Y = sub @ wts + 0.004
+    r = max(3, int(w / 220))
+    base = guided(Y, r, (0.09 * k) ** 2)
+    det = Y - base
+    lo = blur(det, 2.5)
+    Yo = base + lo * max(0.0, 1 - 0.85 * k) + (det - lo) * max(0.0, 1 - 0.5 * k)
+    # 元との差がとても大きい所（電線・電柱・窓の縁・手すりなど）は元のまま
+    dif = np.abs(np.log(np.maximum(Yo, 1e-3) / Y))
+    hold = smooth(0.35, 0.60, dif)
+    Yo = Yo * (1 - hold) + Y * hold
+    out = sub * (Yo / Y)[..., None]
+    if bright:  # 日だまり・反射：まわりより暖かく明るい斑を、斑を除いたまわりの壁の明るさと色にそろえる（細かな質感は残す）
+        q = 4
+        Yb = blur(Yo, 2.0)
+        wm = blur(sub[..., 0] - sub[..., 2], 2.0) / blur(Y, 2.0)  # 暖かさ
+        inside = (ms > 0.5) & (nat < 0.5)
+        wfill = np.where(inside, wm, float(np.median(wm[inside])))[::q, ::q]
+        u8 = Image.fromarray((np.clip(wfill + 0.5, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(41))
+        wmed = blur(np.asarray(u8.resize(sub.shape[1::-1], Image.BILINEAR), np.float32) / 255 - 0.5, 3.0)
+        patch = smooth(0.025, 0.06, wm - wmed)
+        okm = ms * (1 - patch) * (1 - nat)
+        sg = w * 0.012
+        den = blur(okm, sg) + 1e-4
+        lvl = blur(Yb * okm, sg) / den
+        chroma = blur(out * okm[..., None], sg) / (blur(Yb * okm, sg)[..., None] + 1e-4)  # 斑を除いた壁の色（明るさ1）
+        pw = patch * smooth(1.02, 1.10, Yb / np.maximum(lvl, 1e-3))
+        pw = blur(np.asarray(Image.fromarray(pw.astype(np.float32), "F").filter(ImageFilter.MaxFilter(13)), np.float32), 3.0)
+        pw = pw * smooth(0.70, 0.88, Yb / np.maximum(lvl, 1e-3)) * smooth(-0.06, -0.02, wm - wmed)  # 窓枠・ガラスなどは残す
+        # 細かな質感：段差を残す中央値との比（斑の縁や中の桟の影は、細かな質感とみなさない）
+        md = np.asarray(Image.fromarray((np.clip(Yo / 1.2, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)),
+                        np.float32) / 255 * 1.2 + 0.004
+        grain = np.clip(Yo / md, 0.95, 1.05)
+        rep = (lvl * grain)[..., None] * chroma
+        out = out * (1 - pw[..., None]) + rep * pw[..., None]
+    m = (ms * (1 - nat))[..., None]
+    rgb = rgb.copy()
+    rgb[y0:y1, x0:x1] = sub * (1 - m) + np.clip(out, 0, 1) * m
+    return rgb
+
+
+def relight_shade(rgb, poly, w, level=0.95):
+    """土間・歩道に落ちたはっきりした影（建物の影）を、日なたと同じ明るさと色に戻す。
+    目地などの細い暗い線は影とみなさない（閉じ処理で消してから影を判定）。影の縁で区切って掛けるので、にじみが出ない。"""
+    h = rgb.shape[0]
+    y0, y1, x0, x1 = _region(poly, h, w, int(w * 0.01))
+    ms = poly_mask((h, w), [poly], w * 0.002)[y0:y1, x0:x1]
+    sub = rgb[y0:y1, x0:x1]
+    wts = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    Y = sub @ wts + 0.004
+    lg = np.log(Y)
+    u8 = Image.fromarray((np.clip((lg + 6) / 6, 0, 1) * 255).astype(np.uint8))
+    k = max(5, int(w / 400) | 1)
+    cl = np.asarray(u8.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k)), np.float32) / 255 * 6 - 6
+    cl = blur(cl, 1.5)
+    sel = ms > 0.5
+    if sel.sum() < 200:
+        return rgb
+    lo, hi = np.percentile(cl[sel], 15), np.percentile(cl[sel], 85)
+    if hi - lo < 0.25:  # 影がない
+        return rgb
+    t = (lo + hi) / 2
+    sh = smooth(t + 0.08, t - 0.08, cl)
+    sh = blur(sh, 1.2) * ms
+    sun, shade = sel & (sh < 0.1), sel & (sh > 0.9)
+    if sun.sum() < 50 or shade.sum() < 50:
+        return rgb
+    Yl = blur(Y, 3.0)
+    gain = float(Yl[sun].mean() / max(Yl[shade].mean(), 1e-4)) * level  # 平均の明るさの比（level：日なたに対する明るさ）
+    col = np.array([np.median((sub[..., c] / Y)[sun]) for c in range(3)], np.float32)  # 日なたの色（明るさ1）
+    Yd = guided(Y, 1, 2e-5)  # 影の中の暗い雑音を、明るくする前に少しならす（目地は残す）
+    lit = (Yd * gain)[..., None] * col
+    rgb = rgb.copy()
+    rgb[y0:y1, x0:x1] = np.clip(sub * (1 - sh[..., None]) + lit * sh[..., None], 0, 1)
+    return rgb
+
+
 def clean(rgb, cfg):
     """仮置きの物（コーン・ホースなど）をとなりの画素で埋め、他人の車のナンバーとエンブレムをぼかす。
     remove の from：up / down / left / right はその側の折り返し、[dx, dy] はずらした所から写す。"""
@@ -508,6 +610,10 @@ def clean(rgb, cfg):
         rgb[y0:y1, x0:x1] = rgb[y0:y1, x0:x1] * (1 - m) + fill * m
     for item in cfg.get("ground_clean", []):  # 道路の汚れと影をならす（白線の帯 marks は残す）
         rgb = clean_ground(rgb, item["poly"], w, item.get("marks", ()))
+    for item in cfg.get("shade", []):  # 土間・歩道の建物の影
+        rgb = relight_shade(rgb, item["poly"], w, item.get("level", 0.95))
+    for item in cfg.get("tidy", []):  # 周辺の家・塀・歩道の面をCGらしく整える
+        rgb = tidy_surface(rgb, item["poly"], w, item.get("k", 1.0), item.get("bright", False), item.get("keep", ()))
     for poly in cfg.get("privacy", []):
         m = poly_mask((h, w), [poly], w * 0.002)[..., None]
         rgb = rgb * (1 - m) + blur(rgb, w * 0.005) * m
