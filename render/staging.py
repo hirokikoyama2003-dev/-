@@ -110,11 +110,11 @@ CAR_MODELS = {
     # 上のグリルの無い顔、下の3つの空気取り入れ口、なだらかに尾まで下がるファストバック、張り出した後ろの腰
     "911": dict(L=4.52, W=1.85, H=1.30, wb=2.45, track=1.58, wr=0.35, rim=0.27, tire_w=0.27,
                 bot=0.13, ground=0.11, hood_f=0.54, hood_c=0.80, cowl=0.30, belt=0.84, deck=0.96,
-                fender=0.11, haunch=0.09, nose_lean=0.26, plan_r=0.46, shoulder=0.62, tuck_lo=0.05, tuck_hi=0.08,
+                fender=0.095, haunch=0.09, nose_lean=0.26, plan_r=0.46, shoulder=0.62, tuck_lo=0.05, tuck_hi=0.08,
                 ws_z=0.30, k_ws=2.25, back_z=2.08, k_back=3.2, roof_drop=0.0, roof_z0=-0.45,
                 cab_belt=0.70, cab_roof=0.50, mirror=(0.90, 0.16), b_pillar=False, clad=0.17, frame=0.03,
                 hl=(0, 0, 0, 0), grille=(0, 0, 0, 0), intake=(0, 0, 0), metal=1.0, style="911", scoop=False,
-                hl_oval=(0.655, 0.585, 0.125, 0.105)),
+                hl_oval=(0.655, 0.585, 0.125, 0.105), tail_lean=0.24, tail_h=0.42, hood_seam=(0.50, 0.40)),
     # アウディQ8：大きな八角形のシングルフレームグリル（縦の桟と枠、上に4つの輪）、細い鋭いヘッドライト、
     # 角の大きな空気取り入れ口、クーペのように下がる屋根、張り出したタイヤの上（quattro ブリスター）
     "q8": dict(L=4.99, W=1.995, H=1.705, wb=2.995, track=1.68, wr=0.39, rim=0.29, tire_w=0.285,
@@ -125,7 +125,7 @@ CAR_MODELS = {
                hl=(0, 0, 0, 0), grille=(0, 0, 0, 0), intake=(0, 0, 0), metal=0.25, style="q8", arch_trim=False, scoop=False,
                grille_poly=[(0.0, 0.935), (0.37, 0.935), (0.47, 0.84), (0.47, 0.56), (0.37, 0.41), (0.0, 0.41)],
                hl_poly=[(0.50, 0.905), (0.94, 0.935), (0.95, 0.895), (0.54, 0.835)],
-               intake_poly=[(0.60, 0.66), (0.90, 0.70), (0.93, 0.30), (0.64, 0.27), (0.56, 0.36)]),
+               intake_poly=[(0.60, 0.66), (0.90, 0.70), (0.93, 0.30), (0.64, 0.27), (0.56, 0.36)], hood_seam=(0.86, 0.965)),
 }
 
 
@@ -145,6 +145,18 @@ def _smin(a, b, k):
     return b * (1 - h) + a * h - k * h * (1 - h)
 
 
+def _smax(a, b, k):
+    """なめらかな交わり：面と面の稜線を半径 k ほどで丸める。"""
+    return -_smin(-a, -b, k)
+
+
+def _smax_all(fields, k):
+    out = fields[0]
+    for f in fields[1:]:
+        out = _smax(out, f, k)
+    return out
+
+
 def _ss(e0, e1, x):
     t = np.clip((x - e0) / (e1 - e0), 0, 1)
     return t * t * (3 - 2 * t)
@@ -162,7 +174,7 @@ def _top(z, ax, M):
     top = np.where(z > M["cowl"], front, np.minimum(M["hood_c"], M["belt"]) + 0 * z)
     top = np.where(z < M["cowl"] - 0.4, rear, top)
     top = top - 0.045 * (ax / 0.9) ** 2 * (z > M["cowl"])
-    fender = M["fender"] * _ss(0.42, 0.78, ax) * np.clip((z - M["cowl"] + 0.5) / 0.5, 0, 1)
+    fender = M["fender"] * _ss(0.36, 0.80, ax) * _ss(0.0, 1.0, (z - M["cowl"] + 0.5) / 0.5)
     haunch = M["haunch"] * _ss(0.55, 0.85, ax) * _ss(-0.3, -0.9, z) * _ss(-L / 2 + 0.05, -L / 2 + 0.6, z)
     top = top + fender + haunch
     # タイヤの上は、タイヤハウスより必ず高く（低い車では前後のフェンダーが盛り上がる）
@@ -186,15 +198,19 @@ def car_parts(p, M):
     ax = np.abs(x)
     hb = max(M["hood_c"], M["deck"]) + M["fender"] + M["haunch"] + 0.05
     body = _rbox(p - np.array([0, (M["bot"] + hb) / 2, 0]), (W / 2, (hb - M["bot"]) / 2, L / 2), 0.16)
-    body = np.maximum(body, _rect2(ax - W / 2, np.abs(z) - L / 2, M["plan_r"]))
+    body = _smax(body, _rect2(ax - W / 2, np.abs(z) - L / 2, M["plan_r"]), 0.04)
     top = _top(z, ax, M)
     nose_y0 = M["bot"] + 0.15
-    nose = (z - (L / 2 - M["nose_lean"] * np.clip((y - nose_y0) / (M["hood_f"] - nose_y0 + 1e-3), 0, 1) ** 1.4
-                 - 0.04 * np.clip((nose_y0 + 0.05 - y) / 0.15, 0, 1) - 0.22 * (ax / 0.96) ** 2.5)) * 0.92
-    tail = (-z - (L / 2 - 0.06 * np.clip((y - M["deck"] + 0.3) / 0.3, 0, 1) - 0.15 * (ax / 0.96) ** 2.5)) * 0.95
+    tn = (y - nose_y0) / (M["hood_f"] - nose_y0 + 1e-3)
+    tn = np.minimum(0.5 * (tn + np.sqrt(tn * tn + 0.03)), 1.0)  # 立ち上がりの折れ目をなめらかに（細い映り込みの帯を作らない）
+    nose = (z - (L / 2 - M["nose_lean"] * tn ** 1.4
+                 - 0.04 * _ss(0.0, 1.0, (nose_y0 + 0.05 - y) / 0.15) - 0.22 * (ax / 0.96) ** 2.5)) * 0.92
+    tl, th = M.get("tail_lean", 0.06), M.get("tail_h", 0.30)  # 尾の上の丸み（911は大きく丸めて下げる）
+    tail = (-z - (L / 2 - tl * np.clip((y - M["deck"] + th) / th, 0, 1) ** 1.6 - 0.15 * (ax / 0.96) ** 2.5)) * 0.95
     S = M["shoulder"]
     hw_b = W / 2 - np.where(y < S, M["tuck_lo"] * ((S - y) / 0.5) ** 2, M["tuck_hi"] * ((y - S) / 0.16) ** 2)
-    body = np.maximum.reduce([body, (y - top) * 0.9, nose, tail, (ax - hw_b) * 0.9])
+    # 面と面の稜線は丸める（硬い折れ目があると、ゲームのCGのように見える）
+    body = _smax_all([body, (y - top) * 0.9, nose, tail, (ax - hw_b) * 0.9], M.get("blend", 0.07))
     # 窓まわり
     zc = (M["ws_z"] - M["back_z"]) / 2
     cab = _rbox(p - np.array([0, (M["belt"] + H) / 2 + 0.02, zc]),
@@ -210,19 +226,74 @@ def car_parts(p, M):
         arc = H - (H - M["deck"] + 0.02) * np.clip((zp - z) / (M["back_z"] + zp), 0, 1) ** 1.7
         roof = np.maximum(roof, y - arc + 0.09 * np.clip(ax / 0.55, 0, 1) ** 2)  # 屋根の断面も丸く
         back = np.full_like(back, -1.0)
-    cab = np.maximum.reduce([cab, side, wind, back, roof])
-    shell = _smin(body, cab, 0.05)
+    cab = _smax_all([cab, side, wind, back, roof], 0.035)
+    shell = _smin(body, cab, 0.07)
     for zw in (M["wb"] / 2, -M["wb"] / 2):  # タイヤハウス
         arch = np.hypot(z - zw, y - M["wr"]) - (M["wr"] + 0.07)
-        shell = np.maximum(shell, -np.maximum(arch, W_IN(M) - ax))
+        shell = _smax(shell, -np.maximum(arch, W_IN(M) - ax), 0.02)  # 縁を少し丸める
     my, mz = M["mirror"]
-    shell = np.minimum(shell, _rbox(np.stack([ax - (W / 2 + 0.04), y - my, z - mz], -1), (0.10, 0.055, 0.07), 0.04))
+    # ドアミラー：丸い鏡の箱と、ドアへ付く細い腕
+    shell = np.minimum(shell, _rbox(np.stack([ax - (W / 2 + 0.05), y - my, z - mz], -1), (0.10, 0.06, 0.065), 0.055))
+    shell = _smin(shell, _rbox(np.stack([ax - (W / 2 - 0.04), y - my + 0.03, z - mz - 0.02], -1), (0.06, 0.018, 0.03), 0.015), 0.02)
     shell = np.minimum(shell, _rbox(p - np.array([0, M["ground"] + 0.10, 0]), (W / 2 - 0.12, 0.10, L / 2 - 0.35), 0.05))
     wheels = np.full(x.shape, 1e3)
     for zw in (M["wb"] / 2, -M["wb"] / 2):
         r2 = np.hypot(z - zw, y - M["wr"])
         wheels = np.minimum(wheels, _rect2(r2 - M["wr"], np.abs(ax - M["track"] / 2) - M["tire_w"] / 2, 0.05))
     return shell, wheels
+
+
+def interior(p, M):
+    """ガラス越しに見える車内：前の2脚の座席（背もたれ・座面・ヘッドレスト）、ダッシュボード、右ハンドル。
+    戻り値：距離と種類（0 革 / 1 黒い樹脂）。局所座標（x 横・y 上・z 前）。"""
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+    b, wz = M["belt"], M["ws_z"]
+    sx = min(0.40, M["cab_belt"] * 0.52)
+    hz = wz - M.get("seat_back", 1.30)
+    q = np.stack([np.abs(x) - sx, y, z], -1)
+    th = np.radians(18)  # 背もたれは後ろへ倒れる
+    yb, zb = y - (b - 0.08), z - hz
+    a, c = yb * np.cos(th) - zb * np.sin(th), yb * np.sin(th) + zb * np.cos(th)
+    back = _rbox(np.stack([q[..., 0], a, c], -1), (0.24, 0.30, 0.075), 0.07)
+    head = _rbox(np.stack([q[..., 0], a - 0.40, c + 0.01], -1), (0.13, 0.09, 0.06), 0.055)
+    cush = _rbox(q - np.array([0, b - 0.40, hz + 0.27]), (0.24, 0.07, 0.25), 0.06)
+    leather = np.minimum.reduce([back, head, cush])
+    dash = _rbox(p - np.array([0, b - 0.04, wz - 0.30]), (M["cab_belt"] - 0.04, 0.12, 0.30), 0.08)
+    nw = np.array([0, np.sin(np.radians(25)), -np.cos(np.radians(25))])
+    v = p - np.array([sx, b + 0.02, wz - 0.70])
+    h = v @ nw
+    rad = np.linalg.norm(v - h[..., None] * nw, axis=-1)
+    wheel = np.hypot(rad - 0.18, h) - 0.022
+    black = np.minimum(dash, wheel)
+    return np.minimum(leather, black), (black < leather).astype(int)
+
+
+def _interior_color(car, gar, pl, dl, steps=48):
+    """ガラスに当たった光線を車内へ進め、座席・ダッシュボードの色（線形）を返す。屋根の下なので暗め。"""
+    M = car.M
+    n = len(pl)
+    t = np.full(n, 0.02)
+    hit = np.zeros(n, bool)
+    alive = np.ones(n, bool)
+    for _ in range(steps):
+        a = np.nonzero(alive)[0]
+        if not a.size:
+            break
+        dist, _ = interior(pl[a] + dl[a] * t[a, None], M)
+        t[a] += dist * 0.9
+        hit[a] |= dist < 0.003
+        alive[a] = (dist >= 0.003) & (t[a] < 2.6)
+    col = np.tile((gar.Eamb * 0.03).astype(np.float32), (n, 1))
+    if hit.any():
+        q = pl[hit] + dl[hit] * t[hit, None]
+        nq = np.stack([interior(q + dd, M)[0] - interior(q - dd, M)[0] for dd in np.eye(3) * 0.004], -1)
+        nq = nq / (np.linalg.norm(nq, axis=-1, keepdims=True) + 1e-9)
+        _, kind = interior(q, M)
+        Pw, nw = q @ car.Rw.T + car.T, nq @ car.Rw.T
+        E = gar.Eamb * 0.6 + gar.ambient(Pw, nw) * 0.10
+        alb = np.where((kind == 0)[:, None], car.trim, np.array([0.018, 0.018, 0.02], np.float32))
+        col[hit] = alb * E * (0.55 + 0.45 * np.clip(nq[:, 1], 0, 1))[:, None]
+    return col
 
 
 def _poly_in(u, v, pts):
@@ -252,10 +323,10 @@ def _front_911(m, p, n, body, M):
     u, v = (ax - hx) / rx, (y - hy) / ry
     e = np.sqrt(u * u + v * v)
     lamp = near & (n[:, 2] > 0.05) & (e < 1.0)
-    m[near & (n[:, 2] > 0.05) & (e >= 1.0) & (e < 1.10)] = 2  # ライトの縁
+    m[near & (n[:, 2] > 0.05) & (e >= 1.0) & (e < 1.035)] = 2  # ライトの縁（細い見切り）
     m[lamp] = 4
     ang = np.arctan2(v, u)
-    m[lamp & (e > 0.50) & (e < 0.72) & (np.abs(np.sin(2 * ang)) > 0.72)] = 9  # 4点のDRL
+    m[lamp & (e > 0.56) & (e < 0.70) & (np.abs(np.sin(2 * ang)) > 0.82)] = 9  # 4点のDRL
     m[lamp & (e < 0.30)] = 6  # 中のレンズ
     fr = body & (z > L / 2 - 0.60) & (n[:, 2] > 0.25)
     m[fr & (ax < 0.33) & (y > M["bot"] + 0.05) & (y < M["bot"] + 0.17)] = 3  # 中央の取り入れ口
@@ -362,6 +433,13 @@ def car_materials(p, n, is_wheel, M):
     seam = body & (m == 0) & (y > M["clad"] + 0.02) & (y < M["belt"] - 0.01) & (n[:, 0] ** 2 > 0.5) & (
         (np.abs(z - (M["ws_z"] - 0.10)) < 0.005) | (np.abs(z + 0.45) < 0.005) | (np.abs(z + 1.55) < 0.005) * M["b_pillar"])
     m[seam] = 2
+    if M.get("hood_seam"):  # ボンネットの見切り線：両脇の線と、前の端の線
+        xs_, yf = M["hood_seam"]
+        zc = M["cowl"] + 0.05
+        u = np.clip((z - zc) / (L / 2 - zc), 0, 1)
+        sd_line = body & (m == 0) & (z > zc) & (y > yf) & (n[:, 1] > 0.2) & (np.abs(ax - (xs_ - 0.07 * u ** 2)) < 0.0045)
+        fr_line = body & (m == 0) & (z > L / 2 - 0.9) & (ax < xs_ - 0.07 * u ** 2) & (n[:, 2] > 0.2) & (np.abs(y - yf) < 0.0045)
+        m[sd_line | fr_line] = 10
     zw = np.where(z > 0, M["wb"] / 2, -M["wb"] / 2)
     rr = np.hypot(z - zw, y - M["wr"])
     radial = (n[:, 1] * (y - M["wr"]) + n[:, 2] * (z - zw)) / (rr + 1e-6)
@@ -383,6 +461,7 @@ class Car:
         self.metal = cfg.get("metal", self.M["metal"])
         self.drl = cfg.get("drl", 1.5)
         self.caliper = np.array(cfg.get("caliper", [0.0, 0.0, 0.0]), np.float32)
+        self.trim = np.array(cfg.get("trim", self.M.get("trim", [0.30, 0.16, 0.08])), np.float32)  # 座席の革の色（線形）
         M = self.M
         self.half = np.array([M["W"] / 2 + 0.2, M["H"] + 0.05, M["L"] / 2 + 0.08])
 
@@ -553,7 +632,7 @@ class Garage:
         e = self.env
         el = d[:, 1] / (np.hypot(d[:, 0], d[:, 2]) + 1e-6)
         sky = e["sky_lo"] + (e["sky_hi"] - e["sky_lo"]) * np.clip((el - 0.3) / 0.5, 0, 1)[:, None]
-        sky = sky * 0.5 + (sky @ WTS)[:, None] * 0.5
+        sky = sky * 0.3 + (sky @ WTS)[:, None] * 0.7
         street = e["street"] * ((0.35 if self.night else 0.6) + 0.4 * np.clip(-el * 3, 0, 1))[:, None]
         if self.night:
             street = street * 0.4 + self.I * 0.02
@@ -571,13 +650,53 @@ class Garage:
             amb = amb * ao[:, None]
         return alb * (E + amb)
 
-    def radiance(self, P, d):
-        """映り込み用：点 P から方向 d に見えるもの（車の影は省く）。"""
+    def fixtures(self, o, d, tmax):
+        """照明のレール（黒い棒）と灯具・光る面に当たる光線。o は1点でも光線ごとでもよい。戻り値：(レール, 灯具, 光る面)。"""
+        n = len(d)
+        rail = np.zeros(n, bool)
+        head = np.zeros(n, bool)
+        lens = np.zeros(n, bool)
+        Ls = self.lights
+        if not len(Ls):
+            return rail, head, lens
+        a0 = np.array([Ls[:, 0].min() - 0.5, Ls[:, 1].mean() + 0.06, Ls[:, 2].mean()])
+        a1 = np.array([Ls[:, 0].max() + 0.5, a0[1], a0[2]])
+        ln = np.linalg.norm(a1 - a0)
+        u = (a1 - a0) / ln
+        w0 = np.broadcast_to(o - a0, d.shape)
+        b = d @ u
+        dd_ = w0 @ u
+        e_ = (d * w0).sum(-1)
+        den = np.maximum(1 - b * b, 1e-9)
+        s = (b * dd_ - e_) / den
+        tq = np.clip((dd_ - b * e_) / den, 0, ln)
+        dist = np.linalg.norm(w0 + d * s[:, None] - u * tq[:, None], axis=-1)
+        rail = (dist < 0.018) & (s > 0) & (s < tmax)
+        for Lp in Ls:
+            wv = np.broadcast_to(Lp - o, d.shape)
+            s2 = (wv * d).sum(-1)
+            dist = np.linalg.norm(d * s2[:, None] - wv, axis=-1)
+            hh = (dist < 0.040) & (s2 > 0) & (s2 < tmax)
+            head |= hh
+            lens |= (dist < 0.026) & hh & ((d @ self.sdir) < -0.2)
+        return rail, head, lens
+
+    def radiance(self, P, d, cars=None):
+        """映り込み用：点 P から方向 d に見えるもの。照明のレールと灯具も映す。
+        cars を渡すと、車のまわりの床を車の陰で暗くする（車体の下の方に、暗い床がくっきり映る）。"""
         t, hit, nrm, kind = self.trace(P, d)
         out = self.surface(hit, nrm, kind)
         o = kind == 3
         out[o] = self.outside(d[o])
         out[kind == 4] = self.alb["wall"] * self.Eamb * 0.6
+        if cars:
+            fl = np.nonzero(kind == 1)[0]
+            if fl.size:
+                sd, _ = scene_sdf(cars, hit[fl] + np.array([0, 0.05, 0]))
+                out[fl] *= (0.10 + 0.90 * np.clip(sd / 0.9, 0, 1) ** 0.7)[:, None]
+        rail, head, lens = self.fixtures(P, d, t)
+        out[rail | head] = self.Eamb * 0.02
+        out[lens] = self.I * 3.0
         return out
 
     def glints(self, P, r, n, shin):
@@ -647,7 +766,7 @@ def shade_cars(cars, gar, P, d):
             sd, _ = scene_sdf(cars, Pw + n * dd)
             ao -= np.clip(dd - sd, 0, None) / dd * 0.16 * (0.75 ** j)
         ao = (np.clip(ao, 0.2, 1) * (0.55 + 0.45 * np.clip(Pw[:, 1] / 0.5, 0, 1)))[:, None]
-        env_r = gar.radiance(Pw + n * 0.01, r)
+        env_r = gar.radiance(Pw + n * 0.01, r, cars)
         amb = gar.ambient(Pw, n) * ao
         sb = gar.glints(Pw, r, n, 40)
         sc = gar.glints(Pw, r, n, 900)
@@ -660,7 +779,10 @@ def shade_cars(cars, gar, P, d):
                  + (env_r[m0] + sc[m0]) * fres[m0] * (0.6 + 0.4 * ao[m0]))
         m1 = mat == 1
         sg = gar.glints(Pw, r, n, 4000)
-        c[m1] = 0.002 * amb[m1] + (env_r[m1] + sg[m1] * 0.2) * (0.05 + 0.95 * fres[m1]) * 0.9
+        # ガラス：少し色の付いたガラス越しの車内（座席・ダッシュボード）と、映り込み
+        inner = _interior_color(car, gar, p[m1], d[sel][m1] @ car.Rw) if m1.any() else np.zeros((0, 3), np.float32)
+        fg = 0.05 + 0.95 * fres[m1]
+        c[m1] = inner * 0.55 * (1 - fg) + (env_r[m1] + sg[m1] * 0.5) * fg * 0.9
         m2 = mat == 2
         c[m2] = 0.012 * amb[m2] + (env_r[m2] * 0.5 + sb[m2] * 0.4) * (0.03 + 0.5 * fres[m2])
         m3 = mat == 3  # グリル：細かい網目。映り込みは色を抜いて弱く
@@ -671,17 +793,23 @@ def shade_cars(cars, gar, P, d):
         m10 = mat == 10
         c[m10] = 0.0025 * amb[m10]
         m4 = mat == 4
-        c[m4] = 0.22 * amb[m4] + (env_r[m4] * 0.9 + sb[m4] * 0.6 + sc[m4]) * 0.7  # 中の反射板（銀）が見える
+        # ヘッドライト：透明なカバーの奥の、暗い灰色の器具と銀の反射板。カバーに照明と周りが映る
+        c[m4] = 0.05 * amb[m4] + env_r[m4] * (0.22 + 0.6 * fres[m4]) + sb[m4] * 0.3 + sc[m4] * 0.8
         m5 = mat == 5
         c[m5] = np.array([0.10, 0.004, 0.006]) * amb[m5] * 0.3 + (env_r[m5] + sc[m5]) * (0.04 + 0.6 * fres[m5])
         m6 = mat == 6
         c[m6] = (env_r[m6] + sb[m6]) * 0.75
         m7 = mat == 7
-        c[m7] = 0.008 * amb[m7] + env_r[m7] * 0.03 * fres[m7]
+        side7 = (np.abs(p[m7, 0]) > M["track"] / 2 - 0.02)[:, None]  # タイヤの側面：ゴムの鈍い艶
+        c[m7] = np.where(side7, 0.016, 0.008) * amb[m7] + env_r[m7] * 0.05 * fres[m7] + sb[m7] * np.where(side7, 0.04, 0.01)
         m8 = mat == 8  # ホイール：10本スポーク。奥にブレーキのディスクとキャリパー
         a8, r8 = ang[m8], rr[m8]
-        spoke = ((np.cos(10 * a8) > 0.15) & (r8 > 0.07)) | (r8 < 0.075) | (r8 > M["rim"] - 0.02)
-        rimc = amb[m8] * 0.06 + (env_r[m8] * 0.6 + sb[m8] * 0.5 + sc[m8]) * 0.75
+        cs = np.cos(10 * a8)
+        spoke = ((cs > 0.15) & (r8 > 0.07)) | (r8 < 0.075) | (r8 > M["rim"] - 0.02)
+        # 削り出しの銀（つやのある明るい灰）：スポークの縁は面が傾くので暗く、リムの外周とセンターは明るい
+        edge = np.where((r8 > 0.075) & (r8 < M["rim"] - 0.02), 0.45 + 0.55 * _ss(0.15, 0.6, cs), 1.0)[:, None]
+        rimc = (amb[m8] * 0.035 + env_r[m8] * 0.42 + sb[m8] * 0.35 + sc[m8] * 0.8) * edge
+        rimc = np.where((r8 > M["rim"] - 0.03)[:, None] & (r8 < M["rim"] - 0.015)[:, None], rimc * 0.25, rimc)  # リムの段
         disc = np.where((r8 > 0.08) & (r8 < M["rim"] - 0.05), 1.0, 0.0)[:, None] * (amb[m8] * 0.03 + env_r[m8] * 0.08)
         cal = ((r8 > 0.12) & (r8 < M["rim"] - 0.04) & (np.abs(a8 - 2.3) < 0.45))[:, None]
         disc = np.where(cal, car.caliper * (amb[m8] * 0.15 + 0.02) + env_r[m8] * 0.05, disc)
@@ -769,30 +897,10 @@ def render_garage(shape, cam, stage, env, look, clip_poly, ss=2):
         fr = (0.04 + 0.96 * (1 - cosi) ** 5)[:, None]
         refl[fl] = rc * (fr * 0.9 + 0.06)
     # 照明の器具：レールと灯具（黒）、灯具の光る面
-    Ls = gar.lights
-    if len(Ls):
-        a0 = np.array([Ls[:, 0].min() - 0.5, Ls[:, 1].mean() + 0.06, Ls[:, 2].mean()])
-        a1 = np.array([Ls[:, 0].max() + 0.5, a0[1], a0[2]])
-        u = (a1 - a0) / np.linalg.norm(a1 - a0)
-        w0 = o - a0
-        b = d @ u
-        dd_ = w0 @ u
-        e_ = d @ w0
-        den = 1 - b * b
-        s = (b * dd_ - e_) / np.maximum(den, 1e-9)
-        tq = (dd_ - b * e_) / np.maximum(den, 1e-9)
-        tq = np.clip(tq, 0, np.linalg.norm(a1 - a0))
-        dist = np.linalg.norm(o + d * s[:, None] - (a0 + u * tq[:, None]), axis=-1)
-        rail = (dist < 0.018) & (s > 0) & (s < np.minimum(tb, tc))
-        col[rail] = gar.Eamb * 0.02
-        for Lp in Ls:
-            wv = Lp - o
-            s2 = wv @ d.T
-            dist = np.linalg.norm(o + d * s2[:, None] - Lp, axis=-1)
-            head = (dist < 0.040) & (s2 < np.minimum(tb, tc))
-            col[head] = gar.Eamb * 0.03
-            lens = (dist < 0.026) & head & ((d @ gar.sdir) < -0.2)
-            col[lens] = gar.I * 0.9
+    rail, head, lens = gar.fixtures(o, d, np.minimum(tb, tc))
+    col[rail] = gar.Eamb * 0.02
+    col[head] = gar.Eamb * 0.03
+    col[lens] = gar.I * 0.9
     col = col.reshape(bh * ss, bw * ss, 3)
     refl = refl.reshape(bh * ss, bw * ss, 3)
     refl = np.stack([_blur(refl[..., c], ss * w / 900) for c in range(3)], -1)

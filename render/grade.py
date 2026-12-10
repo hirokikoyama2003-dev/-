@@ -646,12 +646,16 @@ def _region(poly, h, w, pad):
     return (max(0, int(min(ys)) - pad), min(h, int(max(ys)) + pad), max(0, int(min(xs)) - pad), min(w, int(max(xs)) + pad))
 
 
-def tidy_surface(rgb, poly, w, k=1.0, bright=False, keep=()):
+def tidy_surface(rgb, poly, w, k=1.0, bright=False, keep=(), size=1.0, masked=False, tol=0.3, sky_sat=0.10):
     """周辺の家・塀・歩道などの面をCGらしく整える：しみ・雨だれ・汚れ・ざらつきを消して面を均一にする
     （k＝1 で中くらい、1.3 でモルタルの塀、2 で吹き付け・ジョリパットの深い凹凸まで。細かな質感は少し残す）。
     形・色・素材の種類は変えない。縁・目地・窓・電線・電柱など、まわりとの差が大きい所は元のまま残す。
     葉（緑・紅葉）と空の画素、keep の多角形の中は触らない。
-    bright：壁に落ちた日だまり・窓の反射の、まわりより明るく暖かい斑もならす（白い樋や窓の映り込みは残す）。"""
+    bright：壁に落ちた日だまり・窓の反射の、まわりより明るく暖かい斑もならす（白い樋や窓の映り込みは残す）。
+    size：ならす凹凸の大きさ（1 で吹き付けの粒ほど。左官の波模様のような大きなうねりは 2〜3）。
+    masked：細い面（縦のフィンの間など）用。まわりの壁の明るさから大きく外れる画素（スリット窓・影の側面・ガラス）を
+    平均に入れずにならし、それらの画素は元のまま残す（tol：壁とみなす明るさの差。対数で 0.3 ほど）。
+    sky_sat：葉・空とみなす色の鮮やかさの下限（物件の外壁は 0.35：空を映した青みのある暗い壁のくぼみを、空と取り違えない）。"""
     h = rgb.shape[0]
     y0, y1, x0, x1 = _region(poly, h, w, int(w * 0.012))
     ms = poly_mask((h, w), [poly], w * 0.002)[y0:y1, x0:x1]
@@ -664,13 +668,25 @@ def tidy_surface(rgb, poly, w, k=1.0, bright=False, keep=()):
     sat = (mx - mn) / (mx + 0.02)
     leaf = ((g_ > r_ * 1.03) & (g_ > b_ * 1.03)) | (r_ > g_ * 1.35)
     sky = (b_ > r_ * 1.25) & (b_ > g_ * 1.04)
-    nat = (smooth(0.10, 0.22, sat) * (leaf | sky)).astype(np.float32)
+    nat = (smooth(sky_sat, sky_sat + 0.12, sat) * (leaf | sky)).astype(np.float32)
     nat = blur(np.asarray(Image.fromarray(nat, "F").filter(ImageFilter.MaxFilter(5)), np.float32), 1.5)
     # 明るさだけをならす（色は元の画素のまま。縁で色がずれない）。強い縁は残し、しみ・雨だれ・塗りのむらは消し、
     # 吹き付け・リシンなどの粗い凹凸は弱め、細かな質感は半分ほど残す
     Y = sub @ wts + 0.004
-    r = max(3, int(w / 220))
-    base = guided(Y, r, (0.09 * k) ** 2)
+    r = max(3, int(w / 220 * size))
+    wall = None
+    if masked:  # 壁の明るさに近い画素だけで平均する
+        lr = np.log(Y)
+        m0 = np.ones_like(Y)
+        for tl in (tol * 2, tol):
+            ref = blur(lr * m0, r * 2) / (blur(m0, r * 2) + 1e-6)
+            m0 = smooth(tl * 1.5, tl, np.abs(lr - ref)).astype(np.float32)
+        # 外れる画素のうち、小さな点（凹凸のくぼみの影）は壁とみなす：開く処理で細い点を消す
+        kk = max(3, int(w / 480) | 1)
+        wall = 1 - _rank2(_rank2(1 - m0, kk, np.minimum), kk + 4, np.maximum)  # スリットの縁の数画素も元のまま
+        base = blur(Y * wall, r * 0.5) / (blur(wall, r * 0.5) + 1e-6)
+    else:
+        base = guided(Y, r, (0.09 * k) ** 2)
     det = Y - base
     lo = blur(det, 2.5)
     Yo = base + lo * max(0.0, 1 - 0.85 * k) + (det - lo) * max(0.15, 1 - 0.5 * k)
@@ -680,6 +696,8 @@ def tidy_surface(rgb, poly, w, k=1.0, bright=False, keep=()):
     ex = max(0.0, k - 1.3)
     hold = smooth(0.35 + 0.5 * ex, 0.60 + 0.7 * ex, dif)
     Yo = Yo * (1 - hold) + Y * hold
+    if wall is not None:
+        Yo = Y + (Yo - Y) * wall
     out = sub * (Yo / Y)[..., None]
     if bright:  # 日だまり・反射：まわりより暖かく明るい斑を、斑を除いたまわりの壁の明るさと色にそろえる（細かな質感は残す）
         q = 4
@@ -934,6 +952,9 @@ def grade(img, cfg, look, seed=7, stage=(), frame=True):
     h, w = rgb.shape[:2]
     for item in cfg.get("shadow_lines", []):  # 壁に落ちた電線の影の線
         rgb = np.clip(line_shadows(rgb, item["poly"], item["angles"], w, fill=item.get("fill", False)), 0, 1)
+    for item in cfg.get("facade", []):  # 物件の外壁の凹凸（左官の波模様など）をならす。電線の影を消した後に
+        rgb = tidy_surface(rgb, item["poly"], w, item.get("k", 2.0), False, item.get("keep", ()), item.get("size", 2.0),
+                           item.get("masked", False), item.get("tol", 0.3), sky_sat=0.35)
     if frame:  # CGの仕上げ：写真の細かなざらつき・汚れをならす（縁と素材の凹凸は残す）
         r, k = max(1, int(w / 1200)), cfg.get("smooth", 0.65)
         g = np.stack([guided(rgb[..., c], r, 0.0012) for c in range(3)], -1)

@@ -86,7 +86,7 @@
     },
     "car": {
       "label": "ガレージに高級車を置く（2台用のガレージは並列で2台。写真加工・演出）",
-      "text": "Park generic, unbranded luxury cars nose-out in the garage, with no logos, emblems or license-plate characters; in a two-car garage, two side by side: a low, wide silver sports car on the left and a white pearl premium SUV on the right. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars.",
+      "text": "Park generic, unbranded luxury cars nose-out in the garage, with no logos, emblems or license-plate characters; in a two-car garage, two side by side: a low, wide silver sports car on the left and a white pearl premium SUV on the right, rendered as photoreal vehicles with glossy clear-coat reflections, tinted glass revealing the seats inside, and soft contact shadows under the tires. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars.",
       "notice": "車両は演出のためのイメージです"
     },
     "no-wires": {
@@ -98,8 +98,8 @@
   "properties": {
     "fukasawa6": {
       "label": "世田谷区深沢6丁目 新築戸建",
-      "details": "This includes, wherever visible: the dark charcoal box-shaped facade in rough trowel-textured stucco with a lighter gray stucco volume rising behind it; five tall vertical slit windows on the right part of the facade separated by projecting vertical fins whose folded ends continue as a pleated band; the thin horizontal reveal line above the garage; the wide two-car garage opening with exposed-concrete interior and ceiling track spotlights; the concrete exterior stairs with wood-tone treads and white side walls leading up to the black entrance door under a cedar-tone soffit; the reddish rough-sawn wood-look tile wall with its black and light-wood mailbox and wall lights; the exposed-concrete wing wall with tie holes and a chamfered corner, with the young multi-stem tree behind it; and the dark gray small-square cobble paving with its curb.",
-      "car_text": "Park two real cars nose-out side by side in the two-car garage, reproduced faithfully as the actual models with their genuine body design, headlights, grille and emblems (the owner has cleared the design and trademark rights): on the left a GT Silver metallic Porsche 911 (992 generation) with its round four-point LED headlights, and on the right a white Audi Q8 with its large octagonal Singleframe grille and four-ring emblem. No license-plate characters. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars.",
+      "details": "This includes, wherever visible: the dark charcoal box-shaped facade in trowel-finished stucco with a lighter gray stucco volume rising behind it (keep their colors, but smooth the deep wavy trowel relief of both into an even, finely textured CG finish); five tall vertical slit windows on the right part of the facade separated by projecting vertical fins whose folded ends continue as a pleated band; the thin horizontal reveal line above the garage; the wide two-car garage opening with exposed-concrete interior and ceiling track spotlights; the concrete exterior stairs with wood-tone treads and white side walls leading up to the black entrance door under a cedar-tone soffit; the reddish rough-sawn wood-look tile wall with its black and light-wood mailbox and wall lights; the exposed-concrete wing wall with tie holes and a chamfered corner, with the young multi-stem tree behind it; and the dark gray small-square cobble paving with its curb.",
+      "car_text": "Park two real cars nose-out side by side in the two-car garage, reproduced faithfully as the actual models with their genuine body design, headlights, grille and emblems (the owner has cleared the design and trademark rights): on the left a GT Silver metallic Porsche 911 (992 generation) with its round four-point LED headlights, and on the right a white Audi Q8 with its large octagonal Singleframe grille and four-ring emblem. No license-plate characters. Render both cars as photoreal, showroom-quality vehicles: smooth flowing body surfaces with glossy clear-coat reflections of the ceiling spotlights and track rail, tinted glass revealing the leather seats and steering wheel inside, detailed headlight units, crisp panel gaps, and soft contact shadows under the tires. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars.",
       "photos": {
         "6fc1": {
           "label": "外観・斜め 加工済み（6fc1）",
@@ -305,6 +305,32 @@
               {
                 "poly": [[0.612, 0.455], [0.726, 0.455], [0.726, 0.512], [0.612, 0.512]],
                 "angles": [8, 42]
+              }
+            ],
+            "facade": [
+              {
+                "poly": [[0.256, 0.186], [0.73, 0.188], [0.737, 0.503], [0.245, 0.505]],
+                "k": 2.0,
+                "size": 2.0,
+                "keep": [
+                  [[0.56, 0.186], [0.7, 0.186], [0.7, 0.505], [0.56, 0.505]]
+                ]
+              },
+              {
+                "poly": [[0.56, 0.186], [0.7, 0.186], [0.7, 0.505], [0.56, 0.505]],
+                "k": 2.0,
+                "size": 2.0,
+                "masked": true
+              },
+              {
+                "poly": [[0.465, 0.13], [0.71, 0.13], [0.71, 0.176], [0.465, 0.176]],
+                "k": 2.0,
+                "size": 2.0
+              },
+              {
+                "poly": [[0.234, 0.505], [0.262, 0.505], [0.262, 0.668], [0.233, 0.668]],
+                "k": 2.0,
+                "size": 2.0
               }
             ],
             "greenery": [
@@ -522,6 +548,36 @@
                 "poly": [[0.471, 0.208], [0.64, 0.11], [0.64, 0.47], [0.471, 0.47]],
                 "angles": [30, 56],
                 "fill": true
+              }
+            ],
+            "facade": [
+              {
+                "poly": [[0.302, 0.302], [0.643, 0.112], [0.652, 0.47], [0.655, 0.512], [0.298, 0.528]],
+                "k": 2.0,
+                "size": 2.0,
+                "keep": [
+                  [[0.468, 0.209], [0.59, 0.142], [0.59, 0.525], [0.468, 0.525]]
+                ]
+              },
+              {
+                "poly": [[0.468, 0.209], [0.59, 0.142], [0.59, 0.525], [0.468, 0.525]],
+                "k": 2.0,
+                "size": 2.0,
+                "masked": true,
+                "tol": 0.4
+              },
+              {
+                "poly": [[0.5, 0.17], [0.69, 0.005], [0.705, 0.02], [0.65, 0.1], [0.5, 0.2]],
+                "k": 2.0,
+                "size": 2.0
+              },
+              {
+                "poly": [[0.648, 0.1], [0.7, 0.022], [0.712, 0.03], [0.735, 0.47], [0.655, 0.47]],
+                "k": 2.0,
+                "size": 2.0,
+                "keep": [
+                  [[0.655, 0.3], [0.74, 0.3], [0.74, 0.48], [0.655, 0.48]]
+                ]
               }
             ],
             "privacy": [
