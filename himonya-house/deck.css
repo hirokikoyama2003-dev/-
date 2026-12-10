@@ -182,21 +182,20 @@ ul.checks span{display:block;font-size:13.5px;line-height:1.7;color:#4a463f;marg
 .drawing .roofbal{fill:#f1ecdf}
 .drawing .skylight{fill:#dfe8eb;stroke:#9fb6bd;stroke-width:.6}
 .drawing .parapet{fill:none;stroke:#2f2b26;stroke-width:1.25}
-/* 間取り図の色分け（文字が読めるよう淡いトーン） */
+/* 間取り図の色分け（参考の販売図面の配色：LDK ピンク／洋室 イエロー／水まわり ミント／収納 タン／廊下・ホールは白） */
 .drawing .zone{stroke:none}
-.drawing .z-ldk{fill:#F2E6CB}
-.drawing .z-room{fill:#E3EADA}
-.drawing .z-wet{fill:#DAE6EC}
-.drawing .z-store{fill:#E4DFD5}
-.drawing .z-garage{fill:#E1E0DD}
-.drawing .z-circ{fill:#F5F1E8}
+.drawing .z-wet{fill:#CDE9E3}
+.drawing .z-store{fill:#F0DCC2}
+.drawing .z-circ,.drawing .z-garage{fill:none}
+.drawing .car rect,.drawing .car path{fill:#fff;stroke:#9a9894;stroke-width:.6}
 ul.legend{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 ul.legend li{display:flex;align-items:center;gap:9px;font-size:13px;color:#4a463f;border:0;padding:0}
 ul.legend li:last-child{border:0}
 .lg{display:inline-block;width:22px;height:14px;flex:none;border:1px solid rgba(58,54,49,.18)}
-.lg.z-ldk{background:#F2E6CB}.lg.z-room{background:#E3EADA}.lg.z-wet{background:#DAE6EC}.lg.z-store{background:#E4DFD5}
-.lg.z-garage{background:#E1E0DD}.lg.z-circ{background:#F5F1E8}
-.lg.z-out{background:repeating-linear-gradient(45deg,#EEEBE4 0 3px,#D9D2C3 3px 4px)}
+.lg.z-ldk{background:repeating-linear-gradient(180deg,#E9C1BA 0 1px,#F8D7D1 1px 4px)}
+.lg.z-room{background:repeating-linear-gradient(180deg,#DED0A6 0 1px,#F2E5C1 1px 4px)}
+.lg.z-wet{background:#CDE9E3}.lg.z-store{background:#F0DCC2}
+.lg.z-out{background:repeating-linear-gradient(45deg,#F4F4F3 0 3px,#DCDCDA 3px 4px)}
 .lg.lg-void{background:#fff;border:1px dashed #b5a273}
 .lg.lg-sky{background:#dfe8eb;border-color:#9fb6bd}
 .drawing .void{fill:none;stroke:#b5a273;stroke-width:.7;stroke-dasharray:3 2}
