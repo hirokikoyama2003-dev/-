@@ -5,9 +5,11 @@
   空の差し替え（色で判定した空の部分だけ）／全体の光の色と明るさ／窓・ガレージ・照明の点灯／
   路面の照り返し／光のにじみ・周辺減光・シャープネス
 窓や照明の位置は presets.json の photos.<写真>.grade に、写真の幅・高さに対する比率（0〜1）で登録する。
+--with foliage,car を付けると、既存の木に葉を付け、ガレージに車を置く（staging.py。注記にその旨が入る）。
 
   python3 render/grade.py --photos 写真のフォルダ --image 1727 --light twilight
   python3 render/grade.py --photos 写真のフォルダ --light all          （登録済みの全写真×全テイスト）
+  python3 render/grade.py --photos 写真のフォルダ --light all --with foliage,car
 """
 import argparse
 import json
@@ -19,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from cg_prompt import PHOTO_NOTICE, add_caption  # noqa: E402
+from cg_prompt import add_caption, notice  # noqa: E402
 
 # テイストごとの空と色調。色は sRGB の 0〜255。
 LOOKS = {
@@ -166,7 +168,10 @@ def ground_even(L, mask, w, pct=50):
     col = col / (col @ wts + 1e-6)  # 路面の平均の色（明るさ1）
     deep = smooth(1.8, 3.5, corr)[..., None]
     lum_s = blur(lum, max(1.0, w / 900))
-    res = L * corr[..., None] * (1 - deep) + col * (lum_s * corr)[..., None] * deep
+    mid = L * corr[..., None]
+    tint = smooth(1.15, 1.8, corr)[..., None] * 0.85  # 持ち上げた日かげの青みを、路面の色に寄せる
+    mid = mid * (1 - tint) + col * (mid @ wts)[..., None] * tint
+    res = mid * (1 - deep) + col * (lum_s * corr)[..., None] * deep
     # ほとんど黒くつぶれた影（撮影者の影など）は、同じ路面の日なたの質感で埋める
     black = smooth(3.0, 6.0, corr) * m3
     if black.max() > 0.5:
@@ -279,7 +284,7 @@ def point_light(h, w, x, y, rad, power, color, squash=1.0):
     return np.exp(-d2)[..., None] * power * color
 
 
-def grade(img, cfg, look, seed=7):
+def grade(img, cfg, look, seed=7, stage=()):
     rgb = np.asarray(img, np.float32) / 255
     h, w = rgb.shape[:2]
     if cfg.get("deshadow"):
@@ -362,6 +367,32 @@ def grade(img, cfg, look, seed=7):
         out += src
         emit += src
 
+    # 演出：既存の木の葉、ガレージの車（stage の設定。--with で選ぶ）
+    st = cfg.get("stage", {})
+    if "car" in stage and st.get("car"):
+        import staging
+        cam, _ = staging.solve_camera(w, h, st["camera"])
+        env = staging.measure_env(out, sa[..., 0], cfg, look)
+        y0, y1, x0, x1, cov, col, sh = staging.render_car((h, w), cam, st, env, look)
+        clip = poly_mask((h, w), [st.get("clip", cfg["garage"])], w * 0.0008)[y0:y1, x0:x1, None]
+        a = cov[..., None] * clip
+        reg = out[y0:y1, x0:x1] * (1 - (1 - sh[..., None]) * clip)  # 車の陰（床・壁）
+        out[y0:y1, x0:x1] = reg * (1 - a) + col * a
+        emit[y0:y1, x0:x1] = emit[y0:y1, x0:x1] * (1 - a) + col * a * 0.35
+    if "foliage" in stage:
+        import staging
+        for tree in st.get("trees", []):
+            y0, y1, x0, x1, alpha, col, shadow = staging.render_foliage(rgb, out, sa[..., 0], tree, look)
+            reg = out[y0:y1, x0:x1]
+            if shadow.any():  # 葉の影は壁にだけ落とす
+                wall = 1 - sa[y0:y1, x0:x1, 0]
+                if tree.get("shadow_clip"):
+                    wall = wall * poly_mask((h, w), [tree["shadow_clip"]], w * 0.002)[y0:y1, x0:x1]
+                reg = reg * (1 - tree.get("shadow_k", 0.45) * shadow * wall)[..., None]
+            a = alpha[..., None]
+            out[y0:y1, x0:x1] = reg * (1 - a) + col * a
+            emit[y0:y1, x0:x1] *= 1 - a
+
     # 4) 濡れた路面に、灯りがぼんやり映り込む
     if look["wet"] and cfg.get("road"):
         rm = poly_mask((h, w), [cfg["road"]], w * 0.004)[..., None]
@@ -406,11 +437,17 @@ def main():
     ap.add_argument("--image", default="all", help="写真（例: 1727。all で登録済みの全写真）")
     ap.add_argument("--light", default="twilight", help="twilight / daylight / cinematic / all")
     ap.add_argument("--width", type=int, default=2400, help="書き出す横幅（px）")
-    ap.add_argument("--caption", default=PHOTO_NOTICE, help="右下の注記（空文字で無し）")
+    ap.add_argument("--with", dest="options", default="", help="演出（foliage,car）。注記にその旨が入る")
+    ap.add_argument("--caption", help="右下の注記（既定は写真加工の注記と演出の注記。空文字で無し）")
     ap.add_argument("--out", default=str(HERE / "out" / "graded"))
     a = ap.parse_args()
 
     d = json.loads((HERE / "presets.json").read_text(encoding="utf-8"))
+    options = [o for o in a.options.split(",") if o]
+    for o in options:
+        if o not in ("foliage", "car"):
+            raise SystemExit(f"--with に使えるのは foliage と car です: {o}")
+    caption = notice(d, "photo", options) if a.caption is None else a.caption
     prop = a.property or (next(iter(d["properties"])) if len(d["properties"]) == 1 else None)
     if not prop:
         raise SystemExit(f"--property を指定してください: {list(d['properties'])}")
@@ -428,10 +465,10 @@ def main():
         if src.width > a.width:
             src = src.resize((a.width, round(src.height * a.width / src.width)), Image.LANCZOS)
         for lk in lights:
-            res = grade(src, ph["grade"], LOOKS[lk])
-            if a.caption:
-                res = add_caption(res, a.caption)
-            dst = out / f"{prop}_{pid}_{lk}.jpg"
+            res = grade(src, ph["grade"], LOOKS[lk], stage=options)
+            if caption:
+                res = add_caption(res, caption)
+            dst = out / ("_".join([prop, pid, lk] + options) + ".jpg")
             res.save(dst, quality=92, optimize=True)  # EXIF（位置情報など）は書き出さない
             print(f"{dst}  ({res.width}x{res.height})")
 
