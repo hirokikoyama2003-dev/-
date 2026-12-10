@@ -38,19 +38,25 @@ QRコードから開く、物件のWeb内覧ページです。`site/` がその�
 - 冒頭に物件の顔（外観）と要点、見どころ6点
 - 大容量PDFにはサイズと「Wi-Fi推奨」を表示
 
-## 写真のCG加工用プロンプト `render/`
+## 街並みCGのプロンプト基盤 `render/`
 
-実写写真を、日本の分譲住宅の「街並み完成予想CG」テイストに仕上げるための補助ツールです。
-API・ネットワークは使いません。画像の生成は各自のツール（Geminiアプリ等）で、写真と一緒にプロンプトを貼って行います。
+画像を日本の分譲住宅の「街並み完成予想CG」テイストに仕上げるためのプロンプト基盤です。
+APIやネットワークは使いません。画像の生成は各自のツール（Geminiアプリなど）で行います。
+
+- **仕様:** 必須の要素とNG要素は `CLAUDE.md` に、プロンプトの本文は `render/presets.json` にあります。
+- **Claudeへの頼み方:** 「夕景の3棟並びで」「青空の角地バージョンで」「この写真を夕景で」のような短い指示、または `/cg` で頼めます（手順は `.claude/skills/cg/SKILL.md`）。
 
 ```
-python3 render/cg_prompt.py list                                  # 物件・ライティング・演出の一覧
-python3 render/cg_prompt.py prompt --light twilight               # 夕景のプロンプト
-python3 render/cg_prompt.py prompt --light daylight --with foliage # 昼景＋植栽に葉
-python3 render/cg_prompt.py finish 生成画像.png --width 2400       # 注記入れ・EXIF削除
+python3 render/cg_prompt.py prompt "夕景の3棟並びで"          # 写真なしの架空の街並み
+python3 render/cg_prompt.py prompt "深沢の写真を夕景で、植栽も"  # 写真加工（建物・周辺は写真のまま）
+python3 render/cg_prompt.py list                              # 光・構図・建築テイスト・演出・物件の一覧
+python3 render/cg_prompt.py compare 元写真.jpg 生成画像.png      # 建物の輪郭がずれていないかを確認
+python3 render/cg_prompt.py finish 生成画像.png --width 2400     # 注記を入れ、EXIFを削除（写真なしの場合は --scene）
 ```
 
-- プロンプトの部品は `render/presets.json`（`twilight` 夕景 / `daylight` 昼景 / `cinematic` 重厚な昼景、物件ごとの保持リスト、演出オプション）
-- 建物・外構・周辺（電柱・電線を含む）は写真のまま保持するのが既定。演出オプション（`foliage` / `car` / `no-wires`）を使うと注記にその旨が加わる
-- `finish` の出力は `render/out/`（git 管理外）。右下に「写真をCG加工したイメージです」等の注記を入れ、位置情報などのEXIFは書き出さない
-- 見本画像（他社制作物）は生成ツールに入力せず、言語化したテキストだけを使う
+- **光:** 夕景・青空・シネマ
+- **構図:** 2棟並び・3棟並び・角地・街並み（コモン）・街路（私道）
+- **建築テイスト:** ダークモダン・石張り・切妻ツートン
+- **写真加工の演出:** 植栽に葉を付ける（`foliage`）・車を置く（`car`）・電線を消す（`no-wires`）。使うと注記にその旨が加わります。
+- **出力先:** `render/out/`（git の管理外）
+- **見本画像:** `ref1〜4.jpg`（他社の制作物）は git の管理外です。生成ツールには入力しません。

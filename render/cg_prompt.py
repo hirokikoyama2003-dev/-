@@ -1,26 +1,33 @@
 #!/usr/bin/env python3
-"""実写写真を「街並み完成予想CG」テイストに仕上げるための補助ツール（API・ネットワーク不使用）。
+"""「街並み完成予想CG」テイストの画像用プロンプトを作る補助ツール（API・ネットワーク不使用）。
 
-画像の生成は各自のツール（Geminiアプリ等）で行う。このツールは
-  1. 写真と一緒に貼るプロンプトを組み立てる（prompt）
-  2. 生成した画像に注記を入れ、位置情報などのEXIFを消して書き出す（finish）
-の2つだけを行う。
+画像の生成は各自のツール（Geminiアプリ等）で行う。仕様は CLAUDE.md、プロンプト部品は presets.json。
 
-使い方:
-  python3 render/cg_prompt.py prompt --light twilight
-  python3 render/cg_prompt.py prompt --light daylight --with foliage
-  python3 render/cg_prompt.py list
-  python3 render/cg_prompt.py finish 生成画像.png --with foliage --width 2400
+  prompt  短い日本語の指示からプロンプトを作る（標準出力＝貼り付ける本文、標準エラー＝解釈と注記）
+            python3 render/cg_prompt.py prompt "夕景の3棟並びで"
+            python3 render/cg_prompt.py prompt "青空の角地バージョンで"
+            python3 render/cg_prompt.py prompt "深沢の写真を夕景で、植栽も"
+  list    使える光・構図・建築テイスト・演出・物件の一覧
+  compare 写真加工の前後を並べ、建物の輪郭がずれていないかを重ね合わせ画像で確認する
+            python3 render/cg_prompt.py compare 元写真.jpg 生成画像.png
+  finish  生成画像に注記を入れ、位置情報などのEXIFを消して書き出す
+            python3 render/cg_prompt.py finish 生成画像.png --width 2400            （写真加工）
+            python3 render/cg_prompt.py finish 生成画像.png --scene                  （写真なしの架空の街並み）
 """
 import argparse
 import json
 import os
 import pathlib
+import sys
+import unicodedata
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 HERE = pathlib.Path(__file__).resolve().parent
-BASE_NOTICE = "写真をCG加工したイメージです"
+PHOTO_NOTICE = "写真をCG加工したイメージです"
+SCENE_NOTICE = "イメージCG"
+NO_PHOTO = ("写真なし", "写真無し", "テキストのみ")
+DEFAULTS = {"lighting": "twilight", "scenes": "row2"}
 FONTS = [
     "/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
@@ -34,27 +41,111 @@ def load(path):
         return json.load(f)
 
 
-def split_opts(value):
-    return [o for o in (value or "").split(",") if o]
+# ---------- 短い指示の解釈 ----------
+
+def first_match(table, text):
+    for key, words in table.items():
+        if not key.startswith("_") and any(w in text for w in words):
+            return key
+    return None
 
 
-def build_prompt(d, prop, light, opts):
+def interpret(d, request, overrides):
+    """指示文から {mode, lighting, scene, style, options, property} を決める。明示の引数が優先。"""
+    t = unicodedata.normalize("NFKC", request or "")
+    al = d["aliases"]
+    prop = overrides.get("property") or first_match(al["properties"], t)
+    photo = bool(prop) or (any(w in t for w in al["photo"]) and not any(w in t for w in NO_PHOTO))
+    r = {
+        "mode": "photo" if photo else "scene",
+        "lighting": overrides.get("lighting") or first_match(al["lighting"], t),
+        "scene": overrides.get("scene") or first_match(al["scenes"], t),
+        "style": overrides.get("style") or first_match(al["styles"], t),
+        "options": overrides.get("options") or [k for k, w in al["options"].items()
+                                                if not k.startswith("_") and any(x in t for x in w)],
+        "property": prop,
+        "defaulted": [],
+        "notes": [],
+    }
+    bad = [o for o in r["options"] if o not in d["options"]]
+    if bad:
+        raise SystemExit(f"不明な演出オプション: {bad}（{list(d['options'])} から選択）")
+    if not r["lighting"]:
+        r["lighting"] = DEFAULTS["lighting"]
+        r["defaulted"].append("光")
+    if photo:
+        if not r["property"]:
+            if len(d["properties"]) != 1:
+                raise SystemExit(f"どの物件の写真か指定してください: {list(d['properties'])}")
+            r["property"] = next(iter(d["properties"]))
+        r["scene"] = r["style"] = None  # 構図と建築は写真で決まる
+    else:
+        if r["options"]:  # 演出オプションは写真加工用（架空の街並みは植栽・車を仕様どおり入れる）
+            r["notes"].append("演出オプションは写真加工用のため無視しました")
+            r["options"] = []
+        if not r["scene"]:
+            r["scene"] = DEFAULTS["scenes"]
+            r["defaulted"].append("構図")
+        if not r["style"]:
+            r["style"] = d["scenes"][r["scene"]]["style"]
+    for group, key in (("lighting", r["lighting"]), ("scenes", r["scene"]), ("styles", r["style"]),
+                       ("properties", r["property"])):
+        if key and key not in d[group]:
+            raise SystemExit(f"{group} に {key} はありません: {list(d[group])}")
+    return r
+
+
+def build_prompt(d, r):
     c = d["common"]
-    staging = " ".join(d["options"][o]["text"] for o in opts)
-    parts = [
-        c["task"],
-        f"PRESERVE: {c['keep']} {d['properties'][prop]['details']}",
-        f"LIGHTING: {d['lighting'][light]['text']}",
-    ]
-    if staging:
-        parts.append(f"STAGING: {staging}")
-    parts += [c["quality"], c["avoid"]]
+    light = d["lighting"][r["lighting"]]
+    if r["mode"] == "scene":
+        s = d["scenes"][r["scene"]]
+        parts = [
+            c["scene_task"],
+            f"COMPOSITION: {s['composition']}",
+            d["styles"][r["style"]]["text"],
+            f"SETTING: {c['japan']}",
+            c["exterior"],
+            f"STAGING: {s['cars']} Generic car designs without logos or emblems. No people.",
+            f"LIGHTING: {light['scene']}",
+            f"{c['quality']} {c['scene_interiors']}",
+            f"AVOID: {c['avoid_style']}; {c['avoid_scene']}.",
+        ]
+    else:
+        parts = [
+            c["photo_task"],
+            f"PRESERVE: {c['photo_keep']} {d['properties'][r['property']]['details']}",
+            f"LIGHTING: {light['photo']}",
+        ]
+        if r["options"]:
+            parts.append("STAGING: " + " ".join(d["options"][o]["text"] for o in r["options"]))
+        parts += [c["quality"], f"AVOID: {c['avoid_photo']}; {c['avoid_style']}."]
     return "\n\n".join(parts)
 
 
-def notice(d, opts):
-    return "。".join([BASE_NOTICE] + [d["options"][o]["notice"] for o in opts])
+def notice(d, mode, options):
+    if mode == "scene":
+        return SCENE_NOTICE
+    return "。".join([PHOTO_NOTICE] + [d["options"][o]["notice"] for o in options])
 
+
+def describe(d, r):
+    label = lambda group, key: d[group][key]["label"] if key else "—"
+    if r["mode"] == "photo":
+        opts = "、".join(d["options"][o]["label"] for o in r["options"]) or "なし"
+        s = (f"写真加工（{label('properties', r['property'])}） / 光={label('lighting', r['lighting'])}"
+             f" / 演出={opts} / 構図と建築は写真のまま")
+    else:
+        s = (f"写真なし（架空の街並み） / 光={label('lighting', r['lighting'])}"
+             f" / 構図={label('scenes', r['scene'])} / 建築={label('styles', r['style'])}")
+    if r["defaulted"]:
+        s += f"\n# 指定がなかったため既定値: {'・'.join(r['defaulted'])}"
+    for n in r["notes"]:
+        s += f"\n# {n}"
+    return s
+
+
+# ---------- 画像の後処理 ----------
 
 def font(size):
     for path in FONTS:
@@ -78,21 +169,76 @@ def add_caption(im, text):
     return im.convert("RGB")
 
 
+def edge_mask(im, size, share=0.08, blur=1.2):
+    """輪郭の強い上位 share の画素を白にした二値画像。"""
+    e = ImageOps.grayscale(im.resize(size, Image.LANCZOS)).filter(ImageFilter.GaussianBlur(blur))
+    e = e.filter(ImageFilter.FIND_EDGES)
+    hist, need, acc, thr = e.histogram(), share * size[0] * size[1], 0, 255
+    for v in range(255, -1, -1):
+        acc += hist[v]
+        if acc >= need:
+            thr = v
+            break
+    thr = max(thr, 12)
+    return e.point(lambda p: 255 if p >= thr else 0)
+
+
+def compare(orig_path, gen_path, out_dir, panel_w=900):
+    orig = ImageOps.exif_transpose(Image.open(orig_path)).convert("RGB")
+    gen = ImageOps.exif_transpose(Image.open(gen_path)).convert("RGB")
+    ra, rb = orig.width / orig.height, gen.width / gen.height
+    size = (panel_w, round(panel_w / ra))
+    a, b = edge_mask(orig, size), edge_mask(gen, size)
+    # 一致率: 壁や路面のざらつきを拾わないよう小さく・強めにぼかした輪郭で、元写真の線が生成画像の
+    # ±1px 以内に残っている割合を測る（同構図で光だけ変えると約97%、3%ずれると約50%、別アングルで約30%）
+    s_size = (480, round(480 / ra))
+    sa, sb = edge_mask(orig, s_size, 0.05, 2.0), edge_mask(gen, s_size, 0.05, 2.0)
+    hit = ImageChops.multiply(sa, sb.filter(ImageFilter.MaxFilter(3))).histogram()[255]
+    score = hit / max(1, sa.histogram()[255])
+    verdict = ("構図・形とも保たれている" if score >= 0.8 else
+               "要確認（影の消失などでも下がる。重ね合わせ画像で建物の線を見る）" if score >= 0.6 else
+               "構図か建物の形が変わっている可能性が高い")
+    base = ImageEnhance.Brightness(ImageOps.grayscale(gen.resize(size)).convert("RGB")).enhance(0.35)
+    overlay = ImageChops.lighter(base, Image.merge("RGB", (a, b, b)))
+    head = 56
+    sheet = Image.new("RGB", (panel_w * 3 + 20, size[1] + head), "white")
+    draw, f = ImageDraw.Draw(sheet), font(26)
+    titles = ["元写真", "生成画像", f"輪郭の重ね合わせ（赤=元写真のみ 水色=生成のみ 白=一致） 一致率{score:.0%}"]
+    for i, (im, title) in enumerate(zip((orig.resize(size), gen.resize(size), overlay), titles)):
+        x = i * (panel_w + 10)
+        sheet.paste(im, (x, head))
+        draw.text((x + 4, 12), title, font=f if i < 2 else font(20), fill="black")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dst = out_dir / f"compare_{pathlib.Path(gen_path).stem}.jpg"
+    sheet.save(dst, quality=88)
+    print(f"{dst}\n輪郭の一致率（目安）: {score:.0%} … {verdict}")
+    if abs(ra - rb) / ra > 0.02:
+        print(f"注意: 縦横比が違います（元 {ra:.3f} / 生成 {rb:.3f}）。構図が変わっていないか確認してください。")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--presets", default=str(HERE / "presets.json"))
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list", help="光・構図・建築テイスト・演出・物件の一覧")
 
-    sub.add_parser("list", help="物件・ライティング・演出オプションの一覧")
+    p = sub.add_parser("prompt", help="短い指示からプロンプトを作る")
+    p.add_argument("request", nargs="?", default="", help="例: 夕景の3棟並びで")
+    p.add_argument("--light", help="twilight / daylight / cinematic")
+    p.add_argument("--scene", help="row2 / row3 / corner / common / street")
+    p.add_argument("--style", help="modern / stone / gable")
+    p.add_argument("--photo", dest="property", help="写真加工にする物件（例: fukasawa6）")
+    p.add_argument("--with", dest="opts", default="", help="写真加工の演出（カンマ区切り）例: foliage,car")
 
-    p = sub.add_parser("prompt", help="写真と一緒に貼るプロンプトを表示")
-    p.add_argument("--property", default="fukasawa6")
-    p.add_argument("--light", default="twilight", help="twilight / daylight / cinematic")
-    p.add_argument("--with", dest="opts", default="", help="演出オプション（カンマ区切り）例: foliage,car")
+    c = sub.add_parser("compare", help="写真加工の前後で建物の輪郭を比べる")
+    c.add_argument("original")
+    c.add_argument("generated")
+    c.add_argument("--out", default=str(HERE / "out"))
 
     f = sub.add_parser("finish", help="生成画像に注記を入れ、EXIFを消して書き出す")
     f.add_argument("images", nargs="+")
     f.add_argument("--with", dest="opts", default="", help="使った演出オプション（注記に反映）")
+    f.add_argument("--scene", action="store_true", help="写真なしの架空の街並み（注記を「イメージCG」に）")
     f.add_argument("--caption", help="注記を直接指定（空文字で注記なし）")
     f.add_argument("--width", type=int, help="横幅を指定して縮小（例: 2400）")
     f.add_argument("--out", default=str(HERE / "out"))
@@ -100,25 +246,29 @@ def main():
 
     d = load(a.presets)
     if a.cmd == "list":
-        for group in ("properties", "lighting", "options"):
+        for group in ("lighting", "scenes", "styles", "options", "properties"):
             print(f"[{group}]")
             for k, v in d[group].items():
-                print(f"  {k:12s} {v['label']}")
+                print(f"  {k:10s} {v['label']}")
         return
+    if a.cmd == "compare":
+        return compare(a.original, a.generated, pathlib.Path(a.out))
 
-    opts = split_opts(a.opts)
-    unknown = [o for o in opts if o not in d["options"]]
-    if unknown:
-        raise SystemExit(f"不明なオプション: {unknown}（{list(d['options'])} から選択）")
-
+    opts = [o for o in a.opts.split(",") if o]
     if a.cmd == "prompt":
-        print(build_prompt(d, a.property, a.light, opts))
-        print(f"\n# 注記の推奨: 「{notice(d, opts)}」", flush=True)
+        r = interpret(d, a.request, {"lighting": a.light, "scene": a.scene, "style": a.style,
+                                     "property": a.property, "options": opts})
+        print(f"# 解釈: {describe(d, r)}\n# 注記の推奨: 「{notice(d, r['mode'], r['options'])}」",
+              file=sys.stderr, flush=True)
+        print(build_prompt(d, r))
         return
 
+    bad = [o for o in opts if o not in d["options"]]
+    if bad:
+        raise SystemExit(f"不明な演出オプション: {bad}（{list(d['options'])} から選択）")
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    caption = notice(d, opts) if a.caption is None else a.caption
+    caption = a.caption if a.caption is not None else notice(d, "scene" if a.scene else "photo", opts)
     for src in a.images:
         im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
         if a.width and im.width > a.width:
