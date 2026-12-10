@@ -5,7 +5,7 @@
     "photo_task": "Edit the attached photograph of a newly completed Japanese house into a premium architectural visualization in the style of the townscape CG perspectives used in high-end Japanese real-estate brochures: polished, immaculate, photoreal, with the finish of a top archviz studio's V-Ray/Corona render. This is a real building that will be advertised, so the result must remain a faithful depiction of it.",
     "japan": "Unmistakably a Japanese urban residential neighborhood: homes on compact lots built close together, a narrow asphalt street with white edge lines and concrete curb gutters, low walls and gate pillars at the lot lines, quiet and tidy. Facades are never pure white: each house combines one light tone, one dark tone (charcoal, bronze or greige) and a warm wood-tone accent, with crisp horizontal bands between floors and deep window reveals.",
     "exterior": "Exterior works: custom gate pillars clad in stone-look tile with an integrated nameplate, mailbox and intercom; dark aluminum vertical-slat gates; driveways of gray porcelain pavers or random-cut flagstone. Layered, lush but tidy planting in three to four tiers: multi-stem feature trees (Japanese ash, Ilex pedunculosa, Japanese snowbell) with delicate translucent leaves, medium shrubs, low clipped shrubs and groundcover, with small accents of red and orange seasonal flowers. Foreground trees overlap the edges of the buildings to add depth. Low bollard lights and tree uplights.",
-    "photo_keep": "Keep everything that is part of the property exactly as photographed: do not redesign, add, remove, resize or move any element of the building or its exterior works. Keep the same camera position, lens, perspective and framing. Keep the street, neighboring buildings, utility poles and overhead wires where they are. Neighboring houses, walls and sidewalks keep their shape, color and materials, but give them the clean, uniform surfaces of background buildings in a CG perspective: smooth out stains, rain streaks, weathering, rough plaster grain and sun-glare patches. You may remove only temporary clutter that is not part of the property: the photographer's shadow, traffic cones, bags, hoses and debris.",
+    "photo_keep": "Keep everything that is part of the property exactly as photographed: do not redesign, add, remove, resize or move any element of the building or its exterior works. Keep the same camera position, lens, perspective and framing. Keep the street, neighboring buildings, utility poles and overhead wires where they are, unless instructed below. Neighboring houses, walls and sidewalks keep their shape, color and materials, but give them the clean, uniform surfaces of background buildings in a CG perspective: smooth out stains, rain streaks, weathering, rough plaster grain and sun-glare patches. You may remove only temporary clutter that is not part of the property: the photographer's shadow, traffic cones, bags, hoses and debris.",
     "quality": "RENDER QUALITY: physically based materials with crisp, tactile surface relief (stone texture, tile joints, siding grooves, wood grain); global illumination; clean glass with accurate reflections; perfectly vertical verticals; high dynamic range; subtle bloom on light sources; gentle vignette; slight atmospheric depth; rich yet natural color grading; razor-sharp detail; immaculate, freshly swept pavement.",
     "avoid_style": "anime, illustration, watercolor, sketch or painterly looks; video-game or plastic-looking materials; oversaturated colors or HDR halos; fisheye, curved or leaning verticals, warped or mismatched windows, inconsistent floor counts, melted details, deformed car wheels; any text, signage, captions, watermarks, logos, car emblems or license-plate characters; people or animals",
     "avoid_scene": "an American or European suburban look (wide front lawns, picket fences, brick colonial, Mediterranean or Nordic houses, front porches, rows of garage doors, palm trees, wide boulevards); traditional tiled Japanese roofs; drone or bird's-eye views; a plain, cloudless sky; utility poles, overhead wires and clutter",
@@ -90,9 +90,9 @@
       "notice": "車両は演出のためのイメージです"
     },
     "no-wires": {
-      "label": "電線を消す（写真加工・非推奨）",
-      "text": "Remove the overhead wires from the sky.",
-      "notice": "電線等を消去しています"
+      "label": "電柱・電線を消す（写真加工。ユーザーが指定したときだけ）",
+      "text": "Remove the utility poles and overhead wires the user asked to remove, in the sky and where they pass in front of neighboring houses, and fill in the sky, walls, railings and street behind them seamlessly, without changing the shape of any building.",
+      "notice": "電柱・電線等を消去しています"
     }
   },
   "properties": {
@@ -196,6 +196,38 @@
               [[0.0, 0.692], [1.0, 0.686], [1.0, 1.0], [0.0, 1.0]]
             ],
             "road_flatten": false,
+            "wires": [
+              {
+                "poly": [[0.7155, 0.0], [1.0, 0.0], [1.0, 0.1815], [0.98, 0.1958], [0.96, 0.2102], [0.94, 0.223], [0.92, 0.238], [0.9, 0.2552], [0.88, 0.2702], [0.85, 0.2924], [0.82, 0.3163], [0.8, 0.3313], [0.79, 0.3391], [0.786, 0.342], [0.786, 0.308], [0.7312, 0.308], [0.7291, 0.26], [0.727, 0.22], [0.7258, 0.19], [0.725, 0.185], [0.725, 0.16], [0.7155, 0.16]],
+                "sky": true
+              },
+              {
+                "line": [[0.7335, 0.3465], [0.7403, 0.3405], [0.76, 0.3205], [0.776, 0.302]],
+                "band": 0.004
+              },
+              {
+                "line": [[0.795, 0.3762], [0.8, 0.3733], [0.81, 0.365], [0.82, 0.3561], [0.83, 0.3463], [0.84, 0.34], [0.85, 0.3367], [0.86, 0.3328], [0.87, 0.3283], [0.88, 0.3244], [0.89, 0.32], [0.9, 0.315], [0.9095, 0.3102]],
+                "band": 0.004,
+                "size": 0.002
+              },
+              {
+                "line": [[0.9095, 0.3102], [0.92, 0.3056], [0.93, 0.3], [0.94, 0.295], [0.95, 0.2894], [0.96, 0.2839], [0.972, 0.2777]],
+                "band": 0.0025,
+                "size": 0.002
+              },
+              {
+                "line": [[0.8254, 0.3392], [0.8435, 0.3308]],
+                "band": 0.003,
+                "size": 0.002,
+                "thr": 0.06
+              },
+              {
+                "line": [[0.8635, 0.3252], [0.87, 0.3212], [0.88, 0.315], [0.89, 0.308], [0.9, 0.3017], [0.9045, 0.2993]],
+                "band": 0.003,
+                "size": 0.002,
+                "thr": 0.06
+              }
+            ],
             "remove": [
               {
                 "poly": [[0.415, 0.645], [0.437, 0.645], [0.437, 0.6535], [0.415, 0.6535]],
@@ -224,15 +256,29 @@
             ],
             "tidy": [
               {
-                "poly": [[0, 0.165], [0.085, 0.205], [0.085, 0.232], [0.03, 0.24], [0.03, 0.33], [0.06, 0.34], [0.07, 0.47], [0, 0.47]]
+                "poly": [[0, 0.165], [0.085, 0.205], [0.085, 0.232], [0.03, 0.24], [0.03, 0.33], [0.06, 0.34], [0.07, 0.47], [0, 0.47]],
+                "k": 1.4
               },
               {
                 "poly": [[0, 0.47], [0.075, 0.47], [0.075, 0.492], [0.205, 0.492], [0.205, 0.669], [0.32, 0.669], [0.32, 0.689], [0, 0.69]],
-                "k": 1.3
+                "k": 1.3,
+                "keep": [
+                  [[0, 0.495], [0.05, 0.545], [0.069, 0.545], [0.069, 0.634], [0, 0.634]],
+                  [[0.111, 0.502], [0.2, 0.502], [0.2, 0.632], [0.111, 0.632]]
+                ]
+              },
+              {
+                "poly": [[0, 0.495], [0.05, 0.545], [0.069, 0.545], [0.069, 0.634], [0, 0.634]],
+                "k": 2.2
+              },
+              {
+                "poly": [[0.111, 0.502], [0.2, 0.502], [0.2, 0.632], [0.111, 0.632]],
+                "k": 2.6
               },
               {
                 "poly": [[0.735, 0.385], [1.0, 0.18], [1.0, 0.625], [0.86, 0.592], [0.818, 0.58], [0.818, 0.475], [0.735, 0.475]],
-                "bright": true
+                "bright": true,
+                "k": 1.3
               },
               {
                 "poly": [[0.742, 0.478], [0.8, 0.476], [0.818, 0.484], [0.818, 0.66], [0.8, 0.672], [0.748, 0.672]],
@@ -349,6 +395,41 @@
             "even": [
               [[0.0, 0.612], [0.2, 0.692], [0.4, 0.747], [0.6, 0.812], [0.8, 0.862], [1.0, 0.91], [1.0, 1.0], [0.0, 1.0]]
             ],
+            "poles": [
+              {
+                "poly": [[0.9035, 0.281], [0.9125, 0.281], [0.9175, 0.32], [0.907, 0.32], [0.9065, 0.3]]
+              },
+              {
+                "poly": [[0.9065, 0.318], [0.9175, 0.318], [0.9185, 0.33], [0.9225, 0.37], [0.9235, 0.393], [0.91, 0.393], [0.907, 0.37], [0.9065, 0.33]],
+                "from": "left"
+              },
+              {
+                "poly": [[0.91, 0.391], [0.9235, 0.391], [0.924, 0.42], [0.928, 0.46], [0.931, 0.5], [0.9345, 0.541], [0.9235, 0.541], [0.9205, 0.5], [0.918, 0.46], [0.914, 0.42]]
+              },
+              {
+                "poly": [[0.9235, 0.539], [0.9345, 0.539], [0.9375, 0.58], [0.9255, 0.58]],
+                "from": "right"
+              },
+              {
+                "poly": [[0.9255, 0.578], [0.9375, 0.578], [0.9405, 0.59], [0.9405, 0.597], [0.928, 0.597], [0.927, 0.59]]
+              }
+            ],
+            "wires": [
+              {
+                "poly": [[0.801, 0.0], [1.0, 0.0], [1.0, 0.24], [0.9345, 0.3358], [0.9325, 0.3515], [0.92, 0.3695], [0.9185, 0.386], [0.89, 0.3865], [0.875, 0.391], [0.87, 0.3926], [0.86, 0.4004], [0.85, 0.4082], [0.84, 0.4154], [0.835, 0.4193], [0.83, 0.4276], [0.825, 0.441], [0.82, 0.4538], [0.815, 0.462], [0.8035, 0.462], [0.8035, 0.37], [0.801, 0.365]],
+                "sky": true
+              },
+              {
+                "poly": [[0.69, 0.0], [0.708, 0.0], [0.7075, 0.0125], [0.701, 0.017], [0.695, 0.0205], [0.69, 0.0215]],
+                "sky": true
+              },
+              {
+                "line": [[0.7045, 0.016], [0.7085, 0.03], [0.7118, 0.0417], [0.715, 0.0545]],
+                "band": 0.0035,
+                "size": 0.002,
+                "side": "left"
+              }
+            ],
             "remove": [
               {
                 "poly": [[0.385, 0.611], [0.4005, 0.611], [0.4005, 0.6535], [0.385, 0.6535]],
@@ -389,12 +470,33 @@
               {
                 "poly": [[0, 0.4], [0.08, 0.39], [0.165, 0.37], [0.165, 0.31], [0.265, 0.31], [0.279, 0.33], [0.279, 0.659], [0.2, 0.631], [0.1, 0.604], [0, 0.581]],
                 "keep": [
-                  [[0.215, 0.29], [0.295, 0.29], [0.295, 0.505], [0.255, 0.505], [0.215, 0.44]]
+                  [[0.215, 0.29], [0.295, 0.29], [0.295, 0.505], [0.255, 0.505], [0.215, 0.44]],
+                  [[0.122, 0.53], [0.136, 0.529], [0.136, 0.6], [0.122, 0.598]],
+                  [[0.151, 0.578], [0.186, 0.58], [0.186, 0.614], [0.151, 0.604]],
+                  [[0.186, 0.523], [0.198, 0.519], [0.21, 0.525], [0.226, 0.555], [0.226, 0.62], [0.186, 0.614]],
+                  [[0.238, 0.53], [0.27, 0.528], [0.27, 0.634], [0.238, 0.62]]
                 ],
                 "k": 1.3
               },
               {
-                "poly": [[0.742, 0.37], [0.8, 0.365], [0.8, 0.3], [1.0, 0.25], [1.0, 0.615], [0.93, 0.59], [0.85, 0.578], [0.779, 0.575], [0.779, 0.475], [0.742, 0.475]]
+                "poly": [[0.122, 0.53], [0.136, 0.529], [0.136, 0.6], [0.122, 0.598]],
+                "k": 2.0
+              },
+              {
+                "poly": [[0.151, 0.578], [0.186, 0.58], [0.186, 0.614], [0.151, 0.604]],
+                "k": 2.0
+              },
+              {
+                "poly": [[0.186, 0.523], [0.198, 0.519], [0.21, 0.525], [0.226, 0.555], [0.226, 0.62], [0.186, 0.614]],
+                "k": 2.0
+              },
+              {
+                "poly": [[0.238, 0.53], [0.27, 0.528], [0.27, 0.634], [0.238, 0.62]],
+                "k": 2.0
+              },
+              {
+                "poly": [[0.742, 0.37], [0.8, 0.365], [0.8, 0.3], [1.0, 0.25], [1.0, 0.615], [0.93, 0.59], [0.85, 0.578], [0.779, 0.575], [0.779, 0.475], [0.742, 0.475]],
+                "k": 1.3
               },
               {
                 "poly": [[0.642, 0.472], [0.783, 0.468], [0.783, 0.745], [0.642, 0.752]],
@@ -589,7 +691,8 @@
         "車"
       ],
       "no-wires": [
-        "電線"
+        "電線",
+        "電柱"
       ]
     },
     "photo": [

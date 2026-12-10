@@ -6,6 +6,7 @@
   路面の照り返し／光のにじみ・周辺減光・シャープネス
   CGパースの構図：写真から解いたカメラで縦線を垂直に直し、16:9 に切り出す（frame。--keep-frame で元の構図）／
   細かなざらつきをならす／仮置きの物を周りの画素で埋める（remove）／他人の車のナンバーをぼかす（privacy）
+  周辺の家・塀・歩道の汚れ・ざらつきをならす（tidy）／ユーザーが指定した電柱・電線だけを消す（poles・wires。注記にその旨が入る）
 窓や照明の位置は presets.json の photos.<写真>.grade に、写真の幅・高さに対する比率（0〜1）で登録する。
 --with foliage,car を付けると、既存の木に葉を付け、ガレージをCGで描き直して高級車を置く（staging.py。注記にその旨が入る）。
 
@@ -478,13 +479,130 @@ def guided(p, r, eps):
     return bx(a) * p + bx(m - a * m)
 
 
+def _rank2(a, k, fn):
+    """縦横 k 画素の最大値／最小値フィルタ（fn は np.maximum か np.minimum）。"""
+    return _vrank(_vrank(a, k, fn).T.copy(), k, fn).T.copy()
+
+
+def remove_pole(rgb, poly, w, side="both"):
+    """電柱を、行ごとに左右の画素の折り返しで埋める（both は左右を混ぜる。left / right はその側だけ）。
+    電柱の傾きに沿って多角形で囲む。金具・電線の残りは remove_wires で消す。"""
+    h = rgb.shape[0]
+    y0, y1, x0, x1 = _region(poly, h, w, 12)
+    soft = poly_mask((h, w), [poly], w * 0.0008)[y0:y1, x0:x1]
+    hard = soft > 0.02
+    fill = rgb[y0:y1, x0:x1].copy()
+    for r in range(y1 - y0):
+        idx = np.flatnonzero(hard[r])
+        if not idx.size:
+            continue
+        a, b = x0 + idx[0] - 1, x0 + idx[-1] + 1
+        xs = np.arange(a, b + 1)
+        left = rgb[y0 + r, np.clip(2 * a - xs, 0, w - 1)]
+        right = rgb[y0 + r, np.clip(2 * b - xs, 0, w - 1)]
+        t = {"left": 0.0, "right": 1.0}.get(side, None)
+        t = ((xs - a) / max(1, b - a))[:, None] if t is None else t
+        fill[r, xs - x0] = left * (1 - t) + right * t
+    rgb[y0:y1, x0:x1] = rgb[y0:y1, x0:x1] * (1 - soft[..., None]) + fill * soft[..., None]
+    return rgb
+
+
+def remove_wires(rgb, poly, w, size=0.005, thr=0.25, sky=False):
+    """多角形の中の、周りより暗い細い線（電線・電柱の金具）を、周りの写っている画素で埋める。
+    size は線の太さの上限（画面幅比）、thr は周りとの明るさの差（対数）。
+    sky=True は空だけの所：空の色でない物をすべて空の色で埋める（太さは問わない。屋根の縁は多角形の外に置く）。
+    窓枠・目地・枝のある面は、電線に沿って細く囲み、thr を上げる。"""
+    h = rgb.shape[0]
+    s = max(2.0, size * w)
+    k = int(s) * 2 + 1
+    y0, y1, x0, x1 = _region(poly, h, w, k * 2)
+    sub = rgb[y0:y1, x0:x1]
+    ms = poly_mask((h, w), [poly], 1.0)[y0:y1, x0:x1]
+    Y = sub @ np.array([0.2126, 0.7152, 0.0722], np.float32) + 0.004
+    if sky:  # 空はなめらかなので、太い金具まで入る大きさで閉じ、少しでも暗い所と空の色でない所を埋める
+        kk = int(w * 0.01) * 2 + 1
+        cl = _rank2(_rank2(Y, kk, np.maximum), kk, np.minimum)
+        m = np.maximum(smooth(0.03, 0.09, np.log(cl / Y)), 1 - sky_alpha(sub, 9.0)) * ms
+        s = w * 0.012
+    else:
+        cl = _rank2(_rank2(Y, k, np.maximum), k, np.minimum)  # 細い暗い線だけが埋まる
+        m = smooth(thr * 0.6, thr, np.log(cl / Y)) * ms
+    m = np.asarray(Image.fromarray(m.astype(np.float32), "F").filter(ImageFilter.MaxFilter(5)), np.float32)
+    m = np.clip(blur(m, 1.0) * 1.3, 0, 1) * ms
+    if sky:  # 多角形の中の空だけから、なめらかな面（2次式）と細かな揺らぎで埋める
+        known = ((1 - m) * (ms > 0.99))[..., None]
+        hh, ww = Y.shape
+        yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32)
+        xx, yy = xx / ww, yy / hh
+        A = np.stack([np.ones_like(xx), xx, yy, xx * xx, xx * yy, yy * yy], -1)
+        sel = known[::4, ::4, 0] > 0.9
+        coef = np.linalg.lstsq(A[::4, ::4][sel], sub[::4, ::4][sel], rcond=None)[0]
+        fit = (A @ coef).astype(np.float32)
+        sup = blur(known[..., 0], s)
+        f = fit + blur((sub - fit) * known, s) / np.maximum(sup, 1e-4)[..., None] * smooth(0.05, 0.3, sup)[..., None]
+    else:
+        known = (1 - m)[..., None] ** 2
+        f = blur(sub * known, s) / np.maximum(blur(known, s), 1e-4)
+        f2 = blur(sub * known, s * 3) / np.maximum(blur(known, s * 3), 1e-4)
+        f = np.where((blur(known[..., 0], s) > 0.2)[..., None], f, f2)
+    rgb[y0:y1, x0:x1] = sub * (1 - m[..., None]) + f * m[..., None]
+    return rgb
+
+
+def _shift(a, dx, dy):
+    return np.roll(np.roll(a, dy, 0), dx, 1)
+
+
+def remove_wire_line(rgb, line, w, band=0.005, size=0.003, thr=0.12, side="both"):
+    """壁や手すりの前を通る電線を、線に沿った帯の中だけで消す。line は電線に沿った折れ線。
+    線の向きと直角にだけ閉じて埋めるので、電線と向きの違う縦格子・目地・窓枠の縦の線は残る。
+    side：left / right はその側の画素だけで埋める（すぐ横に白い見切りや別の色の面があるとき）。"""
+    h = rgb.shape[0]
+    bp, r = band * w, int(size * w) + 2
+    for (ax, ay), (bx, by) in zip(line[:-1], line[1:]):
+        p0, p1 = np.array([ax * w, ay * h]), np.array([bx * w, by * h])
+        L = float(np.hypot(*(p1 - p0)))
+        t = (p1 - p0) / max(L, 1e-6)
+        n = np.array([-t[1], t[0]])
+        pad = int(bp + 3 * r) + 4
+        x0, x1 = max(0, int(min(p0[0], p1[0])) - pad), min(w, int(max(p0[0], p1[0])) + pad)
+        y0, y1 = max(0, int(min(p0[1], p1[1])) - pad), min(h, int(max(p0[1], p1[1])) + pad)
+        sub = rgb[y0:y1, x0:x1]
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        u = (xx - p0[0]) * t[0] + (yy - p0[1]) * t[1]
+        v = (xx - p0[0]) * n[0] + (yy - p0[1]) * n[1]
+        bm = smooth(bp, bp - 2, np.abs(v)) * smooth(-r, 0, u) * smooth(L + r, L, u)
+        Y = sub @ np.array([0.2126, 0.7152, 0.0722], np.float32) + 0.004
+        offs = [(int(round(i * n[0])), int(round(i * n[1]))) for i in range(-r, r + 1)]
+        mx = Y.copy()
+        for dx, dy in offs:
+            mx = np.maximum(mx, _shift(Y, dx, dy))
+        cl = mx.copy()
+        for dx, dy in offs:
+            cl = np.minimum(cl, _shift(mx, dx, dy))
+        m = smooth(thr * 0.5, thr, np.log(cl / Y)) * bm
+        m = np.maximum.reduce([m, _shift(m, *offs[r - 1]), _shift(m, *offs[r + 1])])
+        m = np.clip(blur(m, 0.8) * 1.2, 0, 1) * (bm > 0.01)
+        d = r + 1
+        dx, dy = int(round(d * n[0])), int(round(d * n[1]))
+        A, B = _shift(sub, dx, dy), _shift(sub, -dx, -dy)  # A は p − d·n、B は p + d·n の画素
+        if side == "both":
+            kA, kB = _shift(1 - m, dx, dy)[..., None], _shift(1 - m, -dx, -dy)[..., None]
+            f = (A * kA + B * kB) / np.maximum(kA + kB, 1e-3)
+        else:
+            f = B if (side == "left") == (n[0] < 0) else A
+        rgb[y0:y1, x0:x1] = sub * (1 - m[..., None]) + f * m[..., None]
+    return rgb
+
+
 def _region(poly, h, w, pad):
     xs, ys = [q[0] * w for q in poly], [q[1] * h for q in poly]
     return (max(0, int(min(ys)) - pad), min(h, int(max(ys)) + pad), max(0, int(min(xs)) - pad), min(w, int(max(xs)) + pad))
 
 
 def tidy_surface(rgb, poly, w, k=1.0, bright=False, keep=()):
-    """周辺の家・塀・歩道などの面をCGらしく整える：しみ・雨だれ・汚れ・ざらつきを消して面を均一にする（k＝1 で中くらい）。
+    """周辺の家・塀・歩道などの面をCGらしく整える：しみ・雨だれ・汚れ・ざらつきを消して面を均一にする
+    （k＝1 で中くらい、1.3 でモルタルの塀、2 で吹き付け・ジョリパットの深い凹凸まで。細かな質感は少し残す）。
     形・色・素材の種類は変えない。縁・目地・窓・電線・電柱など、まわりとの差が大きい所は元のまま残す。
     葉（緑・紅葉）と空の画素、keep の多角形の中は触らない。
     bright：壁に落ちた日だまり・窓の反射の、まわりより明るく暖かい斑もならす（白い樋や窓の映り込みは残す）。"""
@@ -509,10 +627,12 @@ def tidy_surface(rgb, poly, w, k=1.0, bright=False, keep=()):
     base = guided(Y, r, (0.09 * k) ** 2)
     det = Y - base
     lo = blur(det, 2.5)
-    Yo = base + lo * max(0.0, 1 - 0.85 * k) + (det - lo) * max(0.0, 1 - 0.5 * k)
-    # 元との差がとても大きい所（電線・電柱・窓の縁・手すりなど）は元のまま
+    Yo = base + lo * max(0.0, 1 - 0.85 * k) + (det - lo) * max(0.15, 1 - 0.5 * k)
+    # 元との差がとても大きい所（電線・電柱・窓の縁・手すりなど）は元のまま。
+    # k が 1.3 を超えると（吹き付け・ジョリパットの深い凹凸をならす強さ）、残す差の目安も上げる
     dif = np.abs(np.log(np.maximum(Yo, 1e-3) / Y))
-    hold = smooth(0.35, 0.60, dif)
+    ex = max(0.0, k - 1.3)
+    hold = smooth(0.35 + 0.5 * ex, 0.60 + 0.7 * ex, dif)
     Yo = Yo * (1 - hold) + Y * hold
     out = sub * (Yo / Y)[..., None]
     if bright:  # 日だまり・反射：まわりより暖かく明るい斑を、斑を除いたまわりの壁の明るさと色にそろえる（細かな質感は残す）
@@ -581,9 +701,18 @@ def relight_shade(rgb, poly, w, level=0.95):
 
 
 def clean(rgb, cfg):
-    """仮置きの物（コーン・ホースなど）をとなりの画素で埋め、他人の車のナンバーとエンブレムをぼかす。
+    """ユーザーが指定した電柱・電線と、仮置きの物（コーン・ホースなど）をとなりの画素で埋め、
+    他人の車のナンバーとエンブレムをぼかす。
     remove の from：up / down / left / right はその側の折り返し、[dx, dy] はずらした所から写す。"""
     h, w = rgb.shape[:2]
+    for item in cfg.get("poles", []):  # ユーザーが消すと指定した電柱
+        rgb = remove_pole(rgb, item["poly"], w, item.get("from", "both"))
+    for item in cfg.get("wires", []):  # ユーザーが消すと指定した電線（電柱の金具も）
+        if "line" in item:  # 壁の前を通る電線：線に沿った帯の中だけ
+            rgb = remove_wire_line(rgb, item["line"], w, item.get("band", 0.005), item.get("size", 0.003),
+                                   item.get("thr", 0.12), item.get("side", "both"))
+        else:
+            rgb = remove_wires(rgb, item["poly"], w, item.get("size", 0.005), item.get("thr", 0.25), item.get("sky", False))
     for item in cfg.get("remove", []):
         poly = item["poly"]
         x0, x1 = int(min(q[0] for q in poly) * w) - 3, int(max(q[0] for q in poly) * w) + 4
@@ -924,7 +1053,7 @@ def main():
     ap.add_argument("--light", default="twilight", help="twilight / daylight / cinematic / all")
     ap.add_argument("--width", type=int, default=2400, help="書き出す横幅（px）")
     ap.add_argument("--with", dest="options", default="", help="演出（foliage,car）。注記にその旨が入る")
-    ap.add_argument("--caption", help="右下の注記（既定は写真加工の注記と演出の注記。空文字で無し）")
+    ap.add_argument("--caption", help="右下の注記（既定は写真加工の注記と演出の注記。電柱・電線を消した写真はその旨も。空文字で無し）")
     ap.add_argument("--keep-frame", action="store_true", help="縦線の補正と 16:9 の切り出しをせず、写真の構図のまま")
     ap.add_argument("--ref", action="store_true", help="比較用に、元写真を同じ構図に切り出しただけの画像（_frame.jpg）も書き出す")
     ap.add_argument("--out", default=str(HERE / "out" / "graded"))
@@ -935,7 +1064,6 @@ def main():
     for o in options:
         if o not in ("foliage", "car"):
             raise SystemExit(f"--with に使えるのは foliage と car です: {o}")
-    caption = notice(d, "photo", options) if a.caption is None else a.caption
     prop = a.property or (next(iter(d["properties"])) if len(d["properties"]) == 1 else None)
     if not prop:
         raise SystemExit(f"--property を指定してください: {list(d['properties'])}")
@@ -956,6 +1084,9 @@ def main():
             (fw, fh), xs, ys = reframe_map(src.width, src.height, ph["grade"])
             ref = sample(np.asarray(src, np.float32) / 255, xs, ys)
             Image.fromarray((np.clip(ref, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out / f"{prop}_{pid}_frame.jpg", quality=92)
+        # 電柱・電線を消した写真は、注記にその旨を入れる
+        erased = ["no-wires"] if ph["grade"].get("poles") or ph["grade"].get("wires") else []
+        caption = notice(d, "photo", options + erased) if a.caption is None else a.caption
         for lk in lights:
             res = grade(src, ph["grade"], LOOKS[lk], stage=options, frame=not a.keep_frame)
             if caption:
