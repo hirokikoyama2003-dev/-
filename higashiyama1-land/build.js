@@ -11,7 +11,9 @@ const lu = require("react-icons/lu");
 
 const SKILL_DIR = process.env.PPTX_SKILL_DIR;
 const { applyTheme } = require(path.join(SKILL_DIR, "scripts/apply_theme.js"));
-const OUT = path.join(__dirname, "東山1丁目_物件提案書.pptx");
+// MODE=summary で「物件概要」1ページだけの物件概要書を出力する
+const FULL = process.env.MODE !== "summary";
+const OUT = path.join(__dirname, FULL ? "東山1丁目_物件提案書.pptx" : "東山1丁目_物件概要書.pptx");
 
 // ───────────────────────── テーマ ─────────────────────────
 const HEAD = "Yu Mincho"; // 見出し（游明朝）
@@ -43,7 +45,7 @@ pres.layout = "A4_LANDSCAPE";
 pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 pres.author = "株式会社ランディックス 古山 拓輝";
 pres.company = "株式会社ランディックス";
-pres.title = "目黒区東山一丁目 売地 物件ご提案書";
+pres.title = FULL ? "目黒区東山一丁目 売地 物件ご提案書" : "目黒区東山一丁目 売地 物件概要書";
 pres.subject = "土地 物件提案書";
 const C = pres.SchemeColor;
 
@@ -173,10 +175,10 @@ pres.defineSlideMaster({
 	objects: [
 		{ placeholder: { options: { name: "kicker", type: "body", x: L, y: 0.42, w: 8, h: 0.28, fontSize: 10, bold: true, color: C.accent2, charSpacing: 2, margin: 0, valign: "middle" }, text: "" } },
 		{ placeholder: { options: { name: "title", type: "title", x: L, y: 0.72, w: CW, h: 0.62, fontSize: 24, fontFace: HEAD, color: C.text2, margin: 0, valign: "middle", align: "left" }, text: "" } },
-		{ text: { text: "目黒区東山一丁目 売地 ｜ 物件ご提案書", options: { x: L, y: 7.8, w: 5, h: 0.25, fontSize: 9, color: C.accent5, margin: 0, valign: "middle", lang: "ja-JP" } } },
-		{ text: { text: "株式会社ランディックス", options: { x: 7.4, y: 7.8, w: 3.1, h: 0.25, fontSize: 9, color: C.accent5, margin: 0, align: "right", valign: "middle", lang: "ja-JP" } } },
+		{ text: { text: FULL ? "目黒区東山一丁目 売地 ｜ 物件ご提案書" : "目黒区東山一丁目 売地 ｜ 物件概要書", options: { x: L, y: 7.8, w: 5, h: 0.25, fontSize: 9, color: C.accent5, margin: 0, valign: "middle", lang: "ja-JP" } } },
+		{ text: { text: FULL ? "株式会社ランディックス" : "株式会社ランディックス 桜新町本店　担当 古山 拓輝　080-5489-4552", options: { x: 4.6, y: 7.8, w: FULL ? 5.9 : 6.49, h: 0.25, fontSize: 9, color: C.accent5, margin: 0, align: "right", valign: "middle", lang: "ja-JP" } } },
 	],
-	slideNumber: { x: 10.6, y: 7.8, w: 0.49, h: 0.25, fontSize: 9, color: C.text2, align: "right", margin: 0 },
+	slideNumber: FULL ? { x: 10.6, y: 7.8, w: 0.49, h: 0.25, fontSize: 9, color: C.text2, align: "right", margin: 0 } : undefined,
 });
 pres.defineSlideMaster({
 	title: "CLOSING",
@@ -200,8 +202,8 @@ const BROKER = (350000000 * 0.03 + 60000) * 1.1; // 11,616,000
 
 async function build() {
 	// ═════════ 1. 表紙 ═════════
-	pres.addSection({ title: "表紙" });
-	{
+	if (FULL) pres.addSection({ title: "表紙" });
+	if (FULL) {
 		const s = pres.addSlide({ masterName: "COVER", sectionTitle: "表紙" });
 		T(s, "LAND FOR SALE ｜ 物件ご提案書", { x: 0.8, y: 1.05, w: 6, h: 0.3, fontSize: 11, bold: true, color: C.accent2, charSpacing: 3, margin: 0, objectName: "cover kicker" });
 		T(s, "目黒区東山一丁目", { x: 0.8, y: 1.45, w: 6.2, h: 0.95, fontSize: 40, fontFace: HEAD, color: C.background1, margin: 0, valign: "middle", objectName: "cover title" });
@@ -235,8 +237,8 @@ async function build() {
 	}
 
 	// ═════════ 2. ハイライト ═════════
-	pres.addSection({ title: "物件の魅力" });
-	{
+	if (FULL) pres.addSection({ title: "物件の魅力" });
+	if (FULL) {
 		const s = content("物件の魅力", "01  HIGHLIGHTS", "この土地の4つの価値");
 		const stats = [
 			["3億5,000万円", "販売価格"],
@@ -273,7 +275,7 @@ async function build() {
 	// ═════════ 3. 物件概要 ═════════
 	pres.addSection({ title: "物件の詳細" });
 	{
-		const s = content("物件の詳細", "02  OUTLINE", "物件概要");
+		const s = content("物件の詳細", FULL ? "02  OUTLINE" : "OUTLINE", FULL ? "物件概要" : "物件概要　目黒区東山一丁目 売地");
 		const lab = (t) => ({ text: t, options: { fill: { color: C.background2 }, bold: true, color: C.text2, fontSize: 10.5, valign: "middle" } });
 		const val = (t, extra = {}) => ({ text: t, options: { color: C.text1, fontSize: 10.5, valign: "middle", ...extra } });
 		const todo = (t) => val(t, { color: C.accent6, bold: true });
@@ -307,7 +309,7 @@ async function build() {
 	}
 
 	// ═════════ 4. 敷地図 ═════════
-	{
+	if (FULL) {
 		const s = content("物件の詳細", "03  SITE PLAN", "敷地形状と接道状況");
 		s.addShape(pres.shapes.RECTANGLE, { x: L, y: TOP, w: 6.0, h: 5.75, fill: { color: "FFFFFF" }, line: { color: C.accent4, width: 0.75 }, objectName: "site panel" });
 		const tf = fitter([northRoad, eastRoad, LOT], { x: L + 0.35, y: TOP + 0.3, w: 5.3, h: 4.85 });
@@ -363,8 +365,8 @@ async function build() {
 	}
 
 	// ═════════ 5. 立地・アクセス ═════════
-	pres.addSection({ title: "立地と環境" });
-	{
+	if (FULL) pres.addSection({ title: "立地と環境" });
+	if (FULL) {
 		const s = content("立地と環境", "04  ACCESS", "2駅2路線を使い分けられる立地");
 		const px = L, py = TOP, pw = 6.0, ph = 5.75;
 		s.addShape(pres.shapes.RECTANGLE, { x: px, y: py, w: pw, h: ph, fill: { color: C.background2 }, line: { type: "none" }, objectName: "map panel" });
@@ -432,7 +434,7 @@ async function build() {
 	}
 
 	// ═════════ 6. 周辺環境 ═════════
-	{
+	if (FULL) {
 		const s = content("立地と環境", "05  LIFE INFORMATION", "徒歩5分圏に、日常の拠点がそろう");
 		const items = [
 			["東山中学校（徒歩1分）", 90],
@@ -471,8 +473,8 @@ async function build() {
 	}
 
 	// ═════════ 7. 法令上の制限 ═════════
-	pres.addSection({ title: "建築計画" });
-	{
+	if (FULL) pres.addSection({ title: "建築計画" });
+	if (FULL) {
 		const s = content("建築計画", "06  REGULATIONS", "法令上の制限と、この土地での読み解き");
 		const hd = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text2 }, fontSize: 11, valign: "middle" } });
 		const k = (t) => ({ text: t, options: { bold: true, color: C.text2, fill: { color: C.background2 }, fontSize: 11, valign: "middle" } });
@@ -494,7 +496,7 @@ async function build() {
 	}
 
 	// ═════════ 8. 建築ボリューム ═════════
-	{
+	if (FULL) {
 		const s = content("建築計画", "07  VOLUME", "どのくらいの家が建てられるか");
 		const stats = [
 			["建築面積の上限", "約" + f1(BLD_AREA) + "㎡", "約" + f1(toTsubo(BLD_AREA)) + "坪（建ぺい率60%）", "緩和が使える場合 最大 約" + f1(BLD_AREA_MAX) + "㎡（80%）"],
@@ -532,8 +534,8 @@ async function build() {
 	}
 
 	// ═════════ 9. 価格の考え方 ═════════
-	pres.addSection({ title: "価格と資金計画" });
-	{
+	if (FULL) pres.addSection({ title: "価格と資金計画" });
+	if (FULL) {
 		const s = content("価格と資金計画", "08  PRICE", "価格の考え方と周辺の地価水準");
 		const st = [
 			["販売価格", "3億5,000万円"],
@@ -562,7 +564,7 @@ async function build() {
 	}
 
 	// ═════════ 10. 総予算 ═════════
-	{
+	if (FULL) {
 		const s = content("価格と資金計画", "09  BUDGET", "総予算の目安（土地＋諸費用＋建物）");
 		const FEES = 1700; // 万円（目安）
 		const builds = [150, 200, 250].map((t) => t * 80);
@@ -601,7 +603,7 @@ async function build() {
 	}
 
 	// ═════════ 11. 返済試算 ═════════
-	{
+	if (FULL) {
 		const s = content("価格と資金計画", "10  LOAN", "住宅ローン返済額の試算");
 		const rates = [0.008, 0.012, 0.018];
 		const amounts = [2e8, 3e8, 4e8];
@@ -629,8 +631,8 @@ async function build() {
 	}
 
 	// ═════════ 12. 購入の流れ ═════════
-	pres.addSection({ title: "ご購入の流れ" });
-	{
+	if (FULL) pres.addSection({ title: "ご購入の流れ" });
+	if (FULL) {
 		const s = content("ご購入の流れ", "11  PROCESS", "ご購入から建築までの流れ");
 		const steps = [
 			["現地見学", "道路の広さや周辺環境、日当たりを現地でご確認いただきます"],
@@ -661,7 +663,7 @@ async function build() {
 	}
 
 	// ═════════ 13. 調査事項 ═════════
-	{
+	if (FULL) {
 		const s = content("ご購入の流れ", "12  DUE DILIGENCE", "ご契約までに調査・ご説明する主な事項");
 		const items = [
 			["道路", "公道・私道の別、建築基準法上の道路の種別、セットバックの範囲"],
@@ -686,8 +688,8 @@ async function build() {
 	}
 
 	// ═════════ 14. お問い合わせ ═════════
-	pres.addSection({ title: "お問い合わせ" });
-	{
+	if (FULL) pres.addSection({ title: "お問い合わせ" });
+	if (FULL) {
 		const s = pres.addSlide({ masterName: "CLOSING", sectionTitle: "お問い合わせ" });
 		T(s, "CONTACT", { x: 0.8, y: 1.0, w: 4, h: 0.3, fontSize: 11, bold: true, color: C.accent2, charSpacing: 3, margin: 0, objectName: "contact kicker" });
 		T(s, "ご見学・ご相談はお気軽にどうぞ", { x: 0.8, y: 1.35, w: 7, h: 0.8, fontSize: 30, fontFace: HEAD, color: C.background1, margin: 0, valign: "middle", objectName: "contact title" });
