@@ -165,9 +165,12 @@ def build_prompt(d, r):
             parts.append(f"THIS PHOTO: {ph['view'][0].upper()}{ph['view'][1:]}")
         parts.append(f"PRESERVE: {c['photo_keep']} {prop['details']}")
         parts.append(f"LIGHTING: {light['photo']}" + (f" {ph['light_hint']}" if ph.get("light_hint") else ""))
+        real_car = "car" in r["options"] and prop.get("car_text")  # 権利を確認した実在車種（エンブレムも描く）
         if r["options"]:
-            parts.append("STAGING: " + " ".join(d["options"][o]["text"] for o in r["options"]))
-        parts += [c["quality"], f"AVOID: {c['avoid_photo']}; {c['avoid_style']}."]
+            parts.append("STAGING: " + " ".join(prop["car_text"] if o == "car" and real_car else d["options"][o]["text"]
+                                                for o in r["options"]))
+        avoid = c["avoid_style"].replace("car emblems or ", "") if real_car else c["avoid_style"]
+        parts += [c["quality"], f"AVOID: {c['avoid_photo']}; {avoid}."]
     return "\n\n".join(parts)
 
 

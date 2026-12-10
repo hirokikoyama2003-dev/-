@@ -32,7 +32,7 @@ LOOKS = {
                 (0.82, (236, 168, 150)), (1.00, (252, 202, 142))],
         "cloud_top": (122, 104, 152), "cloud_low": (255, 178, 136), "cloud_cover": 0.50,
         "exposure": 0.80, "tint": (0.95, 0.95, 1.02), "sat": 1.0, "flatten": 0.55,
-        "glow": 1.0, "win": 1.6, "garage_gain": 5.0, "garage_fill": 0.24, "lamp": 1.0, "wet": 0.55, "bloom": 0.6,
+        "glow": 0.75, "win": 1.1, "garage_gain": 5.0, "garage_fill": 0.24, "lamp": 1.0, "wet": 0.55, "bloom": 0.45,
         "vignette": 0.30, "ambient": (0.012, 0.014, 0.026), "levels": (0.05, 0.86, 0.30), "even_pct": 15,
     },
     "daylight": {
@@ -129,6 +129,267 @@ def deshadow(rgb, mask, k):
     core = blur((1 + (core - 1) * smooth(1.08, 1.20, core)).astype(np.float32), 0.8)
     ratio = np.clip(np.maximum(ratio, core), 1, 2.5)
     return rgb * (1 + (ratio[..., None] - 1) * mask[..., None])
+
+
+def _line_response(lum, angles, w):
+    """細くまっすぐな暗い線らしさ（半分の解像度）と、向きの候補（度）。"""
+    k = max(3, int(w / 220) | 1)
+    closed = _vrank(_vrank(lum, k, np.maximum), k, np.minimum)
+    th = np.clip(closed - lum, 0, None)
+    hh, ww = lum.shape
+    small = np.asarray(Image.fromarray(th.astype(np.float32), "F").resize((ww // 2, hh // 2), Image.BOX))
+    L = max(9, int(w / 60) | 1)  # 線の方向に平均する（質感の点は消え、線だけが残る）
+    degs = np.arange(-85, 91, 5)
+    resp = []
+    for a in np.radians(degs):
+        acc = np.zeros_like(small)
+        for t in range(-(L // 2), L // 2 + 1):
+            acc += np.roll(np.roll(small, int(round(-t * np.sin(a))), 0), int(round(t * np.cos(a))), 1)
+        resp.append(acc / L)
+    resp = np.stack(resp)
+    ok = (degs >= angles[0]) & (degs <= angles[1])
+    return resp[ok].max(0) - np.median(resp, 0)
+
+
+def _fill_lines(rgb, sub, ms, lum, lines, gx, gy, W, box):
+    """line_shadows の fill：線ごとに、帯を縦にずらした所の画素で埋める。ずらす向きは、ほかの線の帯にかからない方。"""
+    y0, y1, x0, x1 = box
+    hb = 0.9 * W  # 帯の半分の幅（線と直角に）
+    bands = [np.abs(gx * np.sin(a) + gy * np.cos(a) - rho) for a, rho in lines]
+    for n_, (a, rho) in enumerate(lines):
+        sh = int(np.ceil(2 * (hb + 2) / max(abs(np.cos(a)), 0.2))) + 2  # 帯の縦の厚み＋少し
+        others = np.zeros_like(lum, bool)
+        for k_, b in enumerate(bands):
+            if k_ != n_:
+                others |= b <= hb + 2
+        band = np.clip((hb + 2 - bands[n_]) / 3, 0, 1) * ms
+        if band.max() <= 0:
+            continue
+        best = None
+        for dy in (sh, -sh):  # dy>0：上の画素を使う
+            src_band = np.roll(band, -dy, 0) > 0  # 使う画素の位置
+            bad = (src_band & others).sum() + (src_band & (np.roll(ms, -dy, 0) < 0.5)).sum()
+            bad += src_band[-dy:].sum() if dy > 0 else src_band[:-dy].sum()  # 範囲の外（反対側に回り込む所）
+            if best is None or bad < best[0]:
+                best = (bad, dy)
+        dy = best[1]
+        src = np.roll(sub, dy, 0)
+        Ls = src @ np.array([0.2126, 0.7152, 0.0722], np.float32) + 0.004
+        Lt = sub @ np.array([0.2126, 0.7152, 0.0722], np.float32) + 0.004
+        r = blur(Lt, 1.0) / blur(Ls, 2.0)
+        dk = Image.fromarray(smooth(0.98, 0.88, r).astype(np.float32), "F").filter(ImageFilter.MaxFilter(5))
+        m = band * blur(np.asarray(dk, np.float32), 1.0)
+        sub = sub * (1 - m[..., None]) + src * m[..., None]
+    rgb = rgb.copy()
+    rgb[y0:y1, x0:x1] = sub
+    return rgb
+
+
+def line_shadows(rgb, poly, angles, w, max_lines=10, fill=False):
+    """壁に落ちた電線の影を消す。影の線をまっすぐな線として見つけ（ハフ変換）、線に沿って
+    断面の暗さ（色ごと）を測り、その分だけ明るさを戻す。質感は割り算なので残る。
+    angles：消す線の向きの範囲（度。右上がりが正）。水平の目地や縦のリブ・サッシは範囲の外なので残る。
+    fill：縦のフィン・リブが並ぶ面用。線の帯を、すぐ上（または下）の同じ面の画素で埋める（影より暗くない所は触らない）。
+    縦にずらすだけなので、フィンの縁は動かない。"""
+    h = rgb.shape[0]
+    m = poly_mask((h, w), [poly], w * 0.002)
+    xs, ys = [q[0] * w for q in poly], [q[1] * h for q in poly]
+    x0, x1 = max(0, int(min(xs)) - 8), min(w, int(max(xs)) + 9)
+    y0, y1 = max(0, int(min(ys)) - 8), min(h, int(max(ys)) + 9)
+    sub = rgb[y0:y1, x0:x1]
+    ms = m[y0:y1, x0:x1]
+    lum = sub @ np.array([0.2126, 0.7152, 0.0722], np.float32) + 0.004
+    R = _line_response(lum, angles, w)
+    msm = np.asarray(Image.fromarray(ms.astype(np.float32), "F").resize(R.shape[::-1], Image.BOX))
+    yy, xx = np.nonzero((R > 0.03) & (msm > 0.99))
+    wt = R[yy, xx]
+    # ハフ変換：向き a（0.5度刻み）と原点からの距離 rho（半分の解像度で1px刻み）
+    degs = np.arange(angles[0], angles[1] + 0.01, 0.5)
+    diag = int(np.hypot(*R.shape)) + 2
+    acc = np.zeros((len(degs), 2 * diag), np.float32)
+    for i, a in enumerate(np.radians(degs)):
+        rho = np.round(xx * np.sin(a) + yy * np.cos(a)).astype(int) + diag
+        acc[i] = np.bincount(rho, wt, 2 * diag)
+    acc = blur(acc, 1.0)
+    lines = []
+    top = float(acc.max())
+    for _ in range(max_lines):
+        i, j = np.unravel_index(np.argmax(acc), acc.shape)
+        if acc[i, j] < max(0.15 * top, w * 0.0015):  # 弱い（短い・薄い）ものは線とみなさない（誤って拾っても、断面が暗くなければ何もしない）
+            break
+        lines.append((np.radians(degs[i]), (j - diag) * 2.0))
+        acc[max(0, i - 10):i + 11, max(0, j - 12):j + 13] = 0  # 同じ影を少し違う向きで二重に拾わない
+    if not lines:
+        return rgb
+    gy, gx = np.mgrid[0:y1 - y0, 0:x1 - x0].astype(np.float32)
+    W = max(4.0, w / 240)  # 影の半分の幅の上限（px）
+    D = int(np.ceil(2.6 * W))
+    lvl = blur(lum, w / 150)
+    inside = np.nonzero(ms > 0.99)
+    X, Y, V = gx[inside], gy[inside], (lum / lvl)[inside]
+    for n_, (a, rho) in enumerate(lines):  # 向きと位置を、線の芯がいちばん暗くなる所に合わせ直す
+        best = None
+        for da in np.radians(np.arange(-3, 3.01, 0.25)):
+            aa = a + da
+            dist = X * np.sin(aa) + Y * np.cos(aa) - rho
+            band = np.abs(dist) < 9
+            db_, vb = dist[band], V[band]
+            for dr in np.arange(-8, 8.01, 0.5):
+                on = np.abs(db_ - dr) < 0.7
+                if on.sum() < 20:
+                    continue
+                v = float(vb[on].mean())
+                if best is None or v < best[0]:
+                    best = (v, aa, rho + dr)
+        if best:
+            lines[n_] = (best[1], best[2])
+    if fill:
+        return _fill_lines(rgb, sub, ms, lum, lines, gx, gy, W, (y0, y1, x0, x1))
+    # 窓など広く暗い所は測らず、明るくもしない。細い影の芯は縦の閉じ処理で明るくなるので区別できる
+    k = max(3, int(w / 220) | 1)
+    wall = smooth(0.45, 0.65, _vrank(_vrank(lum, k, np.maximum), k, np.minimum) / lvl)
+    for a, rho in lines:
+        for _pass in range(2):  # 2回目は、1回目で残ったうすい芯を測り直して消す
+            n = np.array([np.sin(a), np.cos(a)], np.float32)
+            d = gx * n[0] + gy * n[1] - rho
+            s = gx * np.cos(a) - gy * np.sin(a)
+            sel = (np.abs(d) <= D) & (ms > 0.5)
+            if not sel.any():
+                continue
+            sb_size = max(6.0, w / 300)
+            s0 = s[sel].min()
+            sb = ((s[sel] - s0) / sb_size).astype(int)
+            nb, nd = sb.max() + 1, 2 * D + 1
+            dd = np.arange(nd) - D
+            good = wall[sel]
+            fs = np.clip((s[sel] - s0) / sb_size - 0.5, 0, nb - 1.001)
+            # 写真のゆがみや柱の出で、影は少し曲がり・ずれる：区間ごとに芯（いちばん暗い所）の位置を測ってそろえる
+            ker5 = np.ones(5, np.float32)
+            i_ = sb * nd + np.round(d[sel]).astype(int) + D
+            c0 = np.apply_along_axis(lambda v: np.convolve(v, ker5, "same"), 0, np.bincount(i_, good, nb * nd).reshape(nb, nd))
+            l0 = np.apply_along_axis(lambda v: np.convolve(v, ker5, "same"), 0,
+                                     np.bincount(i_, (sub[sel] @ np.array([0.2126, 0.7152, 0.0722], np.float32)) * good,
+                                                 nb * nd).reshape(nb, nd))
+            prof = np.where((np.abs(dd) <= W)[None] & (c0 > 6), l0 / np.maximum(c0, 1e-3), np.inf)
+            off = np.where(np.isfinite(prof.min(1)), np.argmin(prof, 1) - D, 0).astype(np.float32)
+            off = np.array([np.median(off[max(0, i - 2):i + 3]) for i in range(nb)], np.float32)
+            da = d[sel] - np.interp(fs, np.arange(nb), off)
+            db = np.clip(np.round(da).astype(int) + D, 0, nd - 1)
+            idx = sb * nd + db
+            cnt = np.bincount(idx, good, nb * nd).reshape(nb, nd)
+            mean = np.stack([np.bincount(idx, sub[sel][:, c] * good, nb * nd).reshape(nb, nd) for c in range(3)], -1)
+            ker = np.ones(7, np.float32)  # 線に沿ってならす
+            cs = np.apply_along_axis(lambda v: np.convolve(v, ker, "same"), 0, cnt)
+            mean = np.stack([np.apply_along_axis(lambda v: np.convolve(v, ker, "same"), 0, mean[..., c]) for c in range(3)], -1)
+            mean = mean / np.maximum(cs, 1e-3)[..., None]
+            side = (np.abs(dd) >= 1.3 * W)
+            refs = []
+            for sd in (dd <= -1.3 * W, dd >= 1.3 * W):  # 両側の明るさ（片側ずつ。間は直線でつなぐので、明るさの傾きを影と取り違えない）
+                c_ = cs[:, sd].sum(1)
+                refs.append(((mean[:, sd] * cs[:, sd, None]).sum(1) / np.maximum(c_, 1e-3)[:, None], c_))
+            (rn, cn), (rp, cp) = refs
+            rn = np.where((cn > 12)[:, None], rn, rp)
+            rp = np.where((cp > 12)[:, None], rp, rn)
+            f = np.clip((dd + 1.3 * W) / (2.6 * W), 0, 1)[None, :, None]
+            ref = rn[:, None] * (1 - f) + rp[:, None] * f
+            ratio = np.clip(mean / np.maximum(ref, 1e-4), 0.15, 1.0)
+            ratio[:, side] = 1.0
+            ratio = np.where(cs[..., None] > 12, ratio, 1.0)
+            # 影が本当にある所だけ直す（芯が両側よりはっきり暗い所）。影の無い所の質感のゆらぎで明るくしない
+            core = ratio[:, np.abs(dd) <= W].mean(-1).min(1)
+            pw = smooth(0.97, 0.91, core)
+            if (pw > 0.5).mean() < 0.3:  # 線のごく一部しか暗くない：影の縁や質感を拾った線なので使わない
+                continue
+            ratio = 1 - (1 - ratio) * pw[:, None, None]
+            pw_s = lambda f_, pw=pw: np.interp(f_, np.arange(nb), pw)  # noqa: E731
+            # 画素ごとに、線に沿った位置と線からの距離で、暗さの比を読む
+            fd = np.clip(da + D, 0, nd - 1.001)
+            i0, j0 = fs.astype(int), fd.astype(int)
+            i1, j1 = np.minimum(i0 + 1, nb - 1), np.minimum(j0 + 1, nd - 1)
+            ti, tj = (fs - i0)[:, None], (fd - j0)[:, None]
+            rr = (ratio[i0, j0] * (1 - ti) * (1 - tj) + ratio[i1, j0] * ti * (1 - tj)
+                  + ratio[i0, j1] * (1 - ti) * tj + ratio[i1, j1] * ti * tj)
+            sub[sel] = sub[sel] * (1 + (1 / rr - 1) * (ms[sel] * wall[sel])[:, None])
+            # 残った細い芯：芯の画素を、線と直角に数px離れた両側の明るさにそろえる（両側の明るさが違う所＝物の縁は触らない）
+            on = np.abs(da) <= 2.5
+            if on.any():
+                py, px = np.nonzero(sel)
+                py, px = py[on], px[on]
+                sh = max(4.0, W * 0.45)
+                wts3 = np.array([0.2126, 0.7152, 0.0722], np.float32)
+                Ls = blur(sub @ wts3, 0.6) + 0.004
+                hh_, ww_ = Ls.shape
+
+                def at(oy, ox):
+                    return Ls[np.clip(np.round(py + oy).astype(int), 0, hh_ - 1), np.clip(np.round(px + ox).astype(int), 0, ww_ - 1)]
+                l1, l2 = at(sh * n[1], sh * n[0]), at(-sh * n[1], -sh * n[0])
+                ref2 = 0.5 * (l1 + l2)
+                same = smooth(1.35, 1.15, np.maximum(l1, l2) / np.minimum(l1, l2))
+                g2 = np.clip(ref2 / Ls[py, px], 1.0, 3.0)
+                g2 = 1 + (g2 - 1) * smooth(1.04, 1.12, g2) * same * pw_s(fs[on]) * wall[py, px] * ms[py, px]
+                sub[py, px] = sub[py, px] * g2[:, None]
+    rgb[y0:y1, x0:x1] = sub
+    return rgb
+
+
+def clean_ground(rgb, poly, w, marks=()):
+    """道路の汚れ（しみ・補修の跡・落ち葉・ひび）と日なた・日かげ（電線・電柱の影）をならし、
+    均一できれいなアスファルトにする。細かな粒は元の写真のものを使う。
+    marks は白線の帯（その中の白線だけを残し、かかった影の分だけ明るさをそろえる）。縁石・側溝は poly の外に置く。"""
+    h = rgb.shape[0]
+    m = poly_mask((h, w), [poly], w * 0.002)
+    xs, ys = [q[0] * w for q in poly], [q[1] * h for q in poly]
+    pad = int(w * 0.03)
+    x0, x1 = max(0, int(min(xs)) - pad), min(w, int(max(xs)) + pad)
+    y0, y1 = max(0, int(min(ys)) - pad), min(h, int(max(ys)) + pad)
+    sub, ms = rgb[y0:y1, x0:x1], m[y0:y1, x0:x1]
+    wts = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    Y = sub @ wts + 0.004
+    keep = np.zeros_like(Y)
+    if marks:
+        # 白線：線の向き（横向きに近い）に沿って平均し、上下の両側より明るい所。粒のざらつきに負けない
+        band = poly_mask((h, w), list(marks), w * 0.002)[y0:y1, x0:x1]
+        Yb = blur(Y, 1.5)
+        hi = np.zeros_like(Y)
+        L = max(5, int(w * 0.005))
+        for deg in (-30, -15, 0, 15, 30):
+            dx, dy = np.cos(np.radians(deg)), np.sin(np.radians(deg))
+            Yd = np.zeros_like(Yb)
+            for t in range(-L, L + 1):
+                Yd += np.roll(np.roll(Yb, int(round(t * dy)), 0), int(round(t * dx)), 1)
+            Yd /= 2 * L + 1
+            for o in (int(w * 0.0075), int(w * 0.015)):
+                up = np.pad(Yd, ((o, 0), (0, 0)), mode="edge")[:-o]
+                dn = np.pad(Yd, ((0, o), (0, 0)), mode="edge")[o:]
+                hi = np.maximum(hi, np.minimum(Yd / up, Yd / dn))
+        keep = Image.fromarray((smooth(1.08, 1.2, hi) * band).astype(np.float32), "F").filter(ImageFilter.MaxFilter(5))
+        keep = np.clip(blur(np.asarray(keep, np.float32), 1.5), 0, 1) * band
+    asp = (1 - keep) * (ms > 0.5)
+    # アスファルトの明るさ（縁を保つ）：白線は周りのアスファルトで埋めてから、中央値でならす
+    fill = blur(Y * asp, w * 0.004) / (blur(asp, w * 0.004) + 1e-4)
+    Yf = np.where(keep > 0.3, fill, Y)
+    u8 = Image.fromarray((np.clip(Yf / 1.2, 0, 1) * 255).astype(np.uint8))
+    lvl = blur(np.asarray(u8.filter(ImageFilter.MedianFilter(9)), np.float32) / 255 * 1.2 + 0.004, 1.0)
+    sel = asp > 0.5
+    if sel.sum() < 100:
+        return rgb
+    target = float(np.percentile(lvl[sel], 60))
+    sunny = sel & (lvl > np.median(lvl[sel]))
+    col = np.array([np.median((sub[..., c] / Y)[sunny]) for c in range(3)], np.float32)
+    col = col / (col @ wts)  # アスファルトの色（明るさ1）
+    # 粒：明るさとの比。影の縁のずれ（にじみ）や日かげの雑音で粒が強い所は、日なたの強さまで弱める
+    g = np.log(Y / lvl)
+    s = np.sqrt(blur(g * g, w * 0.004))
+    s_ref = float(np.median(s[sunny]))
+    g = g * np.minimum(1.0, s_ref / np.maximum(s, 1e-4))
+    grain = np.exp(np.clip(g, -0.18, 0.22) * 0.75)
+    asphalt = (target * grain)[..., None] * col  # 色は一様に（日かげの青みを残さない）
+    na = blur(asp, w * 0.006)
+    shade = np.where(na > 0.05, blur(lvl * asp, w * 0.006) / np.maximum(na, 1e-4), target)  # 白線にかかった影も同じだけ戻す
+    lines = sub * np.clip(target / np.maximum(shade, 1e-3), 0.5, 3.0)[..., None]
+    res = asphalt * (1 - keep[..., None]) + lines * keep[..., None]
+    rgb[y0:y1, x0:x1] = sub * (1 - ms[..., None]) + np.clip(res, 0, 1) * ms[..., None]
+    return rgb
 
 
 def road_flatten(L, mask, w):
@@ -239,7 +500,14 @@ def clean(rgb, cfg):
             xs = 2 * x1 - 1 - xs
         fill = rgb[np.clip(ys, 0, h - 1), np.clip(xs, 0, w - 1)]
         m = poly_mask((h, w), [poly], w * 0.0012)[y0:y1, x0:x1, None]
+        if item.get("dark_only"):  # 影だけを埋める：写す先より明るい物（影にかかった小枝など）は元のまま
+            wts = np.array([0.2126, 0.7152, 0.0722], np.float32)
+            r = blur(rgb[y0:y1, x0:x1] @ wts + 0.004, 1.0) / blur(fill @ wts + 0.004, 2.0)
+            dk = Image.fromarray(smooth(0.95, 0.86, r).astype(np.float32), "F").filter(ImageFilter.MaxFilter(5))
+            m = m * blur(np.asarray(dk, np.float32), 1.0)[..., None]
         rgb[y0:y1, x0:x1] = rgb[y0:y1, x0:x1] * (1 - m) + fill * m
+    for item in cfg.get("ground_clean", []):  # 道路の汚れと影をならす（白線の帯 marks は残す）
+        rgb = clean_ground(rgb, item["poly"], w, item.get("marks", ()))
     for poly in cfg.get("privacy", []):
         m = poly_mask((h, w), [poly], w * 0.002)[..., None]
         rgb = rgb * (1 - m) + blur(rgb, w * 0.005) * m
@@ -383,6 +651,8 @@ def point_light(h, w, x, y, rad, power, color, squash=1.0):
 def grade(img, cfg, look, seed=7, stage=(), frame=True):
     rgb = clean(np.asarray(img, np.float32) / 255, cfg)
     h, w = rgb.shape[:2]
+    for item in cfg.get("shadow_lines", []):  # 壁に落ちた電線の影の線
+        rgb = np.clip(line_shadows(rgb, item["poly"], item["angles"], w, fill=item.get("fill", False)), 0, 1)
     if frame:  # CGの仕上げ：写真の細かなざらつき・汚れをならす（縁と素材の凹凸は残す）
         r, k = max(1, int(w / 1200)), cfg.get("smooth", 0.65)
         g = np.stack([guided(rgb[..., c], r, 0.0012) for c in range(3)], -1)

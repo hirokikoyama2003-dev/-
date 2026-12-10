@@ -5,13 +5,14 @@ grade.py の --with foliage,car から呼ぶ。設定は presets.json の photos
   camera  写真のカメラ。35mm換算の焦点距離と、ガレージの角（世界座標と画面の比率）、消失点から位置と向きを解く
           世界座標：ガレージの開口の左下が原点、開口に沿って右が x、上が y、奥が z（単位 m）
   garage  ガレージの内法 [幅, 天井高, 奥行]、開口の高さ、天井のスポットの位置と向き、壁・床の色
-  cars    車の一覧：車種（CAR_MODELS の gt＝低いスポーツカー / suv＝高級SUV）、中心の x・z、向き（yaw 度。
+  cars    車の一覧：車種（CAR_MODELS の gt＝低いスポーツカー / suv＝高級SUV は無ブランド。権利を確認した物件だけ
+          911＝ポルシェ911 / q8＝アウディQ8 の実在車種）、中心の x・z、向き（yaw 度。
           0 で鼻先が通り側）、塗装の色（線形）と金属感、ブレーキキャリパーの色
   trees   葉を付ける木：樹冠の輪郭（画面の比率）、日の向き、壁に落ちる影のずれ
 ガレージの開口の内側は、解いた寸法の箱（壁・床・天井）として描き直す：天井のスポットの光だまり、
 開口からの外光、入隅の陰、車の影、磨いた床への車の映り込み、照明のレールと灯具。
 車はメッシュを持たない。丸めた箱や円柱を組み合わせた距離関数をレイマーチングで描き、
-箱の照明と開口の外の明るさ（加工中の画像から測る）を映り込みと陰影に使う。特定の車種の意匠は写さない。
+箱の照明と開口の外の明るさ（加工中の画像から測る）を映り込みと陰影に使う。実在車種の意匠は、ユーザーが権利を確認した物件でだけ使う。
 """
 import numpy as np
 from PIL import Image, ImageDraw
@@ -88,7 +89,8 @@ def solve_camera(w, h, spec):
 
 # ---------- 車の形（距離関数）。局所座標：x 横・y 上・z 前、原点は接地面の中心 ----------
 
-# 車種ごとの寸法と形（m）。特定の車種の意匠は写さない。エンブレム・ナンバーの文字は付けない
+# 車種ごとの寸法と形（m）。gt・suv は無ブランドの汎用形。911・q8 は実在車種（ポルシェ911〈992〉・アウディQ8）の
+# 形と顔つき（エンブレムを含む）を写す：ユーザーが意匠・商標の権利を確認した物件だけで使う。ナンバーの文字は付けない
 CAR_MODELS = {
     # 高級SUV：高い腰、太いCピラー、後ろへ下がる屋根
     "suv": dict(L=4.72, W=1.94, H=1.62, wb=2.86, track=1.66, wr=0.39, rim=0.29, tire_w=0.26,
@@ -104,6 +106,26 @@ CAR_MODELS = {
                ws_z=0.40, k_ws=2.3, back_z=1.95, k_back=2.4, roof_drop=0.04, roof_z0=0.5,
                cab_belt=0.72, cab_roof=0.44, mirror=(0.88, 0.16), b_pillar=False, clad=0.19, frame=0.03,
                hl=(0.40, 0.45, 0.56, 0.88), grille=(0.16, 0.31, 0.40, 0.48), intake=(0.15, 0.40, 0.86), metal=1.0),
+    # ポルシェ911（992）：低いボンネットより高く盛り上がる前のフェンダーと、そこに載る楕円のヘッドライト（4点のDRL）、
+    # 上のグリルの無い顔、下の3つの空気取り入れ口、なだらかに尾まで下がるファストバック、張り出した後ろの腰
+    "911": dict(L=4.52, W=1.85, H=1.30, wb=2.45, track=1.58, wr=0.35, rim=0.27, tire_w=0.27,
+                bot=0.13, ground=0.11, hood_f=0.54, hood_c=0.80, cowl=0.30, belt=0.84, deck=0.96,
+                fender=0.11, haunch=0.09, nose_lean=0.26, plan_r=0.46, shoulder=0.62, tuck_lo=0.05, tuck_hi=0.08,
+                ws_z=0.30, k_ws=2.25, back_z=2.08, k_back=3.2, roof_drop=0.0, roof_z0=-0.45,
+                cab_belt=0.70, cab_roof=0.50, mirror=(0.90, 0.16), b_pillar=False, clad=0.17, frame=0.03,
+                hl=(0, 0, 0, 0), grille=(0, 0, 0, 0), intake=(0, 0, 0), metal=1.0, style="911", scoop=False,
+                hl_oval=(0.655, 0.585, 0.125, 0.105)),
+    # アウディQ8：大きな八角形のシングルフレームグリル（縦の桟と枠、上に4つの輪）、細い鋭いヘッドライト、
+    # 角の大きな空気取り入れ口、クーペのように下がる屋根、張り出したタイヤの上（quattro ブリスター）
+    "q8": dict(L=4.99, W=1.995, H=1.705, wb=2.995, track=1.68, wr=0.39, rim=0.29, tire_w=0.285,
+               bot=0.30, ground=0.20, hood_f=0.97, hood_c=1.08, cowl=0.90, belt=1.10, deck=1.05,
+               fender=0.035, haunch=0.04, nose_lean=0.28, plan_r=0.44, shoulder=0.90, tuck_lo=0.10, tuck_hi=0.14,
+               ws_z=0.92, k_ws=1.95, back_z=2.32, k_back=1.0, roof_drop=0.30, roof_z0=-0.2,
+               cab_belt=0.86, cab_roof=0.62, mirror=(1.14, 0.74), b_pillar=True, clad=0.30, frame=0.045,
+               hl=(0, 0, 0, 0), grille=(0, 0, 0, 0), intake=(0, 0, 0), metal=0.25, style="q8", arch_trim=False, scoop=False,
+               grille_poly=[(0.0, 0.935), (0.37, 0.935), (0.47, 0.84), (0.47, 0.56), (0.37, 0.41), (0.0, 0.41)],
+               hl_poly=[(0.50, 0.905), (0.94, 0.935), (0.95, 0.895), (0.54, 0.835)],
+               intake_poly=[(0.60, 0.66), (0.90, 0.70), (0.93, 0.30), (0.64, 0.27), (0.56, 0.36)]),
 }
 
 
@@ -183,6 +205,11 @@ def car_parts(p, M):
     kb = M["k_back"]
     back = ((-z - M["back_z"]) + (y - M["belt"]) * kb) / np.sqrt(1 + kb * kb)
     roof = (y - (H - M["roof_drop"] * np.clip((-z - M["roof_z0"]) / 1.6, 0, 1) ** 1.3)) + 0.04 * np.clip(ax / 0.7, 0, 1) ** 2
+    if M.get("style") == "911":  # 屋根からテールまで切れ目なく下がる一つの弧（ファストバック）
+        zp = M["roof_z0"]
+        arc = H - (H - M["deck"] + 0.02) * np.clip((zp - z) / (M["back_z"] + zp), 0, 1) ** 1.7
+        roof = np.maximum(roof, y - arc + 0.09 * np.clip(ax / 0.55, 0, 1) ** 2)  # 屋根の断面も丸く
+        back = np.full_like(back, -1.0)
     cab = np.maximum.reduce([cab, side, wind, back, roof])
     shell = _smin(body, cab, 0.05)
     for zw in (M["wb"] / 2, -M["wb"] / 2):  # タイヤハウス
@@ -198,8 +225,85 @@ def car_parts(p, M):
     return shell, wheels
 
 
+def _poly_in(u, v, pts):
+    """凸多角形の内側への距離（正が内側）。pts は右半分（u＝|x| ≥ 0）の頂点。中心線上の辺は境界にしない。"""
+    pts = np.asarray(pts, float)
+    cx, cy = pts.mean(0)
+    d = np.full(np.shape(u), np.inf)
+    for (xa, ya), (xb, yb) in zip(pts, np.roll(pts, -1, 0)):
+        ex, ey = xb - xa, yb - ya
+        ln = np.hypot(ex, ey)
+        if ln < 1e-9 or (abs(xa) < 1e-9 and abs(xb) < 1e-9):
+            continue
+        nx, ny = -ey / ln, ex / ln
+        if nx * (cx - xa) + ny * (cy - ya) < 0:
+            nx, ny = -nx, -ny
+        d = np.minimum(d, nx * (u - xa) + ny * (v - ya))
+    return d
+
+
+def _front_911(m, p, n, body, M):
+    """ポルシェ911の顔：楕円のヘッドライトと4点のDRL、下の3つの空気取り入れ口と細い灯火、ボンネットのクレスト。"""
+    L = M["L"]
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    ax = np.abs(x)
+    near = body & (z > L / 2 - 0.80)
+    hx, hy, rx, ry = M["hl_oval"]
+    u, v = (ax - hx) / rx, (y - hy) / ry
+    e = np.sqrt(u * u + v * v)
+    lamp = near & (n[:, 2] > 0.05) & (e < 1.0)
+    m[near & (n[:, 2] > 0.05) & (e >= 1.0) & (e < 1.10)] = 2  # ライトの縁
+    m[lamp] = 4
+    ang = np.arctan2(v, u)
+    m[lamp & (e > 0.50) & (e < 0.72) & (np.abs(np.sin(2 * ang)) > 0.72)] = 9  # 4点のDRL
+    m[lamp & (e < 0.30)] = 6  # 中のレンズ
+    fr = body & (z > L / 2 - 0.60) & (n[:, 2] > 0.25)
+    m[fr & (ax < 0.33) & (y > M["bot"] + 0.05) & (y < M["bot"] + 0.17)] = 3  # 中央の取り入れ口
+    top_i = M["bot"] + 0.27 - (ax - 0.44) * 0.10
+    side = fr & (ax > 0.44) & (ax < 0.83) & (y > M["bot"] + 0.04) & (y < top_i)
+    m[side] = 3
+    m[side & (np.abs(y - (M["bot"] + 0.14)) < 0.012)] = 2  # 横の桟
+    m[fr & (ax > 0.47) & (ax < 0.80) & (np.abs(y - top_i - 0.025) < 0.008)] = 9  # 取り入れ口の上の細い灯火
+    # ボンネットの先のクレスト（盾形の小さな金色）
+    zc = L / 2 - M["nose_lean"] - 0.07
+    t = np.clip((z - (zc - 0.035)) / 0.075, 0, 1)  # 0：後ろ（上の辺）〜1：前（下の先）
+    crest = body & (n[:, 1] > 0.5) & (np.abs(z - zc) < 0.040) & (ax < 0.033 * (1 - 0.55 * t ** 2))
+    m[crest] = 11
+
+
+def _front_q8(m, p, n, body, M):
+    """アウディQ8の顔：八角形のシングルフレームグリル（枠・縦の桟・4つの輪）、細いヘッドライト、角の取り入れ口。"""
+    L = M["L"]
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    ax = np.abs(x)
+    fr = body & (z > L / 2 - 0.70) & (n[:, 2] > 0.20)
+    gd = _poly_in(ax, y, M["grille_poly"])
+    g = fr & (gd > 0)
+    m[g] = 3
+    m[g & (gd > 0.03) & (np.abs(np.mod(x + 0.03, 0.062) - 0.031) < 0.0065)] = 12  # 縦の桟
+    m[g & (gd < 0.024)] = 12  # 枠
+    gtop = max(q[1] for q in M["grille_poly"])
+    yc = gtop - 0.085
+    rings = np.zeros(len(p), bool)
+    for xc in (-0.093, -0.031, 0.031, 0.093):
+        rings |= np.abs(np.hypot(x - xc, y - yc) - 0.044) < 0.0065
+    m[g & rings] = 6
+    hd = _poly_in(ax, y, M["hl_poly"])
+    hl = body & (z > L / 2 - 0.80) & (n[:, 2] > 0.05) & (hd > 0)
+    m[body & (z > L / 2 - 0.80) & (n[:, 2] > 0.05) & (hd <= 0) & (hd > -0.010)] = 2
+    m[hl] = 4
+    # DRL：下の縁に沿った細い光の線（区切りのある）
+    m[hl & (hd < 0.014) & (np.mod(ax, 0.034) < 0.026) & (y < 0.90)] = 9
+    idd = _poly_in(ax, y, M["intake_poly"])
+    it = fr & (idd > 0)
+    m[it] = 3
+    m[it & (np.abs(y - 0.48 - (ax - 0.6) * 0.1) < 0.016)] = 12  # 横のブレード
+    m[fr & (ax < 0.40) & (y > M["bot"] - 0.04) & (y < M["bot"] + 0.03)] = 12  # 下のアンダーガード（銀）
+
+
 def car_materials(p, n, is_wheel, M):
-    """0 塗装 / 1 ガラス / 2 黒い樹脂 / 3 グリル / 4 ヘッドライト / 5 テールランプ / 6 メッキ / 7 タイヤ / 8 ホイール / 9 LED / 10 奥まった黒"""
+    """0 塗装 / 1 ガラス / 2 黒い樹脂 / 3 グリル / 4 ヘッドライト / 5 テールランプ / 6 メッキ / 7 タイヤ / 8 ホイール / 9 LED /
+    10 奥まった黒 / 11 金色のエンブレム / 12 つや消しの銀"""
     L, W = M["L"], M["W"]
     x, y, z = p[:, 0], p[:, 1], p[:, 2]
     ax = np.abs(x)
@@ -221,30 +325,39 @@ def car_materials(p, n, is_wheel, M):
     m[dlo(-M["frame"])] = 2  # ガラスのまわりの黒い縁
     m[dlo(0.0)] = 1
     m[body & (y < M["clad"])] = 2
-    if M["clad"] > 0.3:  # SUV：タイヤまわりの黒い縁
+    style = M.get("style")
+    if M.get("arch_trim", M["clad"] > 0.3):  # SUV：タイヤまわりの黒い縁
         arch = np.zeros(len(p), bool)
         for zw in (M["wb"] / 2, -M["wb"] / 2):
             arch |= np.hypot(z - zw, y - M["wr"]) < M["wr"] + 0.14
         m[body & arch & (ax > W / 2 - 0.15) & (y < M["belt"] - 0.05)] = 2
-    else:  # スポーツカー：ドアの後ろの、えぐれた空気取り入れ口
+    if M.get("scoop", M["clad"] <= 0.3):  # スポーツカー：ドアの後ろの、えぐれた空気取り入れ口
         m[body & (n[:, 0] ** 2 > 0.4) & (z > -1.02 + (y - 0.3) * 0.9) & (z < -0.62 + (y - 0.3) * 0.25)
           & (y > 0.32) & (y < 0.60)] = 10
-    front = body & (z > L / 2 - 0.45) & (n[:, 2] > 0.25)
-    g0, g1, gb, gt = M["grille"]
-    gw = gb + (gt - gb) * np.clip((y - g0) / (g1 - g0), 0, 1)
-    m[front & (ax < gw + 0.02) & (y > g0 - 0.015) & (y < g1 + 0.015) & (M["clad"] > 0.3)] = 6  # SUV のグリル枠
-    m[front & (ax < gw) & (y > g0) & (y < g1)] = 3
-    i0, i1, ix = M["intake"]
-    if ix > 0:
-        m[front & (ax > gw + 0.06) & (ax < ix) & (y > i0) & (y < i1)] = 3
-    h0, h1, hx0, hx1 = M["hl"]
-    slope = (ax - hx0) * 0.07
-    m[front & (ax > hx0) & (ax < hx1) & (y > h0 + slope) & (y < h1 + slope * 0.8)] = 4
-    m[front & (ax > hx0 + 0.02) & (ax < hx1 - 0.03) & (y > h1 + slope * 0.8 - 0.016) & (y < h1 + slope * 0.8 - 0.002)] = 9
+    if style == "911":
+        _front_911(m, p, n, body, M)
+    elif style == "q8":
+        _front_q8(m, p, n, body, M)
+    else:  # 汎用の顔：グリル・取り入れ口・ヘッドライト
+        front = body & (z > L / 2 - 0.45) & (n[:, 2] > 0.25)
+        g0, g1, gb, gt = M["grille"]
+        gw = gb + (gt - gb) * np.clip((y - g0) / (g1 - g0), 0, 1)
+        m[front & (ax < gw + 0.02) & (y > g0 - 0.015) & (y < g1 + 0.015) & (M["clad"] > 0.3)] = 6  # SUV のグリル枠
+        m[front & (ax < gw) & (y > g0) & (y < g1)] = 3
+        i0, i1, ix = M["intake"]
+        if ix > 0:
+            m[front & (ax > gw + 0.06) & (ax < ix) & (y > i0) & (y < i1)] = 3
+        h0, h1, hx0, hx1 = M["hl"]
+        slope = (ax - hx0) * 0.07
+        m[front & (ax > hx0) & (ax < hx1) & (y > h0 + slope) & (y < h1 + slope * 0.8)] = 4
+        m[front & (ax > hx0 + 0.02) & (ax < hx1 - 0.03) & (y > h1 + slope * 0.8 - 0.016) & (y < h1 + slope * 0.8 - 0.002)] = 9
     rear = body & (z < -L / 2 + 0.30) & (n[:, 2] < -0.30)
-    m[rear & (ax > 0.40) & (y > M["deck"] - 0.13) & (y < M["deck"] - 0.03)] = 5
-    m[rear & (ax <= 0.40) & (np.abs(y - M["deck"] + 0.07) < 0.015)] = 5
-    if M["clad"] > 0.3:
+    if style:  # 端から端までつながる細いテールランプ
+        m[rear & (ax < W / 2 - 0.08) & (np.abs(y - M["deck"] + 0.08) < 0.022)] = 5
+    else:
+        m[rear & (ax > 0.40) & (y > M["deck"] - 0.13) & (y < M["deck"] - 0.03)] = 5
+        m[rear & (ax <= 0.40) & (np.abs(y - M["deck"] + 0.07) < 0.015)] = 5
+    if M["clad"] > 0.3 and not style:
         m[body & (np.abs(y - M["belt"]) < 0.012) & (n[:, 0] ** 2 > 0.4)] = 6
     seam = body & (m == 0) & (y > M["clad"] + 0.02) & (y < M["belt"] - 0.01) & (n[:, 0] ** 2 > 0.5) & (
         (np.abs(z - (M["ws_z"] - 0.10)) < 0.005) | (np.abs(z + 0.45) < 0.005) | (np.abs(z + 1.55) < 0.005) * M["b_pillar"])
@@ -575,6 +688,11 @@ def shade_cars(cars, gar, P, d):
         c[m8] = np.where(spoke[:, None], rimc, disc)
         m9 = mat == 9
         c[m9] = np.array([0.95, 0.97, 1.0]) * car.drl
+        m11 = mat == 11  # 金色のクレスト
+        gold = np.array([0.62, 0.42, 0.12], np.float32)
+        c[m11] = gold * (amb[m11] * 0.15 + env_r[m11] * 0.7 + sb[m11] * 0.6)
+        m12 = mat == 12  # つや消しの銀（グリルの枠・桟、アンダーガード）
+        c[m12] = 0.05 * amb[m12] + (env_r[m12] * 0.32 + sb[m12] * 0.25)
         col[sel] = c
     return col
 
