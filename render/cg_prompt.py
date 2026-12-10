@@ -175,9 +175,8 @@ def build_prompt(d, r):
 
 
 def notice(d, mode, options):
-    if mode == "scene":
-        return SCENE_NOTICE
-    return "。".join([PHOTO_NOTICE] + [d["options"][o]["notice"] for o in options])
+    """右下の注記。写真加工は演出（植栽・車）や電柱・電線の消去があっても「街並み完成CG」だけ（ユーザーの指定）。"""
+    return SCENE_NOTICE if mode == "scene" else PHOTO_NOTICE
 
 
 def describe(d, r):

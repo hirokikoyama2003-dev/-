@@ -110,22 +110,23 @@ CAR_MODELS = {
     # 上のグリルの無い顔、下の3つの空気取り入れ口、なだらかに尾まで下がるファストバック、張り出した後ろの腰
     "911": dict(L=4.52, W=1.85, H=1.30, wb=2.45, track=1.58, wr=0.35, rim=0.27, tire_w=0.27,
                 bot=0.13, ground=0.11, hood_f=0.54, hood_c=0.80, cowl=0.30, belt=0.84, deck=0.96,
-                fender=0.095, haunch=0.09, nose_lean=0.26, plan_r=0.46, shoulder=0.62, tuck_lo=0.05, tuck_hi=0.08,
+                fender=0.095, haunch=0.09, nose_lean=0.26, plan_r=0.46, shoulder=0.62, tuck_lo=0.09, tuck_hi=0.08,
                 ws_z=0.30, k_ws=2.25, back_z=2.08, k_back=3.2, roof_drop=0.0, roof_z0=-0.45,
                 cab_belt=0.70, cab_roof=0.50, mirror=(0.90, 0.16), b_pillar=False, clad=0.17, frame=0.03,
                 hl=(0, 0, 0, 0), grille=(0, 0, 0, 0), intake=(0, 0, 0), metal=1.0, style="911", scoop=False,
-                hl_oval=(0.655, 0.585, 0.125, 0.105), tail_lean=0.24, tail_h=0.42, hood_seam=(0.50, 0.40)),
+                hl_oval=(0.655, 0.585, 0.125, 0.105), tail_lean=0.24, tail_h=0.42, hood_seam=(0.50, 0.40), nose_round=0.34, blister=(0.03, 0.06), wheel="twin"),
     # アウディQ8：大きな八角形のシングルフレームグリル（縦の桟と枠、上に4つの輪）、細い鋭いヘッドライト、
     # 角の大きな空気取り入れ口、クーペのように下がる屋根、張り出したタイヤの上（quattro ブリスター）
     "q8": dict(L=4.99, W=1.995, H=1.705, wb=2.995, track=1.68, wr=0.39, rim=0.29, tire_w=0.285,
                bot=0.30, ground=0.20, hood_f=0.97, hood_c=1.08, cowl=0.90, belt=1.10, deck=1.05,
                fender=0.035, haunch=0.04, nose_lean=0.28, plan_r=0.44, shoulder=0.90, tuck_lo=0.10, tuck_hi=0.14,
                ws_z=0.92, k_ws=1.95, back_z=2.32, k_back=1.0, roof_drop=0.30, roof_z0=-0.2,
-               cab_belt=0.86, cab_roof=0.62, mirror=(1.14, 0.74), b_pillar=True, clad=0.30, frame=0.045,
+               cab_belt=0.84, cab_roof=0.56, mirror=(1.14, 0.74), b_pillar=True, clad=0.30, frame=0.045,
                hl=(0, 0, 0, 0), grille=(0, 0, 0, 0), intake=(0, 0, 0), metal=0.25, style="q8", arch_trim=False, scoop=False,
                grille_poly=[(0.0, 0.935), (0.37, 0.935), (0.47, 0.84), (0.47, 0.56), (0.37, 0.41), (0.0, 0.41)],
                hl_poly=[(0.50, 0.905), (0.94, 0.935), (0.95, 0.895), (0.54, 0.835)],
-               intake_poly=[(0.60, 0.66), (0.90, 0.70), (0.93, 0.30), (0.64, 0.27), (0.56, 0.36)], hood_seam=(0.86, 0.965)),
+               intake_poly=[(0.60, 0.66), (0.90, 0.70), (0.93, 0.30), (0.64, 0.27), (0.56, 0.36)], hood_seam=(0.86, 0.965),
+               nose_round=0.27, blister=(0.045, 0.045)),
 }
 
 
@@ -204,11 +205,17 @@ def car_parts(p, M):
     tn = (y - nose_y0) / (M["hood_f"] - nose_y0 + 1e-3)
     tn = np.minimum(0.5 * (tn + np.sqrt(tn * tn + 0.03)), 1.0)  # 立ち上がりの折れ目をなめらかに（細い映り込みの帯を作らない）
     nose = (z - (L / 2 - M["nose_lean"] * tn ** 1.4
-                 - 0.04 * _ss(0.0, 1.0, (nose_y0 + 0.05 - y) / 0.15) - 0.22 * (ax / 0.96) ** 2.5)) * 0.92
+                 - 0.04 * _ss(0.0, 1.0, (nose_y0 + 0.05 - y) / 0.15) - M.get("nose_round", 0.22) * (ax / 0.96) ** 2.5)) * 0.92
     tl, th = M.get("tail_lean", 0.06), M.get("tail_h", 0.30)  # 尾の上の丸み（911は大きく丸めて下げる）
     tail = (-z - (L / 2 - tl * np.clip((y - M["deck"] + th) / th, 0, 1) ** 1.6 - 0.15 * (ax / 0.96) ** 2.5)) * 0.95
     S = M["shoulder"]
     hw_b = W / 2 - np.where(y < S, M["tuck_lo"] * ((S - y) / 0.5) ** 2, M["tuck_hi"] * ((y - S) / 0.16) ** 2)
+    bf, br = M.get("blister", (0.0, 0.0))
+    if bf or br:  # タイヤの上の張り出し：ドアのあたりを細くし、前後のタイヤの上だけ全幅にする（面に抑揚が出る）
+        near_f = _ss(1.0, 0.35, np.abs(z - M["wb"] / 2) / (M["wr"] + 0.45))
+        near_r = _ss(1.0, 0.35, np.abs(z + M["wb"] / 2) / (M["wr"] + 0.45))
+        band = _ss(M["clad"] - 0.10, M["clad"] + 0.08, y) * _ss(M["belt"] + 0.04, M["belt"] - 0.14, y)
+        hw_b = hw_b - np.maximum(max(bf, br) - bf * near_f - br * near_r, 0) * band
     # 面と面の稜線は丸める（硬い折れ目があると、ゲームのCGのように見える）
     body = _smax_all([body, (y - top) * 0.9, nose, tail, (ax - hw_b) * 0.9], M.get("blend", 0.07))
     # 窓まわり
@@ -802,16 +809,24 @@ def shade_cars(cars, gar, P, d):
         m7 = mat == 7
         side7 = (np.abs(p[m7, 0]) > M["track"] / 2 - 0.02)[:, None]  # タイヤの側面：ゴムの鈍い艶
         c[m7] = np.where(side7, 0.016, 0.008) * amb[m7] + env_r[m7] * 0.05 * fres[m7] + sb[m7] * np.where(side7, 0.04, 0.01)
-        m8 = mat == 8  # ホイール：10本スポーク。奥にブレーキのディスクとキャリパー
+        m8 = mat == 8  # ホイール：細いスポークと、すき間の奥に見えるブレーキのディスクとキャリパー
         a8, r8 = ang[m8], rr[m8]
-        cs = np.cos(10 * a8)
-        spoke = ((cs > 0.15) & (r8 > 0.07)) | (r8 < 0.075) | (r8 > M["rim"] - 0.02)
-        # 削り出しの銀（つやのある明るい灰）：スポークの縁は面が傾くので暗く、リムの外周とセンターは明るい
-        edge = np.where((r8 > 0.075) & (r8 < M["rim"] - 0.02), 0.45 + 0.55 * _ss(0.15, 0.6, cs), 1.0)[:, None]
-        rimc = (amb[m8] * 0.035 + env_r[m8] * 0.42 + sb[m8] * 0.35 + sc[m8] * 0.8) * edge
+        u8 = r8 / M["rim"]
+        cs = np.cos(5 * a8)
+        if M.get("wheel") == "twin":  # 5組の2本スポーク（10本）：組の真ん中に細いすき間
+            prof = np.where(cs > 0.965, 0.0, _ss(0.50, 0.62, cs))
+        else:  # 5本のV字スポーク：外へ行くほど幅が広がる
+            prof = _ss(0.78 - 0.42 * u8, 0.88 - 0.42 * u8, cs) * np.where(cs > 0.985 - 0.04 * u8, 0.0, 1.0)
+        spoke = (prof > 0.5) | (r8 < 0.075) | (r8 > M["rim"] - 0.022)
+        # 削り出しの銀：スポークの縁は面が傾くので暗く、中心へ向かって皿のようにくぼむ（奥ほど暗い）
+        edge = np.where((r8 > 0.075) & (r8 < M["rim"] - 0.022), 0.35 + 0.65 * prof, 1.0) * (0.72 + 0.28 * u8)
+        rimc = (amb[m8] * 0.035 + env_r[m8] * 0.42 + sb[m8] * 0.35 + sc[m8] * 0.8) * edge[:, None]
         rimc = np.where((r8 > M["rim"] - 0.03)[:, None] & (r8 < M["rim"] - 0.015)[:, None], rimc * 0.25, rimc)  # リムの段
-        disc = np.where((r8 > 0.08) & (r8 < M["rim"] - 0.05), 1.0, 0.0)[:, None] * (amb[m8] * 0.03 + env_r[m8] * 0.08)
-        cal = ((r8 > 0.12) & (r8 < M["rim"] - 0.04) & (np.abs(a8 - 2.3) < 0.45))[:, None]
+        rimc = np.where((r8 < 0.035)[:, None], rimc * 0.35, rimc)  # センターキャップ
+        ring = (r8 > 0.10) & (r8 < M["rim"] - 0.045)  # ディスク：つや消しの灰色に、同心の細い筋
+        disc = np.where(ring[:, None], (amb[m8] * 0.045 + env_r[m8] * 0.06) * (0.85 + 0.15 * np.cos(r8 * 260))[:, None],
+                        amb[m8] * 0.006)
+        cal = ((r8 > 0.12) & (r8 < M["rim"] - 0.035) & (np.abs(a8 - 2.3) < 0.42))[:, None]
         disc = np.where(cal, car.caliper * (amb[m8] * 0.15 + 0.02) + env_r[m8] * 0.05, disc)
         c[m8] = np.where(spoke[:, None], rimc, disc)
         m9 = mat == 9

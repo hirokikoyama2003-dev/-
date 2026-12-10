@@ -6,9 +6,9 @@
   路面の照り返し／光のにじみ・周辺減光・シャープネス
   CGパースの構図：写真から解いたカメラで縦線を垂直に直し、16:9 に切り出す（frame。--keep-frame で元の構図）／
   細かなざらつきをならす／仮置きの物を周りの画素で埋める（remove）／他人の車のナンバーをぼかす（privacy）
-  周辺の家・塀・歩道の汚れ・ざらつきをならす（tidy）／暗い植栽の葉を明るい緑にする（greenery）／ユーザーが指定した電柱・電線だけを消す（poles・wires。注記にその旨が入る）
+  周辺の家・塀・歩道の汚れ・ざらつきをならす（tidy）／暗い植栽の葉を明るい緑にする（greenery）／ユーザーが指定した電柱・電線だけを消す（poles・wires）
 窓や照明の位置は presets.json の photos.<写真>.grade に、写真の幅・高さに対する比率（0〜1）で登録する。
---with foliage,car を付けると、既存の木に葉を付け、ガレージをCGで描き直して高級車を置く（staging.py。注記にその旨が入る）。
+--with foliage,car を付けると、既存の木に葉を付け、ガレージをCGで描き直して高級車を置く（staging.py）。右下の注記は「街並み完成CG」だけ。
 
   python3 render/grade.py --photos 写真のフォルダ --image 1727 --light twilight
   python3 render/grade.py --photos 写真のフォルダ --light all          （登録済みの全写真×全テイスト）
@@ -1127,8 +1127,8 @@ def main():
     ap.add_argument("--image", default="all", help="写真（例: 1727。all で登録済みの全写真）")
     ap.add_argument("--light", default="twilight", help="twilight / daylight / cinematic / all")
     ap.add_argument("--width", type=int, default=2400, help="書き出す横幅（px）")
-    ap.add_argument("--with", dest="options", default="", help="演出（foliage,car）。注記にその旨が入る")
-    ap.add_argument("--caption", help="右下の注記（既定は写真加工の注記と演出の注記。電柱・電線を消した写真はその旨も。空文字で無し）")
+    ap.add_argument("--with", dest="options", default="", help="演出（foliage,car）")
+    ap.add_argument("--caption", help="右下の注記（既定は「街並み完成CG」。空文字で無し）")
     ap.add_argument("--keep-frame", action="store_true", help="縦線の補正と 16:9 の切り出しをせず、写真の構図のまま")
     ap.add_argument("--ref", action="store_true", help="比較用に、元写真を同じ構図に切り出しただけの画像（_frame.jpg）も書き出す")
     ap.add_argument("--out", default=str(HERE / "out" / "graded"))
@@ -1159,9 +1159,7 @@ def main():
             (fw, fh), xs, ys = reframe_map(src.width, src.height, ph["grade"])
             ref = sample(np.asarray(src, np.float32) / 255, xs, ys)
             Image.fromarray((np.clip(ref, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out / f"{prop}_{pid}_frame.jpg", quality=92)
-        # 電柱・電線を消した写真は、注記にその旨を入れる
-        erased = ["no-wires"] if ph["grade"].get("poles") or ph["grade"].get("wires") else []
-        caption = notice(d, "photo", options + erased) if a.caption is None else a.caption
+        caption = notice(d, "photo", options) if a.caption is None else a.caption  # 「街並み完成CG」
         for lk in lights:
             res = grade(src, ph["grade"], LOOKS[lk], stage=options, frame=not a.keep_frame)
             if caption:

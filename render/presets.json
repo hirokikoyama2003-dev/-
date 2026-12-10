@@ -81,25 +81,22 @@
   "options": {
     "foliage": {
       "label": "既存の植栽に葉を付ける（写真加工・季節の演出）",
-      "text": "Give the existing trees and shrubs on the property full, fresh green foliage with delicate translucent leaves, without adding any new plants or changing where they are.",
-      "notice": "植栽は生育後・季節を想定したイメージです"
+      "text": "Give the existing trees and shrubs on the property full, fresh green foliage with delicate translucent leaves, without adding any new plants or changing where they are."
     },
     "car": {
       "label": "ガレージに高級車を置く（2台用のガレージは並列で2台。写真加工・演出）",
-      "text": "Park generic, unbranded luxury cars nose-out in the garage, with no logos, emblems or license-plate characters; in a two-car garage, two side by side: a low, wide silver sports car on the left and a white pearl premium SUV on the right, rendered as photoreal vehicles with glossy clear-coat reflections, tinted glass revealing the seats inside, and soft contact shadows under the tires. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars.",
-      "notice": "車両は演出のためのイメージです"
+      "text": "Park generic, unbranded luxury cars nose-out in the garage, with no logos, emblems or license-plate characters; in a two-car garage, two side by side: a low, wide silver sports car on the left and a white pearl premium SUV on the right, rendered as photoreal vehicles with glossy clear-coat reflections, tinted glass revealing the seats inside, multi-spoke alloy wheels with brake discs visible between the spokes, and soft contact shadows under the tires. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars."
     },
     "no-wires": {
       "label": "電柱・電線を消す（写真加工。ユーザーが指定したときだけ）",
-      "text": "Remove the utility poles and overhead wires the user asked to remove, in the sky and where they pass in front of neighboring houses, and fill in the sky, walls, railings and street behind them seamlessly, without changing the shape of any building.",
-      "notice": "電柱・電線等を消去しています"
+      "text": "Remove the utility poles and overhead wires the user asked to remove, in the sky and where they pass in front of neighboring houses, and fill in the sky, walls, railings and street behind them seamlessly, without changing the shape of any building."
     }
   },
   "properties": {
     "fukasawa6": {
       "label": "世田谷区深沢6丁目 新築戸建",
       "details": "This includes, wherever visible: the dark charcoal box-shaped facade in trowel-finished stucco with a lighter gray stucco volume rising behind it (keep their colors and the fine plaster grain, but soften the deep wavy trowel relief of both to about a third, so the walls read as a refined, tactile trowel finish rather than flat paint); five tall vertical slit windows on the right part of the facade separated by projecting vertical fins whose folded ends continue as a pleated band; the thin horizontal reveal line above the garage; the wide two-car garage opening with exposed-concrete interior and ceiling track spotlights; the concrete exterior stairs with wood-tone treads and white side walls leading up to the black entrance door under a cedar-tone soffit; the reddish rough-sawn wood-look tile wall with its black and light-wood mailbox and wall lights; the exposed-concrete wing wall with tie holes and a chamfered corner, with the young multi-stem tree behind it; and the dark gray small-square cobble paving with its curb.",
-      "car_text": "Park two real cars nose-out side by side in the two-car garage, reproduced faithfully as the actual models with their genuine body design, headlights, grille and emblems (the owner has cleared the design and trademark rights): on the left a GT Silver metallic Porsche 911 (992 generation) with its round four-point LED headlights, and on the right a white Audi Q8 with its large octagonal Singleframe grille and four-ring emblem. No license-plate characters. Render both cars as photoreal, showroom-quality vehicles: smooth flowing body surfaces with glossy clear-coat reflections of the ceiling spotlights and track rail, tinted glass revealing the leather seats and steering wheel inside, detailed headlight units, crisp panel gaps, and soft contact shadows under the tires. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars.",
+      "car_text": "Park two real cars nose-out side by side in the two-car garage, reproduced faithfully as the actual models with their genuine body design, headlights, grille and emblems (the owner has cleared the design and trademark rights): on the left a GT Silver metallic Porsche 911 (992 generation) with its round four-point LED headlights, and on the right a white Audi Q8 with its large octagonal Singleframe grille and four-ring emblem. No license-plate characters. Render both cars as photoreal, showroom-quality vehicles: smooth flowing body surfaces with glossy clear-coat reflections of the ceiling spotlights and track rail, tinted glass revealing the leather seats and steering wheel inside, detailed headlight units, crisp panel gaps, sculpted flares over the wheels, multi-spoke alloy wheels with the brake discs and calipers visible between the spokes, and soft contact shadows under the tires. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars.",
       "photos": {
         "6fc1": {
           "label": "外観・斜め 加工済み（6fc1）",
