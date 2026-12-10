@@ -91,6 +91,7 @@ def load_svg(name, prefix, viewbox=None, overlay="", labels="", extra_cls="", dr
     if clip:
         rects = "".join(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}"/>' for x0, y0, x1, y1 in clip)
         body = f'<clipPath id="{prefix}-keep">{rects}</clipPath><g clip-path="url(#{prefix}-keep)">{body}</g>'
+    overlay = overlay.replace('class="zone z-out"', f'class="zone z-out" style="fill:url(#{prefix}-hatch)"')
     vb = viewbox or re.search(r'viewBox="([^"]+)"', head).group(1)
     return (f'<svg class="drawing {extra_cls}" xmlns="http://www.w3.org/2000/svg" '
             f'xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="{vb}" preserveAspectRatio="xMidYMid meet">'
@@ -119,6 +120,75 @@ def plan_context(x0, y0, x1, y1):
             f'<line class="roadline" x1="{x0 - 8:.1f}" y1="{y0 - 4:.1f}" x2="{x0 - 8:.1f}" y2="{y1 + 8:.1f}"/>')
 
 
+# ---------------------------------------------------------------- 間取り図の色分け
+# 部屋の範囲（図面座標）。設計図書の壁の内法から読み取った概略。
+ZONE_LABELS = {
+    "z-ldk": "LDK", "z-room": "洋室", "z-wet": "水まわり", "z-store": "収納",
+    "z-garage": "ガレージ", "z-circ": "玄関・ホール・階段", "z-out": "バルコニー",
+}
+
+
+def _poly(cls, pts):
+    return f'<polygon class="zone {cls}" points="{" ".join(f"{x},{y}" for x, y in pts)}"/>'
+
+
+def _rect(cls, x0, y0, x1, y1):
+    return f'<rect class="zone {cls}" x="{x0}" y="{y0}" width="{round(x1 - x0, 1)}" height="{round(y1 - y0, 1)}"/>'
+
+
+def hatch(prefix):
+    """バルコニーなど屋外部分の斜線。"""
+    return (f'<defs><pattern id="{prefix}-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" '
+            f'patternTransform="rotate(45)"><rect width="3.2" height="3.2" fill="#EEEBE4"/>'
+            f'<line x1="0" y1="0" x2="0" y2="3.2" stroke="#D9D2C3" stroke-width="0.7"/></pattern></defs>')
+
+
+def zones_1f():
+    return "".join([
+        _poly("z-room", [(299.6, 236.4), (370, 236.4), (370, 335.6), (318.4, 335.6), (318.4, 352.4), (299.6, 352.4)]),  # 洋室2
+        _rect("z-room", 322.4, 359, 396, 451),          # 洋室3
+        _rect("z-room", 657.6, 236.4, 795.6, 432.4),    # 洋室1
+        _rect("z-store", 322.4, 339, 344.4, 355),       # 収納（洋室2）
+        _rect("z-store", 348.4, 340, 370, 356),         # 収納（洋室3）
+        _rect("z-store", 683.6, 275, 703, 311.6),       # 収納（洋室1）
+        _rect("z-store", 657.6, 435, 679.6, 451.6),     # 収納
+        _rect("z-store", 683.6, 435, 731, 451.6),       # 収納（洋室1）
+        _poly("z-garage", [(401, 276.6), (487, 276.6), (487, 301.6), (576, 301.6), (576, 449), (401, 449)]),
+        _rect("z-wet", 490, 276, 538, 297),             # WC
+        _poly("z-circ", [(374, 236.4), (654, 236.4), (654, 271), (396, 271), (396, 338.4), (374, 338.4)]),  # コリドー
+        _rect("z-circ", 542, 275, 654, 297),            # 階段
+        _rect("z-circ", 580.6, 297, 654, 387.4),        # ホール
+        _poly("z-circ", [(580.6, 392), (653, 392), (653, 451.6), (607.6, 451.6), (607.6, 429), (580.6, 429)]),  # ポーチ・玄関
+    ])
+
+
+def zones_2f():
+    return "".join([
+        _poly("z-ldk", [(297, 236.4), (485, 236.4), (485, 271), (628, 271), (628, 457), (485, 457), (485, 380), (297, 380)]),
+        _rect("z-circ", 485, 236.4, 679.4, 271),        # ホール
+        _rect("z-circ", 516, 271, 606, 300),            # 階段
+        _rect("z-circ", 632, 356, 679.4, 380.6),        # 洗面への通路
+        _poly("z-room", [(683.4, 236.4), (763.4, 236.4), (763.4, 249), (780, 249), (780, 236.4), (795.6, 236.4), (795.6, 329), (683.4, 329)]),  # 洋室4
+        _rect("z-wet", 632, 275, 679.4, 303.4),         # WC
+        _rect("z-wet", 683.4, 333, 731, 397.6),         # 洗面脱衣
+        _rect("z-wet", 735, 333, 795.6, 381),           # ランドリー
+        _rect("z-wet", 684.4, 400.4, 730.4, 457.6),     # 浴室
+        _rect("z-store", 632, 307.4, 679.4, 352),       # 納戸
+        _rect("z-store", 632, 381, 679.4, 394),         # 収納
+        _rect("z-store", 632, 397.6, 679.4, 458),       # パントリー
+        _rect("z-store", 606, 440, 628, 458),           # 収納（DK）
+        _rect("z-out", 323.4, 385.4, 485.4, 457),       # バルコニー
+        _rect("z-out", 738, 386, 800, 432),             # サービスバルコニー
+    ])
+
+
+def legend(items):
+    """items: クラス名、または (クラス名, 表示名)。"""
+    lis = "".join(f'<li><i class="lg {c}"></i>{t}</li>' for c, t in
+                  ((i, ZONE_LABELS[i]) if isinstance(i, str) else i for i in items))
+    return f'<ul class="legend">{lis}</ul>'
+
+
 PLAN_VB = "268 218 548 272"  # 3フロア共通（同じ縮尺・位置で並ぶように）
 BX0, BY0, BX1, BY1 = 292.0, 231.6, 800.4, 463.0  # 建物外形（図面座標）
 
@@ -135,7 +205,7 @@ def plan_1f():
         room("WC", 500.0, 286.5, "", size=4.4),
         room("玄関", 620.0, 446.0, "", size=4.6),
     ]) + plan_context(BX0, BY0, BX1, BY1)
-    return load_svg("plan-1f.svg", "p1", PLAN_VB, labels=labels)
+    return load_svg("plan-1f.svg", "p1", PLAN_VB, overlay=hatch("p1") + zones_1f(), labels=labels)
 
 
 def plan_2f():
@@ -155,12 +225,14 @@ def plan_2f():
         '<text class="note" x="318" y="302" font-size="4.8" text-anchor="middle">上部トップライト</text>',
         '<text class="note" x="560" y="321" font-size="4.8" text-anchor="middle">上部吹抜け</text>',
     ]) + plan_context(BX0, BY0, BX1, BY1)
-    return load_svg("plan-2f.svg", "p2", PLAN_VB, labels=labels)
+    return load_svg("plan-2f.svg", "p2", PLAN_VB, overlay=hatch("p2") + zones_2f(), labels=labels)
 
 
 def plan_3f():
     overlay = (
-        '<rect class="roofbal" x="298.8" y="237.6" width="183.6" height="153"/>'
+        hatch("p3") +
+        '<rect class="zone z-out" x="298.8" y="237.6" width="183.6" height="153"/>'
+        '<rect class="zone z-circ" x="486" y="258.6" width="145" height="42"/>'
         '<rect class="parapet" x="298.8" y="237.6" width="183.6" height="153"/>'
         '<rect class="skylight" x="300.6" y="250" width="27" height="38"/>'
         '<rect class="skylight" x="300.6" y="295" width="27" height="40"/>'
@@ -562,7 +634,7 @@ def s07_highlights():
 """, "split")
 
 
-def layout_slide(n, floor, title, svg, side_items, lead):
+def layout_slide(n, floor, title, svg, side_items, lead, keys=()):
     lis = "".join(f"<li>{x}</li>" for x in side_items)
     return slide(f"""
 {corner()}
@@ -575,6 +647,7 @@ def layout_slide(n, floor, title, svg, side_items, lead):
   <p>{lead}</p>
   <ul>{lis}</ul>
   <div class="north"><svg viewBox="0 0 60 30" width="60" height="30"><path d="M4 15 H48 M38 6 L52 15 L38 24" fill="none" stroke="#3a3631" stroke-width="2"/></svg><span>N</span></div>
+  {legend(keys) if keys else ""}
 </div>
 <div class="plan-note">※設計図書（2026年7月）をもとに作成した参考図です。家具・建具の表現は省略しています。帖数は1帖＝1.65㎡換算。</div>
 {footer(n)}
@@ -585,20 +658,23 @@ def s08_1f():
     return layout_slide(8, "1F", "間取り", plan_1f(), [
         "洋室1　約21.3帖", "洋室2　約6.3帖", "洋室3　約6.0帖", "ビルトインガレージ　約22.8帖",
         "ホール約6.7帖・コリドー約9.5帖", "WC・収納・玄関収納"],
-        "道路側にガレージと玄関。奥に、約21.3帖のゆとりある洋室1を配置しました。")
+        "道路側にガレージと玄関。奥に、約21.3帖のゆとりある洋室1を配置しました。",
+        ["z-room", "z-garage", "z-wet", "z-store", ("z-circ", "玄関・ホール・廊下")])
 
 
 def s09_2f():
     return layout_slide(9, "2F", "間取り", plan_2f(), [
         "リビング　約21.6帖", "ダイニングキッチン　約20.0帖", "バルコニー　約9.8帖",
         "洋室4　約7.0帖（勾配天井）", "洗面脱衣・ランドリー・浴室（1.25坪）", "パントリー約2.5帖・納戸約1.8帖・WC"],
-        "フロアの約半分を占めるLDK。床暖房を備え、リビング上部にはトップライトを設けています。")
+        "フロアの約半分を占めるLDK。床暖房を備え、リビング上部にはトップライトを設けています。",
+        ["z-ldk", "z-room", "z-wet", "z-store", ("z-circ", "ホール・階段"), "z-out"])
 
 
 def s10_3f():
     return layout_slide(10, "3F / Roof", "間取り", plan_3f(), [
         "階段室　4.24㎡", "ルーフバルコニー", "DK上部の吹抜け・キャットウォーク", "トップライト（リビング上部）"],
-        "階段室から屋上のルーフバルコニーへ。DKの上部は吹抜けとし、縦に開かれた空間をつくります。")
+        "階段室から屋上のルーフバルコニーへ。DKの上部は吹抜けとし、縦に開かれた空間をつくります。",
+        [("z-out", "ルーフバルコニー"), ("z-circ", "階段室"), ("lg-void", "吹抜け"), ("lg-sky", "トップライト")])
 
 
 def s11_elev():
