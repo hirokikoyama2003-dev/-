@@ -6,7 +6,7 @@
   路面の照り返し／光のにじみ・周辺減光・シャープネス
   CGパースの構図：写真から解いたカメラで縦線を垂直に直し、16:9 に切り出す（frame。--keep-frame で元の構図）／
   細かなざらつきをならす／仮置きの物を周りの画素で埋める（remove）／他人の車のナンバーをぼかす（privacy）
-  周辺の家・塀・歩道の汚れ・ざらつきをならす（tidy）／ユーザーが指定した電柱・電線だけを消す（poles・wires。注記にその旨が入る）
+  周辺の家・塀・歩道の汚れ・ざらつきをならす（tidy）／暗い植栽の葉を明るい緑にする（greenery）／ユーザーが指定した電柱・電線だけを消す（poles・wires。注記にその旨が入る）
 窓や照明の位置は presets.json の photos.<写真>.grade に、写真の幅・高さに対する比率（0〜1）で登録する。
 --with foliage,car を付けると、既存の木に葉を付け、ガレージをCGで描き直して高級車を置く（staging.py。注記にその旨が入る）。
 
@@ -34,7 +34,7 @@ LOOKS = {
         "cloud_top": (122, 104, 152), "cloud_low": (255, 178, 136), "cloud_cover": 0.50,
         "exposure": 0.80, "tint": (0.95, 0.95, 1.02), "sat": 1.0, "flatten": 0.55,
         "glow": 0.75, "win": 1.1, "garage_gain": 5.0, "garage_fill": 0.24, "lamp": 1.0, "wet": 0.55, "bloom": 0.45,
-        "vignette": 0.30, "ambient": (0.012, 0.014, 0.026), "levels": (0.05, 0.86, 0.30), "even_pct": 15,
+        "vignette": 0.30, "ambient": (0.012, 0.014, 0.026), "levels": (0.05, 0.86, 0.30), "even_pct": 15, "leaf": 0.7,
     },
     "daylight": {
         "sky": [(0.00, (66, 140, 214)), (0.45, (104, 170, 230)), (0.80, (158, 202, 240)),
@@ -595,6 +595,52 @@ def remove_wire_line(rgb, line, w, band=0.005, size=0.003, thr=0.12, side="both"
     return rgb
 
 
+def leaf_mask(rgb, poly, w):
+    """多角形の中の葉（緑・紅葉の色の所と、逆光で暗くつぶれた所）を 0〜1 で出す。
+    空のすき間・明るい壁・日かげの灰色の壁（青みのある無彩色）は入らない。"""
+    h = rgb.shape[0]
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    lum = rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    sat = (mx - mn) / (mx + 0.02)
+    green = smooth(-0.01, 0.03, g - np.maximum(r, b))
+    autumn = smooth(0.05, 0.12, r - g) * smooth(0.30, 0.45, sat)  # 紅葉（ベージュの壁・れんがは入らない濃さ）
+    dark = 1 - smooth(0.08, 0.18, lum)
+    m = np.maximum(np.maximum(green, autumn), dark) * (1 - sky_alpha(rgb, 9.0))
+    return blur(m * poly_mask((h, w), [poly], w * 0.003), 1.0)
+
+
+def brighten_leaves(base, rgb, poly, w, look, lift=0.45, sat=1.2, tint=0.5):
+    """植栽の葉を明るく、みずみずしい色にする（線形の base に掛ける）。見た目の明るさ（ガンマ）で暗い葉ほど
+    持ち上げ（lift。0.45 で、暗い葉はおよそ2〜3倍の明るさに見える。夕景は look の leaf で弱める）、色を少し濃くし（sat）、
+    暗くて色の出ない葉は、同じ木の日なたの葉の色（元写真の色にテイストの色味を掛けたもの）に寄せる（tint）。
+    テイストの環境光（夕景の青み）は持ち上げない。形は変えない。"""
+    wts = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    m = leaf_mask(rgb, poly, w)
+    sel = m > 0.5
+    if not sel.any():
+        return base
+    amb = np.array(look.get("ambient", (0, 0, 0)), np.float32)
+    b0 = np.clip(base - amb, 0, None)
+    Y = b0 @ wts + 1e-4
+    lift = lift * look.get("leaf", 1.0)
+    yp, top = Y ** (1 / 2.2), 0.85
+    yp2 = np.where(yp < top, top * (np.minimum(yp, top) / top) ** (1 - lift), yp)
+    gain = np.clip((yp2 / yp) ** 2.2, 1.0, 12.0)
+    ratio = b0 / Y[..., None]  # 色（明るさ 1 あたり）
+    L = lin(rgb)
+    lum = rgb @ wts
+    lit = sel & (lum > np.median(lum[sel])) & (rgb[..., 1] > rgb[..., 0])
+    if lit.sum() > 50:  # 日なたの葉の色。暗い葉ほど強くそれに寄せる
+        tgt = np.median(L[lit] / (L[lit] @ wts + 1e-4)[:, None], 0) * np.array(look["tint"], np.float32)
+        tgt = tgt / float(tgt @ wts)
+        dk = (0.3 + 0.7 * (1 - smooth(0.06, 0.18, lum)))[..., None] * tint
+        ratio = ratio * (1 - dk) + tgt * dk
+    ratio = 1 + (ratio - 1) * sat
+    new = np.clip(ratio, 0, None) * (Y * gain)[..., None] + amb
+    return base * (1 - m[..., None]) + new * m[..., None]
+
+
 def _region(poly, h, w, pad):
     xs, ys = [q[0] * w for q in poly], [q[1] * h for q in poly]
     return (max(0, int(min(ys)) - pad), min(h, int(max(ys)) + pad), max(0, int(min(xs)) - pad), min(w, int(max(xs)) + pad))
@@ -916,6 +962,8 @@ def grade(img, cfg, look, seed=7, stage=(), frame=True):
     base = flat * look["exposure"] * np.array(look["tint"], np.float32)
     bl = base @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     base = bl[..., None] + (base - bl[..., None]) * look["sat"] + np.array(look["ambient"], np.float32)
+    for item in cfg.get("greenery", []):  # 植栽の葉を明るく
+        base = brighten_leaves(base, rgb, item["poly"], w, look, item.get("lift", 0.45), item.get("sat", 1.2), item.get("tint", 0.5))
     albedo = np.clip(flat * 1.4, 0, 1)
 
     # 2) 空を差し替える（色で判定した部分だけ）
