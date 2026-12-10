@@ -37,3 +37,20 @@ QRコードから開く、物件のWeb内覧ページです。`site/` がその�
 - 写真は玄関から歩く順番（動線順）に並べ、部屋名を明記
 - 冒頭に物件の顔（外観）と要点、見どころ6点
 - 大容量PDFにはサイズと「Wi-Fi推奨」を表示
+
+## 街並みCG（イメージCG）の生成 `render/`
+
+日本の分譲住宅の「街並み完成予想CG」テイストの画像を Gemini API で生成するスクリプトです。
+
+```
+python3 render/townscape.py --preset twilight             # 夕景を1枚
+python3 render/townscape.py --preset daylight --n 2       # 昼景を2枚
+python3 render/townscape.py --preset cinematic --dry-run  # プロンプトだけ表示
+python3 render/townscape.py --list-models                 # 使える画像モデル
+```
+
+- プロンプトの部品は `render/presets.json`（`twilight` 夕景 / `daylight` 昼景 / `cinematic` 重厚な昼景）
+- APIキーは環境変数 `GEMINI_API_KEY`（クラウド環境では Network secrets の `generativelanguage.googleapis.com` / ヘッダー `x-goog-api-key`）
+- 出力は `render/out/`（git 管理外）：注記入りJPEG・生成そのままのPNG・プロンプト等の記録JSON
+- 右下の注記は既定で「イメージCG」（`--caption` で変更）。実在物件の広告に使う場合は表示ルールに沿った注記にすること
+- 見本画像（他社制作物）は生成AIに入力せず、言語化したテキストだけで生成する
