@@ -719,7 +719,7 @@ def s15_contact():
   <h1 class="on-dark">Himonya Houseについての<br>お問い合わせ</h1>
   <div class="person">
     <div class="p-co">株式会社ランディックス</div>
-    <div class="p-name">古山</div>
+    <div class="p-name">古山<span class="p-kana">こやま</span></div>
     <div class="p-line"><span>TEL</span><i>{esc(CONTACT.get("tel", ""))}</i></div>
     <div class="p-line"><span>E-mail</span><i>{esc(CONTACT.get("email", ""))}</i></div>
   </div>

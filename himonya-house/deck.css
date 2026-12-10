@@ -230,6 +230,7 @@ ul.checks span{display:block;font-size:13.5px;line-height:1.7;color:#4a463f;marg
 .person{margin-top:64px}
 .p-co{font-size:16px;color:#bfb6a0;letter-spacing:.14em}
 .p-name{font-size:36px;font-weight:400;color:#efe9dc;margin:8px 0 30px;letter-spacing:.2em}
+.p-kana{font-size:15px;font-weight:300;letter-spacing:.3em;color:#bfb6a0;margin-left:18px}
 .p-line{display:flex;align-items:baseline;gap:22px;margin-bottom:18px}
 .p-line span{width:80px;font-family:'Jost';font-size:15px;letter-spacing:.12em;color:#bfb6a0}
 .p-line i{display:block;width:420px;padding-bottom:8px;border-bottom:1px solid #6f6656;font-style:normal;font-family:'Jost';font-weight:300;font-size:24px;letter-spacing:.06em;color:#efe9dc;line-height:1.2}
