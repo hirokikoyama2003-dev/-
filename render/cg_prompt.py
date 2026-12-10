@@ -29,7 +29,7 @@ import unicodedata
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 HERE = pathlib.Path(__file__).resolve().parent
-PHOTO_NOTICE = "写真をCG加工したイメージです"
+PHOTO_NOTICE = "街並み完成CG"  # 完成済みの物件の写真加工。未完成の物件に「完成予想CG」は使わない
 SCENE_NOTICE = "イメージCG"
 NO_PHOTO = ("写真なし", "写真無し", "テキストのみ", "架空")
 DEFAULTS = {"lighting": "twilight", "scenes": "row2"}
