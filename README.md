@@ -53,12 +53,14 @@ python3 render/cg_prompt.py sheet --photos 写真のフォルダ        # 全写
 python3 render/cg_prompt.py list                              # 光・構図・建築テイスト・演出・物件・写真の一覧
 python3 render/cg_prompt.py compare 元写真.jpg 生成画像.png      # 建物の輪郭がずれていないかを確認
 python3 render/cg_prompt.py finish 生成画像.png --width 2400     # 注記を入れ、EXIFを削除（写真なしの場合は --scene）
+python3 render/grade.py --photos 写真のフォルダ --light all      # AIを使わず、写真の色調だけを加工して JPG を作る
 ```
 
 - **光:** 夕景・青空・シネマ
 - **構図:** 2棟並び・3棟並び・角地・街並み（コモン）・街路（私道）
 - **建築テイスト:** ダークモダン・石張り・切妻ツートン
 - **写真加工の演出:** 植栽に葉を付ける（`foliage`）・車を置く（`car`）・電線を消す（`no-wires`）。使うと注記にその旨が加わります。
+- **AIを使わない加工（`grade.py`）:** 空・光の色・窓とガレージの点灯・路面の映り込み・影をならす処理だけを行い、建物や周辺の形は変えません。窓や照明の位置は `presets.json` の `photos.<写真>.grade` に登録します（登録済み：1726・1727）。植栽や車は足せません。
 - **出力先:** `render/out/`（git の管理外）
 - **見本画像:** `ref1〜4.jpg`（他社の制作物）は git の管理外です。生成ツールには入力しません。
 - **現地写真:** このリポジトリは公開なので、現地写真と写真入りの一覧ページはコミットしません。

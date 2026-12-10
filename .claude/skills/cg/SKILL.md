@@ -48,3 +48,13 @@ description: 現地写真をベースに、日本の分譲住宅「街並み完�
 - 写真加工：`python3 render/cg_prompt.py finish <画像> --with <使った演出> --width 2400`
 - 写真なし：`python3 render/cg_prompt.py finish <画像> --scene`
 - 出力先は `render/out/`（git 管理外）。右下に注記が入り、位置情報などのEXIFは消える
+
+## 4. ここで JPG を作る（「ここで生成して」と言われたとき）
+
+画像生成AIは使えないので、`render/grade.py` で写真そのものの色調を加工する（形は動かない）。
+
+1. 写真に `grade` が無ければ登録する。写真を格子付きで見て、比率（0〜1）で次を書く：`windows`（点灯させる窓の多角形）、`garage`（ガレージの開口）、`washes`（照明で照らす玄関まわりと強さ）、`lamps`（光だまり。5つ目の値が1より大きいと縦長、小さいと床に平たい）、`sources`（器具そのものの点）、`road`（路面）、`road_axis`（映り込みの折り返し線＝建物の足元）、`even`（日なたと日かげをそろえる範囲。縁石や歩道は含めない）、`deshadow`（電線の影が落ちた外壁。屋根の縁や水平の目地は外す）、`sky_max`・`horizon`
+2. `python3 render/grade.py --photos <写真のフォルダ> --image <写真> --light all --out render/out/graded`
+3. 出来上がりを縮小して見て、`ref1〜4.jpg` と並べて比べる。`compare` で建物の線が保たれているかを確かめる（窓の差し替え・影の消去・空の差し替えでも一致率は下がる。建物の輪郭が白で一致していればよい）
+4. 気になる点は、写真ごとの問題なら `grade` の座標を、テイスト全体の問題なら `grade.py` の `LOOKS` を直して作り直す
+5. 植栽・車・家具は足せない。見本との差として正直に伝える
