@@ -1,0 +1,237 @@
+@font-face{font-family:'Noto Sans JP';font-weight:300;src:url('file://{{FONT_DIR}}/NotoSansJP-300.ttf')}
+@font-face{font-family:'Noto Sans JP';font-weight:400;src:url('file://{{FONT_DIR}}/NotoSansJP-400.ttf')}
+@font-face{font-family:'Noto Sans JP';font-weight:500;src:url('file://{{FONT_DIR}}/NotoSansJP-500.ttf')}
+@font-face{font-family:'Noto Sans JP';font-weight:700;src:url('file://{{FONT_DIR}}/NotoSansJP-700.ttf')}
+@font-face{font-family:'Noto Serif JP';font-weight:300;src:url('file://{{FONT_DIR}}/NotoSerifJP-300.ttf')}
+@font-face{font-family:'Noto Serif JP';font-weight:400;src:url('file://{{FONT_DIR}}/NotoSerifJP-400.ttf')}
+@font-face{font-family:'Jost';font-weight:300;src:url('file://{{FONT_DIR}}/Jost-300.ttf')}
+@font-face{font-family:'Jost';font-weight:400;src:url('file://{{FONT_DIR}}/Jost-400.ttf')}
+@font-face{font-family:'Jost';font-weight:500;src:url('file://{{FONT_DIR}}/Jost-500.ttf')}
+
+@page{size:1600px 900px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#8d8a84}
+body{font-family:'Noto Sans JP',sans-serif;font-weight:300;color:#3a3631;-webkit-font-smoothing:antialiased;font-feature-settings:"palt" 1}
+.slide{position:relative;width:1600px;height:900px;overflow:hidden;background:#fff;break-after:page;page-break-after:always}
+.slide:last-child{break-after:auto;page-break-after:auto}
+
+/* ---------- 共通 */
+.brand{position:absolute;top:24px;right:40px;font-family:'Jost';font-weight:300;font-size:21px;line-height:.98;color:#a39a86;text-align:center;display:flex;flex-direction:column;z-index:5;letter-spacing:.01em}
+.corner{position:absolute;top:-92px;left:-70px;z-index:1;pointer-events:none}
+.kicker{font-size:14px;font-weight:400;letter-spacing:.03em;color:#3a3631;margin:0 0 6px;position:relative;z-index:2}
+h1{font-weight:300;font-size:50px;letter-spacing:.06em;line-height:1.3;margin:0 0 36px;color:#3a3631;position:relative;z-index:2}
+h1.big{font-size:52px;line-height:1.42;margin-bottom:44px}
+p{font-size:16px;line-height:1.95;margin:0 0 18px;color:#4a463f;text-align:justify;position:relative;z-index:2}
+.on-dark,.on-dark p{color:#d6cfbf}
+h1.on-dark{color:#e8e0cc}
+.note-s{font-size:12px;line-height:1.7;color:#8a857a;margin-top:14px}
+.src{font-size:11.5px;color:#9a9486;margin-top:18px}
+.footer{position:absolute;left:40px;bottom:24px;font-size:11px;color:#8a857a;z-index:6;letter-spacing:.02em}
+.footer.on-dark{color:#8f8778}
+.co{position:absolute;right:44px;bottom:22px;font-size:13px;letter-spacing:.14em;color:#5e5238;font-weight:400;z-index:6}
+.co.on-dark{color:#cfc6b0}
+.k-abs{position:absolute;top:120px;left:80px}
+.h-abs{position:absolute;top:140px;left:80px;font-size:46px;margin:0}
+
+/* ---------- 石の質感（表紙・最終頁） */
+.dark{background:#1b1a19}
+.stone{position:absolute;inset:0}
+.stone img{display:block;width:1600px;height:900px}
+.stone::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 40%,rgba(0,0,0,.45) 100%)}
+
+/* ---------- 表紙 */
+.cover-frame{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:372px;height:396px;border:1px solid rgba(199,184,143,.62);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(18,17,16,.28);z-index:3}
+.cover-name{font-family:'Jost';font-weight:300;font-size:66px;line-height:.98;color:#dcd1b4;text-align:center;margin-top:22px;letter-spacing:.005em}
+.cover-name span{display:block}
+.cover-addr{font-family:'Jost';font-weight:400;font-size:15px;color:#cbbf9f;margin-top:30px;letter-spacing:.04em}
+.cover-addr-jp{font-size:12.5px;color:#b9ae93;margin-top:4px;letter-spacing:.12em}
+.cover-tag{position:absolute;left:0;right:0;bottom:150px;text-align:center;font-family:'Jost';font-size:13px;letter-spacing:.26em;color:#9a917c;z-index:3;text-transform:uppercase}
+.cover-co{position:absolute;left:0;right:0;bottom:74px;text-align:center;font-size:15px;letter-spacing:.32em;color:#d3c9b1;z-index:3;font-weight:400}
+
+/* ---------- 分割レイアウト */
+.half-dark{position:absolute;left:0;top:0;width:800px;height:900px;background:#232120;padding:150px 78px 0 80px}
+.half-light{position:absolute;right:0;top:0;width:800px;height:900px;background:#fff}
+.half-light.pad{left:0;right:auto;padding:118px 70px 0 80px}
+.half-beige{position:absolute;right:0;top:0;width:800px;height:900px;background:#ECE9E0}
+.half-map{position:absolute;right:0;top:0;width:800px;height:900px;background:#ecebe7}
+.half-ill{position:absolute;right:0;top:0;width:800px;height:900px;background:#e9eee4}
+.half-ill .illust{position:absolute;inset:0;width:100%;height:100%}
+.cols2{columns:2;column-gap:42px}
+.cols2 p{font-size:15.2px;line-height:1.98;break-inside:avoid}
+.half-dark .note-s{position:absolute;left:80px;right:78px;bottom:64px;color:#8f8778}
+
+/* サマリー右側 */
+.elev-card{position:absolute;left:58px;right:58px;top:118px;height:430px;border-bottom:1px solid #e3ddd0}
+.elev-card .drawing{width:100%;height:380px}
+.elev-card .cap{font-size:12.5px;color:#8a857a;text-align:right;margin-top:10px}
+.kpis{position:absolute;left:58px;right:58px;bottom:96px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.kpis div{border-top:1px solid #b5a273;padding-top:16px}
+.kpis b{display:block;font-family:'Jost';font-weight:300;font-size:44px;line-height:1.1;color:#3a3631}
+.kpis b small{font-family:'Noto Sans JP';font-size:16px;margin-left:3px;color:#6b665c}
+.kpis span{display:block;font-size:13px;color:#6b665c;margin-top:8px;line-height:1.5}
+
+/* 物件概要 */
+.addr{font-size:21px;font-weight:400;letter-spacing:.08em;color:#3a3631;padding-bottom:13px;border-bottom:1px solid #8a8273;margin:-6px 0 6px}
+table.spec{width:100%;border-collapse:collapse;position:relative;z-index:2}
+table.spec th{text-align:left;font-weight:400;font-size:14.5px;color:#3a3631;padding:10px 0;width:160px;vertical-align:top;border-bottom:1px solid #e3ddd0}
+table.spec td{font-size:14.5px;color:#4a463f;padding:10px 0;line-height:1.65;border-bottom:1px solid #e3ddd0}
+table.spec small{display:block;font-size:11.5px;color:#7a7466}
+table.dense th{font-size:13px;width:128px;padding:8px 0}
+table.dense td{font-size:13px;padding:8px 0;line-height:1.55}
+.tbd{display:inline-block;color:#a0442f;border:1px solid #c98a78;padding:0 8px;font-size:12px;border-radius:2px;background:#fbf1ee}
+.map{position:absolute;inset:0;width:100%;height:100%}
+.m-bg{fill:#e7e5df}
+.m-street{stroke:#f3f1ec;stroke-width:4}
+.m-park{fill:#c6d4ba}
+.m-pond{fill:#aac2ca}
+.m-road{fill:none;stroke:#fffdf8;stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
+.m-rail-b{fill:none;stroke:#77736b;stroke-width:9}
+.m-rail{fill:none;stroke:#f4f2ee;stroke-width:5;stroke-dasharray:16 16}
+.m-sta{fill:#fff;stroke:#3a3631;stroke-width:3}
+.m-sta-t{font-family:'Noto Sans JP';font-weight:500;font-size:30px;fill:#3a3631;paint-order:stroke;stroke:#e7e5df;stroke-width:7px;stroke-linejoin:round}
+.m-lbl{font-family:'Noto Sans JP';font-weight:400;font-size:21px;fill:#8a8579;letter-spacing:.16em}
+.m-rail-t{fill:#5f5b53}
+.m-park-t{font-family:'Noto Sans JP';font-weight:400;font-size:24px;fill:#53654a;letter-spacing:.08em}
+.m-dir{font-family:'Noto Sans JP';font-size:19px;fill:#8a8579;paint-order:stroke;stroke:#e7e5df;stroke-width:6px;stroke-linejoin:round}
+.m-ring{fill:rgba(255,255,255,.18);stroke:#5e5238;stroke-width:2.5;stroke-dasharray:3 8}
+.m-site-dot{fill:#5e5238;stroke:#fff;stroke-width:4}
+.m-site-line{stroke:#5e5238;stroke-width:2.5}
+.m-site-box{fill:#5e5238}
+.m-site-t{font-family:'Jost';font-weight:300;font-size:27px;fill:#efe9dc}
+.map-note{position:absolute;left:24px;bottom:58px;font-size:11.5px;color:#7a7466;background:rgba(255,255,255,.75);padding:3px 8px;z-index:3}
+.small .m-sta-t{font-size:40px}
+.small .m-lbl{font-size:28px}
+.small .m-park-t{font-size:30px}
+
+/* 碑文谷 */
+.split46 .panel-beige{position:absolute;left:0;top:0;width:760px;height:900px;background:#ECE9E0;padding:118px 76px 0 80px}
+.panel-white{position:absolute;right:0;top:0;width:840px;height:900px;background:#fff}
+.split46 .panel-white{width:840px}
+.split .panel-white{width:800px}
+.kanji-block{position:absolute;left:120px;top:120px;display:flex;align-items:flex-start;gap:40px}
+.kanji{font-family:'Noto Serif JP';font-weight:300;font-size:150px;line-height:1.08;letter-spacing:.1em;writing-mode:vertical-rl;color:#3a3631}
+.kanji-r{font-family:'Jost';font-weight:300;font-size:40px;letter-spacing:.18em;color:#a39a86;margin-top:8px;line-height:1.3}
+.kanji-r span{font-size:16px;letter-spacing:.2em}
+.tiles3{position:absolute;left:330px;right:70px;top:300px;display:grid;grid-template-columns:1fr;gap:30px}
+.tiles3 div{border-top:1px solid #b5a273;padding-top:14px}
+.t-k{display:block;font-size:13px;color:#8a8273;letter-spacing:.1em;margin-bottom:6px}
+.tiles3 b{display:block;font-weight:300;font-size:30px;line-height:1.35;color:#3a3631;letter-spacing:.04em}
+.t-s{display:block;font-size:13px;color:#6b665c;margin-top:4px}
+
+/* 公園 */
+ul.facts{list-style:none;margin:26px 0 0;padding:0}
+ul.facts li{display:grid;grid-template-columns:180px 1fr;border-top:1px solid #ddd6c7;padding:12px 0;font-size:14.5px}
+ul.facts li:last-child{border-bottom:1px solid #ddd6c7}
+ul.facts b{font-weight:400;color:#3a3631}
+ul.facts span{color:#6b665c}
+
+/* アクセス */
+.acc-left{position:absolute;left:0;top:0;width:760px;height:900px;padding:118px 70px 0 80px;background:#fff}
+.acc-right{position:absolute;right:0;top:0;width:840px;height:900px;background:#E2DDD0;padding:108px 60px 0 60px}
+.walk{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:-8px 0 22px}
+.walk div{font-size:22px;font-weight:400;color:#3a3631;display:grid;grid-template-columns:38px 1fr;align-items:center;row-gap:2px}
+.walk .ic{grid-row:span 3}
+.walk b{font-weight:500;font-size:17px;color:#5e5238}
+.walk small{font-size:12px;color:#7a7466;font-weight:300;grid-column:2}
+.mini-map{position:relative;width:610px;height:400px;overflow:hidden;margin-bottom:22px}
+.mini-map .map{position:absolute;inset:0}
+.small-p{font-size:14.5px;line-height:1.9}
+.bar{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:400;background:#efebe2;padding:12px 22px;margin:0 0 6px;color:#3a3631}
+svg.rail{width:100%;height:auto;display:block;margin:6px 0 4px}
+ul.times{list-style:none;margin:0;padding:0}
+ul.times li{display:grid;grid-template-columns:110px 160px 1fr;align-items:baseline;border-top:1px solid #c9c0ab;padding:10px 0;font-size:17px;font-weight:400;color:#3a3631}
+ul.times li:last-child{border-bottom:1px solid #c9c0ab}
+ul.times b{font-weight:500}
+ul.times span{font-size:13px;color:#6b665c;font-weight:300}
+.acc-right .note-s{color:#7a7466}
+
+/* ハイライト */
+.panel-taupe{position:absolute;left:0;top:0;width:800px;height:900px;background:#D6D0C1;padding:108px 80px 0 80px}
+.panel-taupe h1{margin-bottom:30px}
+ul.checks{list-style:none;margin:0;padding:0;position:relative;z-index:2}
+ul.checks li{position:relative;padding-left:34px;margin-bottom:19px}
+ul.checks li::before{content:"";position:absolute;left:2px;top:7px;width:13px;height:7px;border-left:1.6px solid #5e5238;border-bottom:1.6px solid #5e5238;transform:rotate(-45deg)}
+ul.checks b{display:block;font-size:18.5px;font-weight:400;color:#2f2b26;letter-spacing:.03em}
+ul.checks span{display:block;font-size:13.5px;line-height:1.7;color:#4a463f;margin-top:2px}
+.hl-right .figs{position:absolute;left:90px;right:90px;top:190px;display:grid;grid-template-columns:1fr 1fr;gap:64px 60px}
+.fig{border-top:1px solid #b5a273;padding-top:20px}
+.fk{display:block;font-family:'Jost';font-size:13px;letter-spacing:.26em;color:#a39a86}
+.fig b{display:block;font-family:'Jost';font-weight:300;font-size:66px;line-height:1.15;color:#3a3631;margin-top:6px}
+.fig b small{font-family:'Noto Sans JP';font-size:20px;color:#6b665c;margin-left:4px}
+.fs{display:block;font-size:14.5px;color:#6b665c;margin-top:6px}
+
+/* 間取り */
+.layout{background:#fff}
+.floor{position:absolute;top:150px;left:262px;font-family:'Jost';font-weight:300;font-size:36px;color:#5e5238;letter-spacing:.04em}
+.plan-wrap{position:absolute;left:60px;top:232px;width:1150px;height:580px}
+.plan-wrap .drawing{width:100%;height:100%}
+.plan-side{position:absolute;right:56px;top:236px;width:300px}
+.plan-side p{font-size:15px;line-height:1.85}
+.plan-side ul{list-style:none;margin:18px 0 0;padding:0}
+.plan-side li{font-size:14px;border-top:1px solid #e3ddd0;padding:9px 0;color:#3a3631}
+.plan-side li:last-child{border-bottom:1px solid #e3ddd0}
+.north{display:flex;align-items:center;gap:8px;margin-top:30px;font-family:'Jost';font-size:18px;color:#3a3631}
+.plan-note{position:absolute;left:80px;bottom:54px;font-size:11.5px;color:#8a857a;z-index:3}
+.drawing text{font-family:'Noto Sans JP';paint-order:stroke;stroke:#fff;stroke-width:1.3px;stroke-linejoin:round}
+.drawing text.room{font-weight:400;fill:#3a3631;letter-spacing:.04em}
+.drawing text.key{fill:#5e5238;font-weight:500}
+.drawing text.area{fill:#6b665c;font-weight:400}
+.drawing text.note{fill:#8a857a;font-weight:400}
+.drawing text.road{fill:#a19a8a;letter-spacing:.12em;stroke-width:0}
+.drawing .roadline{stroke:#d8d1c2;stroke-width:1.4}
+.drawing .roofbal{fill:#f1ecdf}
+.drawing .skylight{fill:#dfe8eb;stroke:#9fb6bd;stroke-width:.6}
+.drawing .parapet{fill:none;stroke:#2f2b26;stroke-width:1.25}
+.drawing .void{fill:none;stroke:#b5a273;stroke-width:.7;stroke-dasharray:3 2}
+.drawing .ghost{fill:none;stroke:#cfc8b8;stroke-width:.6;stroke-dasharray:2 2}
+
+/* 外観 */
+.elevs{position:absolute;top:228px;left:80px;right:80px;display:flex;gap:56px;align-items:flex-end}
+.elevs figure{margin:0}
+.e-south .drawing{width:405px;height:430px;display:block}
+.e-east .drawing{width:838px;height:430px;display:block}
+.elevs figcaption{font-size:13.5px;color:#6b665c;text-align:center;margin-top:12px;letter-spacing:.06em}
+.elev-text{position:absolute;left:80px;right:80px;bottom:96px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.elev-text div{border-top:1px solid #b5a273;padding-top:12px;font-size:14px;line-height:1.6;color:#3a3631}
+.elev-text b{display:block;font-weight:400;font-size:12.5px;color:#8a8273;margin-bottom:4px;letter-spacing:.08em}
+
+/* 性能 */
+.perf-sub{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:30px 0 0;position:relative;z-index:2}
+.perf-sub div{border-top:1px solid #b5a273;padding-top:14px}
+.perf-sub b{display:block;font-family:'Jost';font-weight:300;font-size:36px;color:#3a3631;line-height:1.2}
+.perf-sub span{display:block;font-size:12.5px;line-height:1.65;color:#6b665c;margin-top:6px}
+.perf-ground{margin-top:34px;font-size:14px;line-height:1.85;color:#4a463f;background:#f5f2eb;padding:16px 20px}
+.perf-ground b{display:block;font-weight:500;font-size:14.5px;margin-bottom:4px;color:#3a3631}
+.gauges{padding:124px 70px 0 70px}
+.gauge{margin-bottom:30px}
+.g-head b{font-weight:400;font-size:18px;color:#2f2b26}
+.g-head span{font-size:12.5px;color:#7a7466;margin-left:12px}
+.g-val{margin:4px 0 8px}
+.g-val em{font-style:normal;font-size:34px;font-weight:300;color:#5e5238;letter-spacing:.04em}
+.g-val small{font-size:13px;color:#7a7466;margin-left:8px}
+.g-bar{display:flex;gap:5px}
+.g-bar i{flex:1;height:10px;background:#d6cfbf}
+.g-bar i.on{background:#5e5238}
+.gauge p{font-size:12.5px;line-height:1.6;color:#6b665c;margin:8px 0 0}
+
+/* 設備 */
+.spec-grid{position:absolute;top:232px;left:80px;right:80px;display:grid;grid-template-columns:repeat(4,1fr);gap:0 34px;counter-reset:sp}
+.sp{border-top:1px solid #b5a273;padding:18px 0 26px;min-height:286px}
+.sp::before{counter-increment:sp;content:counter(sp,decimal-leading-zero);display:block;font-family:'Jost';font-size:14px;color:#b5a273;margin-bottom:12px;letter-spacing:.1em}
+.sp b{display:block;font-weight:400;font-size:24px;color:#2f2b26;margin-bottom:12px;letter-spacing:.06em}
+.sp span{display:block;font-size:15.5px;line-height:1.9;color:#4a463f}
+
+/* 詳細 */
+.detail{position:absolute;top:226px;left:80px;right:80px;display:grid;grid-template-columns:1fr 1fr;gap:56px}
+
+/* お問い合わせ */
+.contact{position:absolute;left:110px;top:120px;z-index:3}
+.contact h1{font-size:46px;line-height:1.45}
+.person{margin-top:64px}
+.p-co{font-size:16px;color:#bfb6a0;letter-spacing:.14em}
+.p-name{font-size:36px;font-weight:400;color:#efe9dc;margin:8px 0 30px;letter-spacing:.2em}
+.p-line{display:flex;align-items:flex-end;gap:22px;margin-bottom:18px}
+.p-line span{width:80px;font-family:'Jost';font-size:15px;letter-spacing:.12em;color:#bfb6a0}
+.p-line i{display:block;width:420px;height:28px;border-bottom:1px solid #6f6656}
+.corner-r{position:absolute;right:-70px;bottom:-110px;z-index:2;opacity:.55}
+.disclaimer{position:absolute;left:110px;right:420px;bottom:52px;font-size:11px;line-height:1.75;color:#8f8778;z-index:3}
