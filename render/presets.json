@@ -85,8 +85,8 @@
       "notice": "植栽は生育後・季節を想定したイメージです"
     },
     "car": {
-      "label": "ガレージに車を置く（写真加工・演出）",
-      "text": "Park one generic, unbranded champagne-silver premium SUV nose-out in the garage, with no logos or emblems.",
+      "label": "ガレージに高級車を置く（2台用のガレージは並列で2台。写真加工・演出）",
+      "text": "Park generic, unbranded luxury cars nose-out in the garage, with no logos, emblems or license-plate characters; in a two-car garage, two side by side: a low, wide silver sports car on the left and a white pearl premium SUV on the right. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars.",
       "notice": "車両は演出のためのイメージです"
     },
     "no-wires": {
@@ -199,6 +199,19 @@
               [[0.0, 0.692], [1.0, 0.686], [1.0, 1.0], [0.0, 1.0]]
             ],
             "road_flatten": false,
+            "remove": [
+              {
+                "poly": [[0.415, 0.645], [0.437, 0.645], [0.437, 0.6535], [0.415, 0.6535]],
+                "from": [0.03, 0]
+              },
+              {
+                "poly": [[0.44, 0.651], [0.449, 0.651], [0.449, 0.659], [0.44, 0.659]],
+                "from": [0.012, 0]
+              }
+            ],
+            "frame": {
+              "y": 0.0
+            },
             "stage": {
               "camera": {
                 "f35": 14,
@@ -217,14 +230,9 @@
                 "size": [6.0, 2.4, 6.0],
                 "opening_h": 2.24,
                 "lights": [[1.7, 2.06, 2.83], [2.73, 2.06, 2.9], [2.98, 2.06, 2.8], [3.8, 2.06, 2.83], [4.22, 2.06, 2.81]],
-                "light_power": 6.0,
-                "ambient_frac": 0.4
-              },
-              "car": {
-                "x": 1.55,
-                "z": 2.66,
-                "yaw": 0.0,
-                "color": [0.48, 0.47, 0.45]
+                "spot_dir": [0.0, -1.0, -0.3],
+                "wall_color": [206, 200, 190],
+                "floor_color": [178, 174, 168]
               },
               "trees": [
                 {
@@ -233,6 +241,24 @@
                   "clusters": 16,
                   "uplight": 1.0,
                   "anchors": 500
+                }
+              ],
+              "cars": [
+                {
+                  "model": "gt",
+                  "x": 1.6,
+                  "z": 2.53,
+                  "color": [0.4, 0.41, 0.42],
+                  "metal": 1.0,
+                  "caliper": [0.55, 0.03, 0.02]
+                },
+                {
+                  "model": "suv",
+                  "x": 4.4,
+                  "z": 2.66,
+                  "color": [0.56, 0.55, 0.52],
+                  "metal": 0.15,
+                  "caliper": [0.03, 0.03, 0.03]
                 }
               ]
             }
@@ -278,6 +304,23 @@
               [[0.29, 0.65], [0.4, 0.657], [0.6265, 0.694], [0.64, 0.752], [0.69, 0.768], [0.29, 0.668]],
               [[0.0, 0.612], [0.2, 0.692], [0.4, 0.747], [0.6, 0.812], [0.8, 0.862], [1.0, 0.91], [1.0, 1.0], [0.0, 1.0]]
             ],
+            "remove": [
+              {
+                "poly": [[0.385, 0.611], [0.4005, 0.611], [0.4005, 0.6535], [0.385, 0.6535]],
+                "from": "up"
+              },
+              {
+                "poly": [[0.385, 0.651], [0.409, 0.651], [0.409, 0.665], [0.385, 0.665]],
+                "from": [0.03, 0.0081]
+              }
+            ],
+            "privacy": [
+              [[0.885, 0.557], [0.906, 0.557], [0.906, 0.573], [0.885, 0.573]],
+              [[0.873, 0.546], [0.887, 0.546], [0.887, 0.56], [0.873, 0.56]]
+            ],
+            "frame": {
+              "y": 0.0
+            },
             "stage": {
               "camera": {
                 "f35": 14,
@@ -295,14 +338,9 @@
                 "size": [6.0, 2.4, 6.0],
                 "opening_h": 2.24,
                 "lights": [[1.7, 2.06, 2.83], [2.73, 2.06, 2.9], [2.98, 2.06, 2.8], [3.8, 2.06, 2.83], [4.22, 2.06, 2.81]],
-                "light_power": 6.0,
-                "ambient_frac": 0.4
-              },
-              "car": {
-                "x": 1.55,
-                "z": 2.66,
-                "yaw": 0.0,
-                "color": [0.48, 0.47, 0.45]
+                "spot_dir": [0.0, -1.0, -0.3],
+                "wall_color": [206, 200, 190],
+                "floor_color": [178, 174, 168]
               },
               "trees": [
                 {
@@ -313,6 +351,24 @@
                   "shadow": [-0.03, 0.01],
                   "shadow_clip": [[0.645, 0.15], [0.738, 0.15], [0.738, 0.47], [0.645, 0.47]],
                   "anchors": 900
+                }
+              ],
+              "cars": [
+                {
+                  "model": "gt",
+                  "x": 1.6,
+                  "z": 2.53,
+                  "color": [0.4, 0.41, 0.42],
+                  "metal": 1.0,
+                  "caliper": [0.55, 0.03, 0.02]
+                },
+                {
+                  "model": "suv",
+                  "x": 4.4,
+                  "z": 2.66,
+                  "color": [0.56, 0.55, 0.52],
+                  "metal": 0.15,
+                  "caliper": [0.03, 0.03, 0.03]
                 }
               ]
             }

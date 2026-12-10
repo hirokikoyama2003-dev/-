@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """現地写真のテイストだけを変える加工（AI・API・ネットワーク不使用。numpy と Pillow のみ）。
 
-建物・外構・構図・周辺の画素は動かさず、次の処理だけを行う。
+建物・外構・周辺の形は動かさず、次の処理だけを行う。
   空の差し替え（色で判定した空の部分だけ）／全体の光の色と明るさ／窓・ガレージ・照明の点灯／
   路面の照り返し／光のにじみ・周辺減光・シャープネス
+  CGパースの構図：写真から解いたカメラで縦線を垂直に直し、16:9 に切り出す（frame。--keep-frame で元の構図）／
+  細かなざらつきをならす／仮置きの物を周りの画素で埋める（remove）／他人の車のナンバーをぼかす（privacy）
 窓や照明の位置は presets.json の photos.<写真>.grade に、写真の幅・高さに対する比率（0〜1）で登録する。
---with foliage,car を付けると、既存の木に葉を付け、ガレージに車を置く（staging.py。注記にその旨が入る）。
+--with foliage,car を付けると、既存の木に葉を付け、ガレージをCGで描き直して高級車を置く（staging.py。注記にその旨が入る）。
 
   python3 render/grade.py --photos 写真のフォルダ --image 1727 --light twilight
   python3 render/grade.py --photos 写真のフォルダ --light all          （登録済みの全写真×全テイスト）
-  python3 render/grade.py --photos 写真のフォルダ --light all --with foliage,car
+  python3 render/grade.py --photos 写真のフォルダ --light all --with foliage,car --ref   （--ref は compare 用の元写真）
 """
 import argparse
 import json
@@ -205,6 +207,100 @@ def ground_even(L, mask, w, pct=50):
     return L * (1 - mask[..., None]) + res * mask[..., None]
 
 
+def guided(p, r, eps):
+    """縁を残してならす（自己ガイドのガイデッドフィルタ）。p は (H,W)。"""
+    def bx(a):
+        return _box(_box(a, r, 0), r, 1)
+    m = bx(p)
+    v = bx(p * p) - m * m
+    a = v / (v + eps)
+    return bx(a) * p + bx(m - a * m)
+
+
+def clean(rgb, cfg):
+    """仮置きの物（コーン・ホースなど）をとなりの画素で埋め、他人の車のナンバーとエンブレムをぼかす。
+    remove の from：up / down / left / right はその側の折り返し、[dx, dy] はずらした所から写す。"""
+    h, w = rgb.shape[:2]
+    for item in cfg.get("remove", []):
+        poly = item["poly"]
+        x0, x1 = int(min(q[0] for q in poly) * w) - 3, int(max(q[0] for q in poly) * w) + 4
+        y0, y1 = int(min(q[1] for q in poly) * h) - 3, int(max(q[1] for q in poly) * h) + 4
+        ys, xs = np.mgrid[y0:y1, x0:x1]
+        side = item.get("from", "up")
+        if isinstance(side, list):  # 縁の向きに沿ってずらした所から写す
+            xs, ys = xs + int(round(side[0] * w)), ys + int(round(side[1] * h))
+        elif side == "up":
+            ys = 2 * y0 - 1 - ys
+        elif side == "down":
+            ys = 2 * y1 - 1 - ys
+        elif side == "left":
+            xs = 2 * x0 - 1 - xs
+        else:
+            xs = 2 * x1 - 1 - xs
+        fill = rgb[np.clip(ys, 0, h - 1), np.clip(xs, 0, w - 1)]
+        m = poly_mask((h, w), [poly], w * 0.0012)[y0:y1, x0:x1, None]
+        rgb[y0:y1, x0:x1] = rgb[y0:y1, x0:x1] * (1 - m) + fill * m
+    for poly in cfg.get("privacy", []):
+        m = poly_mask((h, w), [poly], w * 0.002)[..., None]
+        rgb = rgb * (1 - m) + blur(rgb, w * 0.005) * m
+    return rgb
+
+
+def sample(img, xs, ys):
+    """双線形の読み出し（xs, ys は画素の座標。範囲外は端の色）。"""
+    h, w = img.shape[:2]
+    xs = np.clip(xs, 0, w - 1.001)
+    ys = np.clip(ys, 0, h - 1.001)
+    x0, y0 = xs.astype(int), ys.astype(int)
+    fx, fy = (xs - x0)[..., None].astype(np.float32), (ys - y0)[..., None].astype(np.float32)
+    top = img[y0, x0] * (1 - fx) + img[y0, x0 + 1] * fx
+    bot = img[y0 + 1, x0] * (1 - fx) + img[y0 + 1, x0 + 1] * fx
+    return (top * (1 - fy) + bot * fy).astype(np.float32)
+
+
+def reframe_map(w, h, cfg):
+    """縦線を垂直にし（あおりの補正。シフトレンズと同じ）、16:9 に切り出す写像。
+    戻り値：出力の (幅, 高さ) と、出力の各画素が元の写真のどこを読むか（xs, ys）。"""
+    fr = cfg.get("frame", {})
+    f = np.hypot(w, h) * fr.get("f35", 14) / 43.27
+    pitch = fr.get("pitch")
+    if pitch is None and cfg.get("stage", {}).get("camera"):
+        import staging
+        cam, _ = staging.solve_camera(w, h, cfg["stage"]["camera"])
+        f, fwd = cam.f, cam.R[2]
+        pitch = np.degrees(np.arcsin(-fwd[1]))
+    pitch = np.radians(pitch or 0.0)
+    roll = np.radians(fr.get("roll", 0.0))
+    cp, sp = np.cos(pitch), np.sin(pitch)
+    Rx = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]])   # 水平のカメラ → 元のカメラ
+    cr, sr = np.cos(roll), np.sin(roll)
+    Rx = np.array([[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]]) @ Rx
+    q = Rx.T @ np.array([0, 0, 1.0])
+    cx2, cy2 = w / 2 - f * q[0] / q[2], h / 2 - f * q[1] / q[2]   # 元の画面の中心が、補正後も中心に来るように
+    K = np.array([[f, 0, w / 2], [0, f, h / 2], [0, 0, 1]])
+    K2i = np.linalg.inv(np.array([[f, 0, cx2], [0, f, cy2], [0, 0, 1]]))
+    Hm = K @ Rx @ K2i
+    W, H = w, int(round(w * 9 / 16))
+    zoom = fr.get("zoom", 1.0)
+
+    def grid(z, step=1):
+        cw = w / z
+        ch = cw * 9 / 16
+        left = (w - cw) * fr.get("x", 0.5)
+        top = (h - ch) * fr.get("y", 0.3)
+        u, v = np.meshgrid(np.arange(0, W, step) + 0.5, np.arange(0, H, step) + 0.5)
+        P = np.stack([left + u / W * cw, top + v / H * ch, np.ones_like(u)], -1) @ Hm.T
+        return P[..., 0] / P[..., 2], P[..., 1] / P[..., 2]
+
+    for _ in range(40):  # 補正で欠けた隅が入らないところまで寄る
+        xs, ys = grid(zoom, 16)
+        if (xs >= 0).all() and (xs <= w - 1).all() and (ys >= 0).all() and (ys <= h - 1).all():
+            break
+        zoom *= 1.01
+    xs, ys = grid(zoom)
+    return (W, H), xs.astype(np.float32), ys.astype(np.float32)
+
+
 def smooth(e0, e1, x):
     t = np.clip((x - e0) / (e1 - e0), 0, 1)
     return t * t * (3 - 2 * t)
@@ -284,9 +380,13 @@ def point_light(h, w, x, y, rad, power, color, squash=1.0):
     return np.exp(-d2)[..., None] * power * color
 
 
-def grade(img, cfg, look, seed=7, stage=()):
-    rgb = np.asarray(img, np.float32) / 255
+def grade(img, cfg, look, seed=7, stage=(), frame=True):
+    rgb = clean(np.asarray(img, np.float32) / 255, cfg)
     h, w = rgb.shape[:2]
+    if frame:  # CGの仕上げ：写真の細かなざらつき・汚れをならす（縁と素材の凹凸は残す）
+        r, k = max(1, int(w / 1200)), cfg.get("smooth", 0.65)
+        g = np.stack([guided(rgb[..., c], r, 0.0012) for c in range(3)], -1)
+        rgb = np.clip(rgb * (1 - k) + g * k, 0, 1)
     if cfg.get("deshadow"):
         k = max(3, int(w / 220) | 1)
         rgb = np.clip(deshadow(rgb, poly_mask((h, w), cfg["deshadow"], w * 0.002), k), 0, 1)
@@ -352,12 +452,28 @@ def grade(img, cfg, look, seed=7, stage=()):
         k = min(1.0, look["garage_gain"] / 5)
         out = out * (1 - gm * k) + inside * gm * k
         emit += inside * gm * 0.35
+    # 演出：ガレージの中を、写真から解いた寸法のCG（壁・床・天井の照明）で描き直し、車を置く
+    st = cfg.get("stage", {})
+    cg_garage = "car" in stage and bool(st.get("cars"))
+    if cg_garage:
+        import staging
+        cam, _ = staging.solve_camera(w, h, st["camera"])
+        env = staging.measure_env(out, sa[..., 0], cfg, look)
+        clip_poly = st.get("clip", cfg["garage"])
+        y0, y1, x0, x1, img, em = staging.render_garage((h, w), cam, st, env, look, clip_poly)
+        clip = poly_mask((h, w), [clip_poly], w * 0.0008)[y0:y1, x0:x1, None]
+        out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - clip) + img * clip
+        emit[y0:y1, x0:x1] = emit[y0:y1, x0:x1] * (1 - clip) + em * clip
     for poly, gain in cfg.get("washes", []):  # 照明に照らされた玄関まわりなど
         m = poly_mask((h, w), [poly], w * 0.006)[..., None]
         wl = (base @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
         lit = (0.6 * wl + 0.4 * base) * SPOT * gain * look["lamp"] + base * (1 - look["lamp"])
         out = out * (1 - m) + lit * m
+    gx = [q[0] for q in cfg.get("garage", [[0, 0]])]
+    gy = [q[1] for q in cfg.get("garage", [[0, 0]])]
     for x, y, rad, power, *rest in cfg.get("lamps", []):
+        if cg_garage and min(gx) < x < max(gx) and min(gy) < y < max(gy):
+            continue  # CGのガレージは照明の光だまりを自分で計算している
         squash = rest[0] if rest else 1.0
         pl = point_light(h, w, x, y, rad, power * look["lamp"], SPOT, squash)
         out += albedo * pl
@@ -367,18 +483,7 @@ def grade(img, cfg, look, seed=7, stage=()):
         out += src
         emit += src
 
-    # 演出：既存の木の葉、ガレージの車（stage の設定。--with で選ぶ）
-    st = cfg.get("stage", {})
-    if "car" in stage and st.get("car"):
-        import staging
-        cam, _ = staging.solve_camera(w, h, st["camera"])
-        env = staging.measure_env(out, sa[..., 0], cfg, look)
-        y0, y1, x0, x1, cov, col, sh = staging.render_car((h, w), cam, st, env, look)
-        clip = poly_mask((h, w), [st.get("clip", cfg["garage"])], w * 0.0008)[y0:y1, x0:x1, None]
-        a = cov[..., None] * clip
-        reg = out[y0:y1, x0:x1] * (1 - (1 - sh[..., None]) * clip)  # 車の陰（床・壁）
-        out[y0:y1, x0:x1] = reg * (1 - a) + col * a
-        emit[y0:y1, x0:x1] = emit[y0:y1, x0:x1] * (1 - a) + col * a * 0.35
+    # 演出：既存の木の葉（stage の設定。--with で選ぶ）
     if "foliage" in stage:
         import staging
         for tree in st.get("trees", []):
@@ -407,7 +512,12 @@ def grade(img, cfg, look, seed=7, stage=()):
         out = out * (1 - rm * 0.65) + blur(out, max(1.0, w / 800)) * rm * 0.65  # 舗装の粒をなめらかに
         out = out * (1 - rm * 0.6 * look["wet"]) + (refl * 0.55 * fres + sheen) * rm * look["wet"]  # 濡れた路面は暗く、映り込みは明るく
 
-    # 5) 仕上げ：光のにじみ、ティール＆オレンジ、コントラスト、トーンカーブ、周辺減光
+    # 5) 縦線を垂直にして 16:9 に切り出す（パースの構図。frame の設定）
+    if frame:
+        (w, h), xs, ys = reframe_map(w, h, cfg)
+        out = sample(out, xs, ys)
+
+    # 6) 仕上げ：光のにじみ、ティール＆オレンジ、コントラスト、トーンカーブ、周辺減光
     bright = np.clip(out - 0.6, 0, None)
     out += (blur(bright, w * 0.004) * 0.9 + blur(bright, w * 0.018) * 0.6) * look["bloom"]
     if look.get("teal_orange"):
@@ -439,6 +549,8 @@ def main():
     ap.add_argument("--width", type=int, default=2400, help="書き出す横幅（px）")
     ap.add_argument("--with", dest="options", default="", help="演出（foliage,car）。注記にその旨が入る")
     ap.add_argument("--caption", help="右下の注記（既定は写真加工の注記と演出の注記。空文字で無し）")
+    ap.add_argument("--keep-frame", action="store_true", help="縦線の補正と 16:9 の切り出しをせず、写真の構図のまま")
+    ap.add_argument("--ref", action="store_true", help="比較用に、元写真を同じ構図に切り出しただけの画像（_frame.jpg）も書き出す")
     ap.add_argument("--out", default=str(HERE / "out" / "graded"))
     a = ap.parse_args()
 
@@ -464,8 +576,12 @@ def main():
         src = ImageOps.exif_transpose(Image.open(pathlib.Path(a.photos) / ph["file"])).convert("RGB")
         if src.width > a.width:
             src = src.resize((a.width, round(src.height * a.width / src.width)), Image.LANCZOS)
+        if a.ref and not a.keep_frame:  # compare に渡す元写真（同じ縦線の補正と切り出し）
+            (fw, fh), xs, ys = reframe_map(src.width, src.height, ph["grade"])
+            ref = sample(np.asarray(src, np.float32) / 255, xs, ys)
+            Image.fromarray((np.clip(ref, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out / f"{prop}_{pid}_frame.jpg", quality=92)
         for lk in lights:
-            res = grade(src, ph["grade"], LOOKS[lk], stage=options)
+            res = grade(src, ph["grade"], LOOKS[lk], stage=options, frame=not a.keep_frame)
             if caption:
                 res = add_caption(res, caption)
             dst = out / ("_".join([prop, pid, lk] + options) + ".jpg")

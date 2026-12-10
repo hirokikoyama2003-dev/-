@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""写真加工の演出（AI・API不使用）：既存の木に葉を付ける／ガレージに車を置く。
+"""写真加工の演出（AI・API不使用）：既存の木に葉を付ける／ガレージをCGで描き直して車を置く。
 
 grade.py の --with foliage,car から呼ぶ。設定は presets.json の photos.<写真>.grade.stage。
   camera  写真のカメラ。35mm換算の焦点距離と、ガレージの角（世界座標と画面の比率）、消失点から位置と向きを解く
           世界座標：ガレージの開口の左下が原点、開口に沿って右が x、上が y、奥が z（単位 m）
-  garage  ガレージの内法 [幅, 天井高, 奥行]、開口の高さ、天井の照明の位置
-  car     車の中心の x・z と向き（yaw 度。0 で鼻先が通り側）、塗装の色（線形）
-  tree    葉を付ける木：樹冠の輪郭（画面の比率）、日の向き、壁に落ちる影のずれ
+  garage  ガレージの内法 [幅, 天井高, 奥行]、開口の高さ、天井のスポットの位置と向き、壁・床の色
+  cars    車の一覧：車種（CAR_MODELS の gt＝低いスポーツカー / suv＝高級SUV）、中心の x・z、向き（yaw 度。
+          0 で鼻先が通り側）、塗装の色（線形）と金属感、ブレーキキャリパーの色
+  trees   葉を付ける木：樹冠の輪郭（画面の比率）、日の向き、壁に落ちる影のずれ
+ガレージの開口の内側は、解いた寸法の箱（壁・床・天井）として描き直す：天井のスポットの光だまり、
+開口からの外光、入隅の陰、車の影、磨いた床への車の映り込み、照明のレールと灯具。
 車はメッシュを持たない。丸めた箱や円柱を組み合わせた距離関数をレイマーチングで描き、
-ガレージの壁・天井の照明・開口の外の明るさを、加工中の画像から測って映り込みと陰影に使う。
+箱の照明と開口の外の明るさ（加工中の画像から測る）を映り込みと陰影に使う。特定の車種の意匠は写さない。
 """
 import numpy as np
 from PIL import Image, ImageDraw
@@ -85,8 +88,23 @@ def solve_camera(w, h, spec):
 
 # ---------- 車の形（距離関数）。局所座標：x 横・y 上・z 前、原点は接地面の中心 ----------
 
-CAR = dict(L=4.72, W=1.93, H=1.66, wb=2.86, track=1.67, wr=0.37, rim=0.26)
-K_WS = 1.75  # フロントガラスの傾き（奥行き / 高さ）
+# 車種ごとの寸法と形（m）。特定の車種の意匠は写さない。エンブレム・ナンバーの文字は付けない
+CAR_MODELS = {
+    # 高級SUV：高い腰、太いCピラー、後ろへ下がる屋根
+    "suv": dict(L=4.72, W=1.94, H=1.62, wb=2.86, track=1.66, wr=0.39, rim=0.29, tire_w=0.26,
+                bot=0.34, ground=0.20, hood_f=0.86, hood_c=1.05, cowl=0.80, belt=1.05, deck=1.04,
+                fender=0.02, haunch=0.03, nose_lean=0.33, plan_r=0.42, shoulder=0.88, tuck_lo=0.10, tuck_hi=0.14,
+                ws_z=0.88, k_ws=2.05, back_z=2.25, k_back=1.35, roof_drop=0.17, roof_z0=0.1,
+                cab_belt=0.84, cab_roof=0.60, mirror=(1.10, 0.66), b_pillar=True, clad=0.47, frame=0.05,
+                hl=(0.80, 0.86, 0.52, 0.90), grille=(0.48, 0.74, 0.42, 0.37), intake=(0.34, 0.44, 0.72), metal=0.25),
+    # 低く幅広いスポーツカー：短い前、中ほどの小さなキャビン、盛り上がった後輪まわり
+    "gt": dict(L=4.56, W=1.94, H=1.20, wb=2.65, track=1.64, wr=0.35, rim=0.265, tire_w=0.27,
+               bot=0.15, ground=0.11, hood_f=0.48, hood_c=0.80, cowl=0.36, belt=0.80, deck=0.92,
+               fender=0.035, haunch=0.08, nose_lean=0.40, plan_r=0.32, shoulder=0.64, tuck_lo=0.06, tuck_hi=0.07,
+               ws_z=0.40, k_ws=2.3, back_z=1.95, k_back=2.4, roof_drop=0.04, roof_z0=0.5,
+               cab_belt=0.72, cab_roof=0.44, mirror=(0.88, 0.16), b_pillar=False, clad=0.19, frame=0.03,
+               hl=(0.40, 0.45, 0.56, 0.88), grille=(0.16, 0.31, 0.40, 0.48), intake=(0.15, 0.40, 0.86), metal=1.0),
+}
 
 
 def _rbox(p, b, r):
@@ -105,205 +123,366 @@ def _smin(a, b, k):
     return b * (1 - h) + a * h - k * h * (1 - h)
 
 
-def _cab_hw(y):
-    """キャビンの半幅（上ほど内側へ入る）。"""
-    return 0.84 - 0.24 * np.clip((y - 0.98) / 0.68, 0, 1) ** 1.1
+def _ss(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
 
 
-def car_parts(p):
-    L, W, H = CAR["L"], CAR["W"], CAR["H"]
+def _cab_hw(y, M):
+    return M["cab_belt"] - (M["cab_belt"] - M["cab_roof"]) * np.clip((y - M["belt"]) / (M["H"] - M["belt"]), 0, 1) ** 1.1
+
+
+def _top(z, ax, M):
+    """車体の上面の高さ（ボンネット・ベルトライン・後ろのデッキ）。"""
+    L = M["L"]
+    front = M["hood_c"] - (M["hood_c"] - M["hood_f"]) * np.clip((z - M["cowl"]) / (L / 2 - M["cowl"]), 0, 1) ** 1.6
+    rear = M["belt"] + (M["deck"] - M["belt"]) * np.clip((M["cowl"] - 0.4 - z) / (L / 2), 0, 1) ** 0.8
+    top = np.where(z > M["cowl"], front, np.minimum(M["hood_c"], M["belt"]) + 0 * z)
+    top = np.where(z < M["cowl"] - 0.4, rear, top)
+    top = top - 0.045 * (ax / 0.9) ** 2 * (z > M["cowl"])
+    fender = M["fender"] * _ss(0.42, 0.78, ax) * np.clip((z - M["cowl"] + 0.5) / 0.5, 0, 1)
+    haunch = M["haunch"] * _ss(0.55, 0.85, ax) * _ss(-0.3, -0.9, z) * _ss(-L / 2 + 0.05, -L / 2 + 0.6, z)
+    top = top + fender + haunch
+    # タイヤの上は、タイヤハウスより必ず高く（低い車では前後のフェンダーが盛り上がる）
+    rr = M["wr"] + 0.07 + 0.10
+    for zw in (M["wb"] / 2, -M["wb"] / 2):
+        arch = M["wr"] + np.sqrt(np.clip(rr * rr - (z - zw) ** 2, 0, None))
+        hump = np.where(arch > top, arch, top)
+        k = _ss(W_IN(M) - 0.12, W_IN(M) + 0.05, ax)
+        top = top + (hump - top) * k
+    return top
+
+
+def W_IN(M):
+    """タイヤハウスの内側の端（車の中心からの横の距離）。"""
+    return (M["track"] - M["tire_w"]) / 2 - 0.03
+
+
+def car_parts(p, M):
+    L, W, H = M["L"], M["W"], M["H"]
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
     ax = np.abs(x)
-    # 下半分：平面形の角を丸めた箱。前面は上ほど少し後ろへ、ボンネットは前へ少し下がる
-    body = _rbox(p - np.array([0, 0.655, -0.02]), (W / 2, 0.335, L / 2 - 0.02), 0.13)
-    body = np.maximum(body, _rect2(ax - W / 2, np.abs(z + 0.02) - (L / 2 - 0.02), 0.40))
-    nose = (z - (L / 2 - 0.20 * np.clip((y - 0.55) / 0.45, 0, 1) ** 1.4 - 0.04 * np.clip((0.45 - y) / 0.15, 0, 1)
-                 - 0.13 * (ax / 0.96) ** 2)) * 0.93
-    tail = -z - (L / 2 - 0.05 * np.clip((y - 0.70) / 0.30, 0, 1) - 0.06 * (ax / 0.96) ** 2)
-    hood = (y - (1.03 - 0.11 * np.clip((z - 0.75) / 1.50, 0, 1) ** 1.6 - 0.045 * (ax / 0.9) ** 2)) * 0.95
-    # 側面は肩の線（y 0.86）がいちばん張り出し、上下へ絞る：映り込みに明暗の境ができる
-    hw_b = W / 2 - np.where(y < 0.86, 0.085 * ((0.86 - y) / 0.5) ** 2, 0.12 * ((y - 0.86) / 0.16) ** 2)
-    flank = (ax - hw_b) * 0.9
-    body = np.maximum.reduce([body, nose, tail, hood, flank])
-    # 窓まわり：上ほど内側へ、前後のガラスは傾き、屋根は後ろへ少し下がる
-    cab = _rbox(p - np.array([0, 1.32, -0.66]), (0.90, 0.38, 1.66), 0.10)
-    side = (ax - _cab_hw(y)) * 0.97
-    wind = ((z - 0.92) + (y - 0.98) * K_WS) / np.sqrt(1 + K_WS ** 2)
-    back = ((-z - 2.27) + (y - 0.98) * 0.55) / np.sqrt(1 + 0.55 ** 2)
-    roof = (y - (H - 0.07 * np.clip((-z - 0.3) / 1.9, 0, 1) ** 1.3)) + 0.04 * np.clip(ax / 0.7, 0, 1) ** 2
+    hb = max(M["hood_c"], M["deck"]) + M["fender"] + M["haunch"] + 0.05
+    body = _rbox(p - np.array([0, (M["bot"] + hb) / 2, 0]), (W / 2, (hb - M["bot"]) / 2, L / 2), 0.16)
+    body = np.maximum(body, _rect2(ax - W / 2, np.abs(z) - L / 2, M["plan_r"]))
+    top = _top(z, ax, M)
+    nose_y0 = M["bot"] + 0.15
+    nose = (z - (L / 2 - M["nose_lean"] * np.clip((y - nose_y0) / (M["hood_f"] - nose_y0 + 1e-3), 0, 1) ** 1.4
+                 - 0.04 * np.clip((nose_y0 + 0.05 - y) / 0.15, 0, 1) - 0.22 * (ax / 0.96) ** 2.5)) * 0.92
+    tail = (-z - (L / 2 - 0.06 * np.clip((y - M["deck"] + 0.3) / 0.3, 0, 1) - 0.15 * (ax / 0.96) ** 2.5)) * 0.95
+    S = M["shoulder"]
+    hw_b = W / 2 - np.where(y < S, M["tuck_lo"] * ((S - y) / 0.5) ** 2, M["tuck_hi"] * ((y - S) / 0.16) ** 2)
+    body = np.maximum.reduce([body, (y - top) * 0.9, nose, tail, (ax - hw_b) * 0.9])
+    # 窓まわり
+    zc = (M["ws_z"] - M["back_z"]) / 2
+    cab = _rbox(p - np.array([0, (M["belt"] + H) / 2 + 0.02, zc]),
+                (M["cab_belt"] + 0.05, (H - M["belt"]) / 2 + 0.06, (M["ws_z"] + M["back_z"]) / 2 + 0.05), 0.08)
+    side = (ax - _cab_hw(y, M)) * 0.97
+    k = M["k_ws"]
+    wind = ((z - M["ws_z"]) + (y - M["belt"]) * k) / np.sqrt(1 + k * k)
+    kb = M["k_back"]
+    back = ((-z - M["back_z"]) + (y - M["belt"]) * kb) / np.sqrt(1 + kb * kb)
+    roof = (y - (H - M["roof_drop"] * np.clip((-z - M["roof_z0"]) / 1.6, 0, 1) ** 1.3)) + 0.04 * np.clip(ax / 0.7, 0, 1) ** 2
     cab = np.maximum.reduce([cab, side, wind, back, roof])
-    shell = _smin(body, cab, 0.06)
-    # タイヤハウス
-    for zc in (CAR["wb"] / 2, -CAR["wb"] / 2):
-        arch = np.hypot(z - zc, y - CAR["wr"]) - (CAR["wr"] + 0.075)
-        shell = np.maximum(shell, -np.maximum(arch, 0.50 - ax))
-    # ドアミラー
-    mir = _rbox(np.stack([ax - (W / 2 + 0.05), y - 1.07, z - 0.70], -1), (0.10, 0.06, 0.075), 0.045)
-    shell = np.minimum(shell, mir)
-    under = _rbox(p - np.array([0, 0.30, -0.02]), (W / 2 - 0.12, 0.10, L / 2 - 0.35), 0.05)
-    shell = np.minimum(shell, under)
-    # 車輪（タイヤとホイール）
+    shell = _smin(body, cab, 0.05)
+    for zw in (M["wb"] / 2, -M["wb"] / 2):  # タイヤハウス
+        arch = np.hypot(z - zw, y - M["wr"]) - (M["wr"] + 0.07)
+        shell = np.maximum(shell, -np.maximum(arch, W_IN(M) - ax))
+    my, mz = M["mirror"]
+    shell = np.minimum(shell, _rbox(np.stack([ax - (W / 2 + 0.04), y - my, z - mz], -1), (0.10, 0.055, 0.07), 0.04))
+    shell = np.minimum(shell, _rbox(p - np.array([0, M["ground"] + 0.10, 0]), (W / 2 - 0.12, 0.10, L / 2 - 0.35), 0.05))
     wheels = np.full(x.shape, 1e3)
-    for zc in (CAR["wb"] / 2, -CAR["wb"] / 2):
-        r2 = np.hypot(z - zc, y - CAR["wr"])
-        wheels = np.minimum(wheels, _rect2(r2 - CAR["wr"], np.abs(ax - CAR["track"] / 2) - 0.125, 0.05))
+    for zw in (M["wb"] / 2, -M["wb"] / 2):
+        r2 = np.hypot(z - zw, y - M["wr"])
+        wheels = np.minimum(wheels, _rect2(r2 - M["wr"], np.abs(ax - M["track"] / 2) - M["tire_w"] / 2, 0.05))
     return shell, wheels
 
 
-def car_sdf(p):
-    s, wh = car_parts(p)
-    return np.minimum(s, wh)
-
-
-def car_normal(p, e=0.003):
-    n = np.stack([car_sdf(p + d) - car_sdf(p - d) for d in np.eye(3) * e], -1)
-    return n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9)
-
-
-def car_materials(p, n, is_wheel):
-    """0 塗装 / 1 ガラス / 2 黒い樹脂・柱 / 3 グリル / 4 ヘッドライト / 5 テールランプ / 6 メッキ / 7 タイヤ / 8 ホイール / 9 LED"""
-    L = CAR["L"]
+def car_materials(p, n, is_wheel, M):
+    """0 塗装 / 1 ガラス / 2 黒い樹脂 / 3 グリル / 4 ヘッドライト / 5 テールランプ / 6 メッキ / 7 タイヤ / 8 ホイール / 9 LED / 10 奥まった黒"""
+    L, W = M["L"], M["W"]
     x, y, z = p[:, 0], p[:, 1], p[:, 2]
     ax = np.abs(x)
     m = np.zeros(len(p), int)
     body = ~is_wheel
-    hw = _cab_hw(y)
-    band = body & (y > 1.005) & (y < CAR["H"] - 0.06)
+    hw = _cab_hw(y, M)
+    band = body & (y > M["belt"] + 0.005) & (y < M["H"] - 0.05)
 
-    def dlo(mg):  # 窓の範囲（mg だけ内側へ縮める）
-        a_line = 0.92 - (y - 0.98) * K_WS
-        sd = band & (n[:, 0] ** 2 > 0.35) & (z < a_line - 0.12 - mg) & (z > -2.08 + (y - 1.0) * 0.55 + mg) \
-            & (y > 1.02 + mg) & (y < CAR["H"] - 0.12 - mg)
-        sd &= np.abs(z + 0.45) > 0.05 + mg  # Bピラー
-        fr = band & (n[:, 2] > 0.35) & (ax < hw - 0.11 - mg) & (y < CAR["H"] - 0.10 - mg)
-        re = band & (n[:, 2] < -0.40) & (ax < hw - 0.13 - mg) & (y > 1.06 + mg) & (y < CAR["H"] - 0.14 - mg)
+    def dlo(mg):
+        a_line = M["ws_z"] - (y - M["belt"]) * M["k_ws"]
+        r_line = -M["back_z"] + (y - M["belt"]) * M["k_back"]
+        sd = band & (n[:, 0] ** 2 > 0.35) & (z < a_line - 0.12 - mg) & (z > r_line + 0.14 + mg) \
+            & (y > M["belt"] + 0.02 + mg) & (y < M["H"] - 0.10 - mg)
+        if M["b_pillar"]:
+            sd &= np.abs(z + 0.45) > 0.05 + mg
+        fr = band & (n[:, 2] > 0.30) & (ax < hw - 0.08 - mg) & (y < M["H"] - 0.09 - mg)
+        re = band & (n[:, 2] < -0.30) & (ax < hw - 0.13 - mg) & (y > M["belt"] + 0.05 + mg) & (y < M["H"] - 0.12 - mg)
         return sd | fr | re
-    m[dlo(-0.03)] = 2  # ガラスのまわりの黒い縁
+    m[dlo(-M["frame"])] = 2  # ガラスのまわりの黒い縁
     m[dlo(0.0)] = 1
-    m[body & (y < 0.47)] = 2
-    arch = np.zeros(len(p), bool)
-    for zc in (CAR["wb"] / 2, -CAR["wb"] / 2):
-        arch |= np.hypot(z - zc, y - CAR["wr"]) < CAR["wr"] + 0.14
-    m[body & arch & (ax > 0.80) & (y < 0.95)] = 2
-    front = body & (z > L / 2 - 0.35) & (n[:, 2] > 0.30)
-    m[front & (ax < 0.48 + (0.79 - y) * 0.30) & (y > 0.515) & (y < 0.795)] = 6  # グリルの枠
-    m[front & (ax < 0.46 + (0.78 - y) * 0.30) & (y > 0.53) & (y < 0.78)] = 3
-    m[front & (ax < 0.72) & (y > 0.36) & (y < 0.46)] = 3
-    m[front & (ax > 0.50) & (ax < 0.88) & (y > 0.815 + (ax - 0.5) * 0.08) & (y < 0.885 + (ax - 0.5) * 0.06)] = 4
-    m[front & (ax > 0.52) & (ax < 0.86) & (y > 0.868 + (ax - 0.5) * 0.06) & (y < 0.882 + (ax - 0.5) * 0.06)] = 9  # 細いLEDの線
-    m[front & (ax < 0.50) & (y > 0.30) & (y < 0.355)] = 6     # 下のアンダーガード
-    m[front & (ax > 0.60) & (ax < 0.80) & (y > 0.40) & (y < 0.455)] = 4
+    m[body & (y < M["clad"])] = 2
+    if M["clad"] > 0.3:  # SUV：タイヤまわりの黒い縁
+        arch = np.zeros(len(p), bool)
+        for zw in (M["wb"] / 2, -M["wb"] / 2):
+            arch |= np.hypot(z - zw, y - M["wr"]) < M["wr"] + 0.14
+        m[body & arch & (ax > W / 2 - 0.15) & (y < M["belt"] - 0.05)] = 2
+    else:  # スポーツカー：ドアの後ろの、えぐれた空気取り入れ口
+        m[body & (n[:, 0] ** 2 > 0.4) & (z > -1.02 + (y - 0.3) * 0.9) & (z < -0.62 + (y - 0.3) * 0.25)
+          & (y > 0.32) & (y < 0.60)] = 10
+    front = body & (z > L / 2 - 0.45) & (n[:, 2] > 0.25)
+    g0, g1, gb, gt = M["grille"]
+    gw = gb + (gt - gb) * np.clip((y - g0) / (g1 - g0), 0, 1)
+    m[front & (ax < gw + 0.02) & (y > g0 - 0.015) & (y < g1 + 0.015) & (M["clad"] > 0.3)] = 6  # SUV のグリル枠
+    m[front & (ax < gw) & (y > g0) & (y < g1)] = 3
+    i0, i1, ix = M["intake"]
+    if ix > 0:
+        m[front & (ax > gw + 0.06) & (ax < ix) & (y > i0) & (y < i1)] = 3
+    h0, h1, hx0, hx1 = M["hl"]
+    slope = (ax - hx0) * 0.07
+    m[front & (ax > hx0) & (ax < hx1) & (y > h0 + slope) & (y < h1 + slope * 0.8)] = 4
+    m[front & (ax > hx0 + 0.02) & (ax < hx1 - 0.03) & (y > h1 + slope * 0.8 - 0.016) & (y < h1 + slope * 0.8 - 0.002)] = 9
     rear = body & (z < -L / 2 + 0.30) & (n[:, 2] < -0.30)
-    m[rear & (ax > 0.42) & (y > 0.88) & (y < 0.99)] = 5
-    m[rear & (ax <= 0.42) & (np.abs(y - 0.95) < 0.02)] = 5
-    m[body & (np.abs(y - 1.0) < 0.012) & (n[:, 0] ** 2 > 0.4)] = 6
-    seam = body & (m == 0) & (y > 0.48) & (y < 0.99) & (n[:, 0] ** 2 > 0.5) & (
-        (np.abs(z - 0.80) < 0.005) | (np.abs(z + 0.45) < 0.005) | (np.abs(z + 1.55) < 0.005))
+    m[rear & (ax > 0.40) & (y > M["deck"] - 0.13) & (y < M["deck"] - 0.03)] = 5
+    m[rear & (ax <= 0.40) & (np.abs(y - M["deck"] + 0.07) < 0.015)] = 5
+    if M["clad"] > 0.3:
+        m[body & (np.abs(y - M["belt"]) < 0.012) & (n[:, 0] ** 2 > 0.4)] = 6
+    seam = body & (m == 0) & (y > M["clad"] + 0.02) & (y < M["belt"] - 0.01) & (n[:, 0] ** 2 > 0.5) & (
+        (np.abs(z - (M["ws_z"] - 0.10)) < 0.005) | (np.abs(z + 0.45) < 0.005) | (np.abs(z + 1.55) < 0.005) * M["b_pillar"])
     m[seam] = 2
-    zc = np.where(z > 0, CAR["wb"] / 2, -CAR["wb"] / 2)
-    rr = np.hypot(z - zc, y - CAR["wr"])
+    zw = np.where(z > 0, M["wb"] / 2, -M["wb"] / 2)
+    rr = np.hypot(z - zw, y - M["wr"])
+    radial = (n[:, 1] * (y - M["wr"]) + n[:, 2] * (z - zw)) / (rr + 1e-6)
+    m[body & (rr < M["wr"] + 0.09) & (radial < -0.3) & (ax < W / 2 - 0.01)] = 10  # タイヤハウスの奥（黒）
     m[is_wheel] = 7
-    m[is_wheel & (rr < CAR["rim"]) & (ax > CAR["track"] / 2)] = 8
-    return m, rr, np.arctan2(y - CAR["wr"], z - zc)
+    m[is_wheel & (rr < M["rim"]) & (ax > M["track"] / 2 - 0.02)] = 8
+    return m, rr, np.arctan2(y - M["wr"], z - zw)
 
 
-# ---------- ガレージの光（加工中の画像から測る） ----------
+class Car:
+    def __init__(self, cfg):
+        self.M = dict(CAR_MODELS[cfg.get("model", "suv")])
+        self.M.update(cfg.get("dims", {}))
+        yaw = np.radians(cfg.get("yaw", 0.0))
+        ca, sa = np.cos(yaw), np.sin(yaw)
+        self.Rw = np.array([[-ca, 0, -sa], [0, 1, 0], [sa, 0, -ca]])   # 局所 → 世界（yaw 0 で鼻先が -z）
+        self.T = np.array([cfg["x"], 0.0, cfg["z"]])
+        self.paint = np.array(cfg.get("color", [0.5, 0.5, 0.5]), np.float32)
+        self.metal = cfg.get("metal", self.M["metal"])
+        self.drl = cfg.get("drl", 1.5)
+        self.caliper = np.array(cfg.get("caliper", [0.0, 0.0, 0.0]), np.float32)
+        M = self.M
+        self.half = np.array([M["W"] / 2 + 0.2, M["H"] + 0.05, M["L"] / 2 + 0.08])
 
-class GarageLight:
-    """ガレージの中の明るさ。映り込みは箱の中を辿って、壁・天井・床・開口の外を返す。"""
+    def local(self, P):
+        return (P - self.T) @ self.Rw
 
-    def __init__(self, g, env, lamp):
-        self.night = lamp >= 0.5
+    def sdf(self, P):
+        s, wh = car_parts(self.local(P), self.M)
+        return np.minimum(s, wh)
+
+    def aabb_hit(self, o, d, tmax):
+        """光線が車の外接箱を通るか（局所座標で判定）。"""
+        ol, dl = self.local(o), d @ self.Rw
+        lo = np.array([-self.half[0], -0.05, -self.half[2]])
+        hi = self.half
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t1, t2 = (lo - ol) / dl, (hi - ol) / dl
+        tn = np.nanmax(np.minimum(t1, t2), -1)
+        tf = np.nanmin(np.maximum(t1, t2), -1)
+        return (tf >= np.maximum(tn, 0)) & (tn < tmax), np.maximum(tn, 0)
+
+
+def scene_sdf(cars, P):
+    d = np.full(len(P), 1e3)
+    idx = np.zeros(len(P), int)
+    for i, c in enumerate(cars):
+        di = c.sdf(P)
+        idx = np.where(di < d, i, idx)
+        d = np.minimum(d, di)
+    return d, idx
+
+
+def _march(cars, o, d, tmax, eps=0.0012, n_steps=150):
+    """車への光線（世界座標）。外接箱を通らない光線は進めない。戻り値：t、当たったか。"""
+    n = len(d)
+    t = np.full(n, np.inf)
+    hit = np.zeros(n, bool)
+    cand = np.zeros(n, bool)
+    t0 = np.full(n, np.inf)
+    for c in cars:
+        hb, tn = c.aabb_hit(o, d, tmax)
+        cand |= hb
+        t0 = np.where(hb, np.minimum(t0, tn), t0)
+    idx = np.nonzero(cand)[0]
+    if not idx.size:
+        return t, hit
+    oo = o[idx] if o.ndim == 2 else np.broadcast_to(o, (len(idx), 3))
+    dd, tt, tm = d[idx], t0[idx].copy(), tmax[idx] if np.ndim(tmax) else np.full(len(idx), tmax)
+    alive = np.ones(len(idx), bool)
+    hh = np.zeros(len(idx), bool)
+    for _ in range(n_steps):
+        a = np.nonzero(alive)[0]
+        if not a.size:
+            break
+        dist, _ = scene_sdf(cars, oo[a] + dd[a] * tt[a, None])
+        tt[a] += dist * 0.92
+        hh[a] |= dist < eps
+        alive[a] = (dist >= eps) & (tt[a] < tm[a])
+    t[idx] = np.where(hh, tt, np.inf)
+    hit[idx] = hh
+    return t, hit
+
+
+def _soft_vis(cars, p, l_dir, l_dist, k=8.0, steps=26):
+    """点 p から光の方向へ進み、車にどれだけ遮られるか（0〜1）。"""
+    res = np.ones(len(p))
+    t = np.full(len(p), 0.03)
+    for _ in range(steps):
+        hh, _ = scene_sdf(cars, p + l_dir * t[:, None])
+        live = t < l_dist
+        res = np.where(live, np.minimum(res, k * np.clip(hh, 0, None) / t), res)
+        t = t + np.clip(hh, 0.02, 0.4)
+        if not live.any():
+            break
+    return np.clip(res, 0, 1)
+
+
+# ---------- CGのガレージ（写真から解いた寸法の箱を描き直す） ----------
+
+def _lin(srgb):
+    return (np.array(srgb, np.float32) / 255) ** 2.2
+
+
+class Garage:
+    """ガレージの箱（壁・床・天井）と天井のスポット、開口からの外光。明るさは線形。"""
+
+    def __init__(self, g, env, look):
         self.Wd, self.Hc, self.D = g["size"]
         self.Ho = g["opening_h"]
         self.lights = np.array(g["lights"], float)
+        sd = np.array(g.get("spot_dir", [0.0, -1.0, -0.30]), float)
+        self.sdir = sd / np.linalg.norm(sd)
         self.env = env
-        self.lamp = lamp
-        self.Ilight = float(env["wall"] @ WTS) * g.get("light_power", 6.0) * lamp * np.array([1.0, 0.74, 0.48], np.float32)
+        self.night = look["lamp"] >= 0.5
+        self.day = 1 - min(1.0, look["lamp"])
+        lamp = 0.65 + 0.35 * look["lamp"]
+        target = g.get("pool", 0.55 if self.night else 0.40)  # スポットの真下の床の明るさ
+        self.alb = {"wall": _lin(g.get("wall_color", [206, 200, 190])), "floor": _lin(g.get("floor_color", [178, 174, 168])),
+                    "ceil": _lin([214, 210, 204])}
+        self.I = target * (self.lights[0, 1] ** 2) / float(self.alb["floor"] @ WTS) * lamp * np.array([1.0, 0.80, 0.58], np.float32)
+        out = (env["street"] * 0.6 + env["sky_lo"] * 0.4)
+        self.Lout = out * (0.25 if self.night else 0.45)  # 建物の下なので、昼でも外より暗い
+        self.Eamb = self.I * 0.030 * len(self.lights) / 5 + self.Lout * 0.45
+        ys, xs = np.meshgrid([0.4, 1.2, 2.0], np.linspace(0.5, self.Wd - 0.5, 5))
+        self.osamp = np.stack([xs.ravel(), ys.ravel(), np.zeros(xs.size)], -1)  # 開口の上の点（外光の代表）
+        self.oarea = self.Wd * self.Ho / len(self.osamp)
 
-    def radiance(self, P, d):
-        """点 P から方向 d に見えるもの（線形 RGB）。"""
-        e = self.env
+    def cone(self, ldir):
+        c = (-ldir) @ self.sdir
+        return _ss(np.cos(np.radians(78)), np.cos(np.radians(22)), c) ** 1.6
+
+    def E_spots(self, P, n, vis=None):
+        E = np.zeros((len(P), 3), np.float32)
+        for i, Lp in enumerate(self.lights):
+            l = Lp - P
+            d2 = (l ** 2).sum(-1)
+            ld = l / np.sqrt(d2)[:, None]
+            e = np.clip((n * ld).sum(-1), 0, 1) * self.cone(ld) / np.maximum(d2, 0.8)
+            if vis is not None:
+                e = e * vis[i]
+            E += e[:, None] * self.I
+        return E
+
+    def E_out(self, P, n, vis=None):
+        """開口からの外光（開口を小さな面光源の集まりとみなす）。"""
+        f = np.zeros(len(P))
+        for j, S in enumerate(self.osamp):
+            l = S - P
+            d2 = np.maximum((l ** 2).sum(-1), 0.04)
+            ld = l / np.sqrt(d2)[:, None]
+            e = np.clip((n * ld).sum(-1), 0, 1) * np.clip(-ld[:, 2], 0, 1) / (np.pi * d2) * self.oarea
+            if vis is not None:
+                e = e * vis[j]
+            f += e
+        return f[:, None] * self.Lout * np.pi
+
+    def corner_ao(self, P):
+        """面と面の入隅を少し暗くする（2番目に近い面までの距離で決める）。"""
+        ds = np.sort(np.stack([P[:, 0], self.Wd - P[:, 0], P[:, 1], self.Hc - P[:, 1], self.D - P[:, 2]], -1), -1)
+        return (1 - 0.32 * np.exp(-np.clip(ds[:, 1], 0, None) / 0.28))[:, None]
+
+    def trace(self, P, d):
+        """箱の内側の面に当たる距離・位置・法線・種類（0 壁 / 1 床 / 2 天井 / 3 開口の外 / 4 開口の上の梁）。"""
         big = 1e9
         with np.errstate(divide="ignore", invalid="ignore"):
             tx = np.where(d[:, 0] > 0, (self.Wd - P[:, 0]) / d[:, 0], -P[:, 0] / d[:, 0])
             ty = np.where(d[:, 1] > 0, (self.Hc - P[:, 1]) / d[:, 1], -P[:, 1] / d[:, 1])
             tz = np.where(d[:, 2] > 0, (self.D - P[:, 2]) / d[:, 2], -P[:, 2] / d[:, 2])
-        tx, ty, tz = (np.where(np.isfinite(t) & (t > 0), t, big) for t in (tx, ty, tz))
+        tx, ty, tz = (np.where(np.isfinite(t) & (t > 1e-5), t, big) for t in (tx, ty, tz))
         t = np.minimum.reduce([tx, ty, tz])
         hit = P + d * t[:, None]
-        out = np.empty((len(P), 3), np.float32)
-        out[:] = e["wall"]
+        nrm = np.zeros_like(P)
+        kind = np.zeros(len(P), int)
         is_x = t == tx
         is_y = (t == ty) & ~is_x
         is_z = (t == tz) & ~is_x & ~is_y
-        out[is_y & (d[:, 1] > 0)] = e["ceil"]
-        out[is_y & (d[:, 1] <= 0)] = e["floor"]
+        nrm[is_x, 0] = -np.sign(d[is_x, 0])
+        nrm[is_y, 1] = -np.sign(d[is_y, 1])
+        nrm[is_z, 2] = -np.sign(d[is_z, 2])
+        kind[is_y & (d[:, 1] < 0)] = 1
+        kind[is_y & (d[:, 1] > 0)] = 2
         front = is_z & (d[:, 2] < 0)
-        lintel = front & (hit[:, 1] > self.Ho)
-        outside = front & ~lintel
-        out[lintel] = e["wall"] * 0.6
+        kind[front] = 3
+        kind[front & (hit[:, 1] > self.Ho)] = 4
+        return t, hit, nrm, kind
+
+    def outside(self, d):
+        e = self.env
         el = d[:, 1] / (np.hypot(d[:, 0], d[:, 2]) + 1e-6)
         sky = e["sky_lo"] + (e["sky_hi"] - e["sky_lo"]) * np.clip((el - 0.3) / 0.5, 0, 1)[:, None]
-        sky = sky * 0.5 + (sky @ WTS)[:, None] * 0.5  # 映り込みの空は色を控えめに
+        sky = sky * 0.5 + (sky @ WTS)[:, None] * 0.5
         street = e["street"] * ((0.35 if self.night else 0.6) + 0.4 * np.clip(-el * 3, 0, 1))[:, None]
-        if self.night:  # 夜の路面：濡れて暗く、ガレージの灯りがこぼれる
-            street = street * 0.45 + e["wall"] * 0.5
-        houses = e["street"] * (0.18 if self.night else 0.6) + e["sky_lo"] * 0.05  # 通りの向かいの家並み
+        if self.night:
+            street = street * 0.4 + self.I * 0.02
+        houses = e["street"] * (0.15 if self.night else 0.6) + e["sky_lo"] * 0.05
         k1 = np.clip((el + 0.02) / 0.06, 0, 1)[:, None]
         k2 = np.clip((el - 1.1) / 0.3, 0, 1)[:, None]
         o = street * (1 - k1) + houses * k1
-        out[outside] = (o * (1 - k2) + sky * k2)[outside]
-        out[is_x] = e["wall"] * 0.95
-        wallhit = is_x | (is_z & (d[:, 2] > 0))
-        if self.lamp > 0 and wallhit.any():  # 下向きの照明が壁に描く光の山
-            hw = hit[wallhit]
-            near = np.zeros(len(hw))
-            for Lp in self.lights:
-                dxz = np.hypot(hw[:, 0] - Lp[0], hw[:, 2] - Lp[2]) + 1e-3
-                drop = np.clip(Lp[1] - hw[:, 1], 0.05, None)
-                near += np.exp(-(dxz / (0.25 + 0.45 * drop)) ** 2) * np.clip(1.6 - drop * 0.5, 0, 1) / (0.4 + dxz) * 0.5
-            out[wallhit] *= (0.45 + 1.2 * np.clip(near, 0, 2) * self.lamp)[:, None]
+        return o * (1 - k2) + sky * k2
+
+    def surface(self, hit, nrm, kind, vis_s=None, vis_o=None, ao=None):
+        alb = np.where((kind == 1)[:, None], self.alb["floor"], np.where((kind == 2)[:, None], self.alb["ceil"], self.alb["wall"]))
+        E = self.E_spots(hit, nrm, vis_s) + self.E_out(hit, nrm, vis_o)
+        amb = self.Eamb * self.corner_ao(hit)
+        if ao is not None:
+            amb = amb * ao[:, None]
+        return alb * (E + amb)
+
+    def radiance(self, P, d):
+        """映り込み用：点 P から方向 d に見えるもの（車の影は省く）。"""
+        t, hit, nrm, kind = self.trace(P, d)
+        out = self.surface(hit, nrm, kind)
+        o = kind == 3
+        out[o] = self.outside(d[o])
+        out[kind == 4] = self.alb["wall"] * self.Eamb * 0.6
         return out
 
     def glints(self, P, r, n, shin):
-        """天井の照明の映り込み（ハイライト）。"""
         s = np.zeros((len(P), 3), np.float32)
-        if self.lamp <= 0:
-            return s
         for Lp in self.lights:
             l = Lp - P
             d2 = (l ** 2).sum(-1)
-            l = l / np.sqrt(d2)[:, None]
-            rl = np.clip((r * l).sum(-1), 0, 1)
-            vis = (n * l).sum(-1) > 0
-            s += (rl ** shin * (shin + 2) / 8 / d2 * vis)[:, None] * self.Ilight
+            ld = l / np.sqrt(d2)[:, None]
+            rl = np.clip((r * ld).sum(-1), 0, 1)
+            s += (rl ** shin * (shin + 2) / 8 / np.maximum(d2, 0.8) * ((n * ld).sum(-1) > 0))[:, None] * self.I * 0.25
         return s
 
-    def direct(self, P, n):
-        s = np.zeros((len(P), 3), np.float32)
-        if self.lamp <= 0:
-            return s
-        for Lp in self.lights:
-            l = Lp - P
-            d2 = (l ** 2).sum(-1)
-            dist = np.sqrt(d2)
-            ndl = np.clip((n * l).sum(-1) / dist, 0, 1)
-            cone = np.clip((-l[:, 1] / dist - 0.2) / 0.5, 0, 1)  # 下向きのスポット
-            s += (ndl * cone / d2)[:, None] * self.Ilight
-        return s
-
-    def ambient(self, n):
-        """向きごとの周りの明るさ（アンビエントキューブ）。"""
-        e = self.env
-        nx, ny, nz = n[:, 0:1], n[:, 1:2], n[:, 2:3]
-        out_c = 0.35 * (e["sky_lo"] + e["sky_hi"]) / 2 * (0.4 if self.night else 1.0) + 0.65 * e["street"] * (0.4 if self.night else 0.8)
-        return (nx ** 2 * e["wall"] + np.where(ny > 0, ny ** 2 * e["ceil"], ny ** 2 * e["floor"])
-                + np.where(nz < 0, nz ** 2 * out_c, nz ** 2 * e["wall"]))
+    def ambient(self, P, n):
+        return self.E_spots(P, n) + self.E_out(P, n) + self.Eamb
 
 
 def measure_env(out, sky_alpha, cfg, look):
-    """加工中の画像（線形）から、ガレージの壁・床、開口の外（路面・空）の明るさを測る。"""
+    """加工中の画像（線形）から、開口の外（路面・空）の明るさを測る。"""
     h, w = out.shape[:2]
 
     def med(mask):
@@ -314,13 +493,8 @@ def measure_env(out, sky_alpha, cfg, look):
         lo, hi = np.percentile(lum, [35, 75])
         return px[(lum >= lo) & (lum <= hi)].mean(0).astype(np.float32)
 
-    g = np.array(cfg["garage"])
-    gm = _mask((h, w), [cfg["garage"]], 0) > 0.5
     yy = np.arange(h)[:, None] / h
-    ya, yb = g[:, 1].min(), g[:, 1].max()
-    wall = med(gm & (yy < ya + (yb - ya) * 0.55))
-    floor = med(gm & (yy > ya + (yb - ya) * 0.80))
-    street = med(_mask((h, w), [cfg["road"]], 0) > 0.5) if cfg.get("road") else wall * 0.5
+    street = med(_mask((h, w), [cfg["road"]], 0) > 0.5) if cfg.get("road") else np.full(3, 0.1, np.float32)
     sky = sky_alpha > 0.9
     rows = np.nonzero(sky.any(1))[0]
     if len(rows):
@@ -329,166 +503,188 @@ def measure_env(out, sky_alpha, cfg, look):
         sky_lo = med(sky & (yy > r0 + (r1 - r0) * 0.7))
     else:
         sky_hi = sky_lo = street * 2
-    ceil = wall * 0.35  # 照明は下向きなので天井は暗い
-    return dict(wall=wall, floor=floor, street=street, sky_hi=sky_hi, sky_lo=sky_lo, ceil=ceil)
+    return dict(street=street, sky_hi=sky_hi, sky_lo=sky_lo)
 
 
-# ---------- 車を描く ----------
+# ---------- 車とガレージを描く ----------
 
-def _place(car):
-    yaw = np.radians(car.get("yaw", 0.0))
-    ca, sa = np.cos(yaw), np.sin(yaw)
-    Rw = np.array([[-ca, 0, -sa], [0, 1, 0], [sa, 0, -ca]])   # 局所 → 世界（yaw 0 で鼻先が -z）
-    return Rw, np.array([car["x"], 0.0, car["z"]])
+def shade_cars(cars, gar, P, d):
+    """車の表面の色（線形）。P：当たった点（世界）、d：光線の向き。"""
+    _, ci = scene_sdf(cars, P)
+    col = np.zeros((len(P), 3), np.float32)
+    for k, car in enumerate(cars):
+        sel = ci == k
+        if not sel.any():
+            continue
+        M = car.M
+        p = car.local(P[sel])
+        e = 0.003
+        n = np.stack([car.sdf(P[sel] + dd) - car.sdf(P[sel] - dd) for dd in np.eye(3) * e], -1)
+        n = n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9)   # 世界の法線
+        nl = n @ car.Rw
+        v = -d[sel]
+        shell, wheels = car_parts(p, M)
+        mat, rr, ang = car_materials(p, nl, wheels < shell, M)
+        r = 2 * (n * v).sum(-1, keepdims=True) * n - v
+        ndv = np.clip((n * v).sum(-1), 0, 1)[:, None]
+        fres = 0.05 + 0.95 * (1 - ndv) ** 5
+        Pw = P[sel]
+        ao = np.ones(len(p))
+        for j, dd in enumerate((0.02, 0.06, 0.14, 0.28, 0.5)):
+            sd, _ = scene_sdf(cars, Pw + n * dd)
+            ao -= np.clip(dd - sd, 0, None) / dd * 0.16 * (0.75 ** j)
+        ao = (np.clip(ao, 0.2, 1) * (0.55 + 0.45 * np.clip(Pw[:, 1] / 0.5, 0, 1)))[:, None]
+        env_r = gar.radiance(Pw + n * 0.01, r)
+        amb = gar.ambient(Pw, n) * ao
+        sb = gar.glints(Pw, r, n, 40)
+        sc = gar.glints(Pw, r, n, 900)
+        c = np.zeros((len(p), 3), np.float32)
+        paint, mt = car.paint, car.metal
+        m0 = mat == 0
+        flake = paint * (0.45 + 0.55 * ndv[m0])
+        c[m0] = (paint * (0.80 * (1 - mt) + 0.10 * mt) * amb[m0]
+                 + (env_r[m0] * 0.40 + sb[m0] * 1.5) * flake * mt * (0.3 + 0.7 * ao[m0])
+                 + (env_r[m0] + sc[m0]) * fres[m0] * (0.6 + 0.4 * ao[m0]))
+        m1 = mat == 1
+        sg = gar.glints(Pw, r, n, 4000)
+        c[m1] = 0.002 * amb[m1] + (env_r[m1] + sg[m1] * 0.2) * (0.05 + 0.95 * fres[m1]) * 0.9
+        m2 = mat == 2
+        c[m2] = 0.012 * amb[m2] + (env_r[m2] * 0.5 + sb[m2] * 0.4) * (0.03 + 0.5 * fres[m2])
+        m3 = mat == 3  # グリル：細かい網目。映り込みは色を抜いて弱く
+        q = p[m3]
+        mesh = ((np.sin(q[:, 1] * 230 + q[:, 0] * 115) > 0.45) & (np.sin(q[:, 1] * 230 - q[:, 0] * 115) > 0.45))[:, None]
+        eg = (env_r[m3] @ WTS)[:, None] * 0.7 + env_r[m3] * 0.3
+        c[m3] = np.where(mesh, 0.008 * amb[m3] + (eg + sc[m3]) * (0.03 + 0.3 * fres[m3]), 0.0015 * amb[m3])
+        m10 = mat == 10
+        c[m10] = 0.0025 * amb[m10]
+        m4 = mat == 4
+        c[m4] = 0.22 * amb[m4] + (env_r[m4] * 0.9 + sb[m4] * 0.6 + sc[m4]) * 0.7  # 中の反射板（銀）が見える
+        m5 = mat == 5
+        c[m5] = np.array([0.10, 0.004, 0.006]) * amb[m5] * 0.3 + (env_r[m5] + sc[m5]) * (0.04 + 0.6 * fres[m5])
+        m6 = mat == 6
+        c[m6] = (env_r[m6] + sb[m6]) * 0.75
+        m7 = mat == 7
+        c[m7] = 0.008 * amb[m7] + env_r[m7] * 0.03 * fres[m7]
+        m8 = mat == 8  # ホイール：10本スポーク。奥にブレーキのディスクとキャリパー
+        a8, r8 = ang[m8], rr[m8]
+        spoke = ((np.cos(10 * a8) > 0.15) & (r8 > 0.07)) | (r8 < 0.075) | (r8 > M["rim"] - 0.02)
+        rimc = amb[m8] * 0.06 + (env_r[m8] * 0.6 + sb[m8] * 0.5 + sc[m8]) * 0.75
+        disc = np.where((r8 > 0.08) & (r8 < M["rim"] - 0.05), 1.0, 0.0)[:, None] * (amb[m8] * 0.03 + env_r[m8] * 0.08)
+        cal = ((r8 > 0.12) & (r8 < M["rim"] - 0.04) & (np.abs(a8 - 2.3) < 0.45))[:, None]
+        disc = np.where(cal, car.caliper * (amb[m8] * 0.15 + 0.02) + env_r[m8] * 0.05, disc)
+        c[m8] = np.where(spoke[:, None], rimc, disc)
+        m9 = mat == 9
+        c[m9] = np.array([0.95, 0.97, 1.0]) * car.drl
+        col[sel] = c
+    return col
 
 
-def _march(o, d, t0=0.0, n_steps=160, eps=0.0012, tmax=80):
-    t = np.full(len(d), t0, float)
-    hit = np.zeros(len(d), bool)
-    alive = np.ones(len(d), bool)
-    for _ in range(n_steps):
-        idx = np.nonzero(alive)[0]
-        if not idx.size:
-            break
-        dist = car_sdf(o + d[idx] * t[idx, None])
-        t[idx] += dist * 0.92
-        hit[idx] |= dist < eps
-        alive[idx] = (dist >= eps) & (t[idx] < tmax)
-    return t, hit
-
-
-def _soft_vis(p, l_dir, l_dist, k=8.0, steps=28):
-    """点 p から光の方向へ進み、車にどれだけ遮られるか（0〜1、1 が遮られない）。"""
-    res = np.ones(len(p))
-    t = np.full(len(p), 0.03)
-    for _ in range(steps):
-        hh = car_sdf(p + l_dir * t[:, None])
-        live = t < l_dist
-        res = np.where(live, np.minimum(res, k * np.clip(hh, 0, None) / t), res)
-        t = t + np.clip(hh, 0.02, 0.4)
-        if not live.any():
-            break
-    return np.clip(res, 0, 1)
-
-
-def render_car(shape, cam, stage, env, look, ss=3):
-    """戻り値：(y0, y1, x0, x1, 被覆率, 色（線形）, 周りの面の陰の係数)。"""
+def render_garage(shape, cam, stage, env, look, clip_poly, ss=2):
+    """ガレージの開口の内側を、CGの箱と車で描き直す。戻り値：(y0, y1, x0, x1, 色（線形）, 発光)。"""
     h, w = shape
-    car, g = stage["car"], stage["garage"]
-    Rw, T = _place(car)
-    paint = np.array(car.get("color", [0.50, 0.45, 0.36]), np.float32)
-    gl = GarageLight(g, env, look["lamp"])
-    L, W, H = CAR["L"], CAR["W"], CAR["H"]
-    corners = np.array([[sx * W / 2 * 1.08, yy, sz * L / 2 * 1.03] for sx in (-1, 1) for yy in (0, H) for sz in (-1, 1)])
-    uv = cam.project(corners @ Rw.T + T)
-    pad = 0.05 * w  # 床・壁の陰は車の周りにも広がる
-    x0, y0 = np.floor(uv.min(0) - [pad, pad * 0.3]).astype(int)
-    x1, y1 = np.ceil(uv.max(0) + [pad, pad * 0.4]).astype(int)
+    g = stage["garage"]
+    cars = [Car(c) for c in stage.get("cars", [])]
+    gar = Garage(g, env, look)
+    poly = np.array(clip_poly) * [w, h]
+    x0, y0 = np.floor(poly.min(0)).astype(int) - 2
+    x1, y1 = np.ceil(poly.max(0)).astype(int) + 2
     x0, y0, x1, y1 = max(0, x0), max(0, y0), min(w, x1), min(h, y1)
     bw, bh = x1 - x0, y1 - y0
     gx, gy = np.meshgrid(x0 + (np.arange(bw * ss) + 0.5) / ss, y0 + (np.arange(bh * ss) + 0.5) / ss)
-    d_w = cam.rays(gx, gy).reshape(-1, 3)
-    o_l = (cam.C - T) @ Rw
-    d_l = d_w @ Rw
-    t0 = max(0.0, np.linalg.norm(o_l) - np.hypot(L, W) / 2 - 0.6)
-    t, hit = _march(o_l, d_l, t0=t0)
-    col = np.zeros((len(d_w), 3), np.float32)
-    if hit.any():
-        p = o_l + d_l[hit] * t[hit, None]
-        n = car_normal(p)
-        v = -d_l[hit]
-        shell, wheels = car_parts(p)
-        mat, rr, ang = car_materials(p, n, wheels < shell)
-        p_w = p @ Rw.T + T
-        n_w = n @ Rw.T
-        r_w = (2 * (n * v).sum(-1, keepdims=True) * n - v) @ Rw.T
-        ndv = np.clip((n * v).sum(-1), 0, 1)[:, None]
-        fres = 0.05 + 0.95 * (1 - ndv) ** 5
-        ao = np.ones(len(p))
-        for k, dd in enumerate((0.02, 0.06, 0.14, 0.28, 0.5)):
-            ao -= np.clip(dd - car_sdf(p + n * dd), 0, None) / dd * 0.16 * (0.75 ** k)
-        ao = np.clip(ao, 0.2, 1) * (0.55 + 0.45 * np.clip(p[:, 1] / 0.5, 0, 1))  # 車体の下ほど暗い
-        ao = ao[:, None]
-        env_r = gl.radiance(p_w + n_w * 0.01, r_w)
-        amb = gl.ambient(n_w) * ao + gl.direct(p_w, n_w)
-        spec_b = gl.glints(p_w, r_w, n_w, 40)
-        spec_c = gl.glints(p_w, r_w, n_w, 900)
-        c = np.zeros((len(p), 3), np.float32)
-        m0 = mat == 0  # 塗装：メタリックの鈍い映り込み＋クリア層の鋭い映り込み
-        flake = paint * (0.45 + 0.55 * ndv)
-        c[m0] = (paint * 0.22 * amb[m0] + (env_r[m0] * 0.75 + spec_b[m0]) * flake[m0] * (0.4 + 0.6 * ao[m0])
-                 + (env_r[m0] + spec_c[m0]) * fres[m0])
-        m1 = mat == 1
-        c[m1] = 0.004 * amb[m1] / (float(env["wall"] @ WTS) + 1e-4) * float(env["wall"] @ WTS) \
-            + (env_r[m1] + spec_c[m1]) * (0.05 + 0.95 * fres[m1]) * 0.9
-        m2 = mat == 2
-        c[m2] = 0.022 * amb[m2] + (env_r[m2] * 0.5 + spec_b[m2] * 0.4) * (0.03 + 0.5 * fres[m2])
-        m3 = mat == 3
-        slat = (np.sin(p[m3, 1] * 150) > 0.35)[:, None]  # 横桟のグリル
-        c[m3] = np.where(slat, 0.016, 0.003) * amb[m3] * 3 + (env_r[m3] + spec_c[m3]) * np.where(slat, 0.10 + 0.6 * fres[m3], 0.02)
-        m4 = mat == 4
-        c[m4] = 0.02 * amb[m4] + (env_r[m4] * 0.9 + spec_b[m4] * 0.6 + spec_c[m4]) * 0.75  # 透明なレンズの奥のメッキ
-        m5 = mat == 5
-        c[m5] = np.array([0.10, 0.004, 0.006]) * amb[m5] * 4 + (env_r[m5] + spec_c[m5]) * (0.04 + 0.6 * fres[m5])
-        m6 = mat == 6
-        c[m6] = (env_r[m6] + spec_b[m6]) * 0.75
-        m7 = mat == 7
-        c[m7] = 0.012 * amb[m7] + env_r[m7] * 0.03 * fres[m7]
-        m8 = mat == 8  # ホイール：5本スポークの明るい合金
-        spoke = (np.cos(5 * ang[m8]) > 0.25) | (rr[m8] < 0.07) | (rr[m8] > CAR["rim"] - 0.025)
-        rimc = amb[m8] * 0.35 + (env_r[m8] * 0.6 + spec_b[m8] * 0.5) * 0.7
-        c[m8] = np.where(spoke[:, None], rimc, rimc * 0.04)
-        m9 = mat == 9
-        c[m9] = np.array([0.95, 0.97, 1.0]) * car.get("drl", 1.5)
-        col[hit] = c
-
-    # 床・壁に落ちる車の陰（夜は天井の照明から、昼は開口から）
-    Wd, Hc, D = g["size"]
-    t_s = np.full(len(d_w), np.inf)
-    for axis, val in ((1, 0.0), (0, 0.0), (2, D), (0, Wd)):
-        with np.errstate(divide="ignore", invalid="ignore"):
-            tt = (val - cam.C[axis]) / d_w[:, axis]
-        q = cam.C + d_w * tt[:, None]
-        ok = (tt > 0) & (q[:, 0] > -0.01) & (q[:, 0] < Wd + 0.01) & (q[:, 1] > -0.01) & (q[:, 1] < Hc) \
-            & (q[:, 2] > -0.3) & (q[:, 2] < D + 0.01)
-        t_s = np.where(ok & (tt < t_s), tt, t_s)
-    surf = np.isfinite(t_s) & ~hit
-    st = 2 * ss  # 陰は滑らかなので粗い格子で計算して広げる
+    d = cam.rays(gx, gy).reshape(-1, 3)
+    o = cam.C
+    # 箱の内側へ：開口の面（z=0）から入る
+    t_in = -o[2] / np.where(np.abs(d[:, 2]) > 1e-6, d[:, 2], 1e-6)
+    P_in = o + d * t_in[:, None]
+    tb, hit, nrm, kind = gar.trace(P_in + d * 1e-4, d)
+    tb = tb + t_in
+    tc, chit = _march(cars, o, d, tb)
+    col = np.zeros((len(d), 3), np.float32)
+    if chit.any():
+        col[chit] = shade_cars(cars, gar, o + d[chit] * tc[chit, None], d[chit])
+    box = ~chit
+    # 箱の面：天井のスポットと開口の外光の、車による陰（粗い格子で計算して広げる）
+    st = 2 * ss
     grid = np.zeros((bh * ss, bw * ss), bool)
     grid[::st, ::st] = True
-    sub = grid.ravel() & np.isfinite(t_s)
-    shade = np.ones(len(d_w), np.float32)
-    if sub.any():
-        q_w = cam.C + d_w[sub] * t_s[sub, None]
-        q_l = (q_w - T) @ Rw
-        ao = np.clip(car_sdf(q_l) / 0.45, 0, 1) ** 0.8
-        foot = _rect2(np.abs(q_l[:, 0]) - CAR["W"] / 2 + 0.15, np.abs(q_l[:, 2]) - CAR["L"] / 2 + 0.25, 0.3)
-        ao = ao * (0.25 + 0.75 * np.clip(foot / 0.35 + 0.6, 0, 1))  # 車の真下ほど暗い
-        lam = look["lamp"]
-        lights = [(np.array(Lp), lam) for Lp in g["lights"]] + \
-            [(np.array([xx, 1.1, -1.5]), (1 - lam) * 0.8) for xx in (0.5, 2.0, 3.5, 5.0)]
-        vis, wsum = np.zeros(len(q_w)), 0.0
-        for Lp, wt in lights:
-            if wt <= 0:
-                continue
-            l = (Lp - q_w) @ Rw
+    sub = np.nonzero(grid.ravel())[0]
+    Hs = hit[sub]
+    nl = len(gar.lights)
+    vis = np.ones((nl + len(gar.osamp), len(sub)))
+    if cars:
+        for i, Lp in enumerate(gar.lights):
+            l = Lp - Hs
             dist = np.linalg.norm(l, axis=-1)
-            vis += wt * _soft_vis(q_l, l / dist[:, None], dist)
-            wsum += wt
-        vis /= max(wsum, 1e-6)
-        amb_frac = g.get("ambient_frac", 0.4)
-        img = np.ones((bh * ss, bw * ss), np.float32)
-        img.ravel()[np.nonzero(sub)[0]] = (amb_frac + (1 - amb_frac) * vis) * (0.12 + 0.88 * ao)
-        small = np.ascontiguousarray(img[::st, ::st])
-        up = np.asarray(Image.fromarray(small).resize((bw * ss, bh * ss), Image.BILINEAR))
-        shade = np.where(surf, up.ravel(), 1.0).astype(np.float32)
+            vis[i] = _soft_vis(cars, Hs + nrm[sub] * 0.01, l / dist[:, None], dist)
+        if gar.day > 0.2:
+            for j, S in enumerate(gar.osamp[::3]):
+                l = S - Hs
+                dist = np.linalg.norm(l, axis=-1)
+                v = _soft_vis(cars, Hs + nrm[sub] * 0.01, l / dist[:, None], dist, steps=18)
+                vis[nl + 3 * j:nl + 3 * j + 3] = v
+        sd, _ = scene_sdf(cars, Hs)
+        aoc = 0.12 + 0.88 * np.clip(sd / 0.75, 0, 1) ** 0.8
+    else:
+        aoc = np.ones(len(sub))
+
+    def up(a):
+        img = np.ascontiguousarray(a.reshape(-1)[: len(sub)].reshape(grid[::st, ::st].shape).astype(np.float32))
+        return np.asarray(Image.fromarray(img).resize((bw * ss, bh * ss), Image.BILINEAR)).ravel()
+
+    vis_full = np.stack([up(v) for v in vis])
+    ao_full = up(aoc)
+    bsel = np.nonzero(box)[0]
+    col[bsel] = gar.surface(hit[bsel], nrm[bsel], kind[bsel], vis_full[:nl, bsel], vis_full[nl:, bsel], ao_full[bsel])
+    col[box & (kind == 3)] = gar.outside(d[box & (kind == 3)])
+    # 床の映り込み（磨いたコンクリート）：車と壁がぼんやり映る
+    fl = np.nonzero(box & (kind == 1))[0]
+    refl = np.zeros_like(col)
+    if fl.size and cars:
+        rd = d[fl] * np.array([1, -1, 1])
+        Pf = hit[fl] + np.array([0, 1e-3, 0])
+        tbf, hf, nf, kf = gar.trace(Pf, rd)
+        trc, rhit = _march(cars, Pf, rd, tbf)
+        rc = gar.surface(hf, nf, kf)
+        if rhit.any():
+            rc[rhit] = shade_cars(cars, gar, Pf[rhit] + rd[rhit] * trc[rhit, None], rd[rhit])
+        cosi = np.clip(-d[fl, 1], 0, 1)
+        fr = (0.04 + 0.96 * (1 - cosi) ** 5)[:, None]
+        refl[fl] = rc * (fr * 0.9 + 0.06)
+    # 照明の器具：レールと灯具（黒）、灯具の光る面
+    Ls = gar.lights
+    if len(Ls):
+        a0 = np.array([Ls[:, 0].min() - 0.5, Ls[:, 1].mean() + 0.06, Ls[:, 2].mean()])
+        a1 = np.array([Ls[:, 0].max() + 0.5, a0[1], a0[2]])
+        u = (a1 - a0) / np.linalg.norm(a1 - a0)
+        w0 = o - a0
+        b = d @ u
+        dd_ = w0 @ u
+        e_ = d @ w0
+        den = 1 - b * b
+        s = (b * dd_ - e_) / np.maximum(den, 1e-9)
+        tq = (dd_ - b * e_) / np.maximum(den, 1e-9)
+        tq = np.clip(tq, 0, np.linalg.norm(a1 - a0))
+        dist = np.linalg.norm(o + d * s[:, None] - (a0 + u * tq[:, None]), axis=-1)
+        rail = (dist < 0.018) & (s > 0) & (s < np.minimum(tb, tc))
+        col[rail] = gar.Eamb * 0.02
+        for Lp in Ls:
+            wv = Lp - o
+            s2 = wv @ d.T
+            dist = np.linalg.norm(o + d * s2[:, None] - Lp, axis=-1)
+            head = (dist < 0.040) & (s2 < np.minimum(tb, tc))
+            col[head] = gar.Eamb * 0.03
+            lens = (dist < 0.026) & head & ((d @ gar.sdir) < -0.2)
+            col[lens] = gar.I * 0.9
+    col = col.reshape(bh * ss, bw * ss, 3)
+    refl = refl.reshape(bh * ss, bw * ss, 3)
+    refl = np.stack([_blur(refl[..., c], ss * w / 900) for c in range(3)], -1)
+    col = col + refl
 
     def down(a):
-        return a.reshape(bh, ss, bw, ss, *a.shape[1:]).mean((1, 3))
+        return a.reshape(bh, ss, bw, ss, *a.shape[2:]).mean((1, 3))
 
-    cov = down(hit.astype(np.float32))
-    colc = down(col) / np.maximum(cov, 1e-6)[..., None]
-    return y0, y1, x0, x1, cov, colc, down(shade)
+    img = down(col)
+    return y0, y1, x0, x1, img, img * 0.35
 
 
 # ---------- 既存の木に葉を付ける ----------
