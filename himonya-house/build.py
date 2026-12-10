@@ -8,6 +8,7 @@ FONT_DIR には Noto Sans JP / Noto Serif JP / Jost の TTF を置く
 (NotoSansJP-300.ttf などのファイル名。Google Fonts から取得)。
 出力: dist/himonya-house.html, dist/Himonya_House_物件紹介資料.pdf, dist/preview/*.png
 """
+import json
 import os
 import re
 import subprocess
@@ -23,6 +24,12 @@ FONT_DIR = os.environ.get("FONT_DIR", "/tmp/claude-0/s/556794429897/scratchpad/f
 WALK_NOTE = "※徒歩分数は地図上の概算です（80m＝1分換算）。"
 TIME_NOTE = "※所要時間は日中平常時の目安で、時間帯により異なります。乗換・待ち時間は含みません。"
 TOTAL = 15
+
+# 担当者の連絡先はリポジトリに入れない（公開リポジトリのため）。
+# contact.local.json（.gitignore 済み）に {"tel": "...", "email": "..."} を置くと最終ページに入り、
+# PDF は dist/private/ に出力される。無い場合は空欄のまま dist/ に出力する。
+CONTACT_FILE = os.path.join(HERE, "contact.local.json")
+CONTACT = json.load(open(CONTACT_FILE, encoding="utf-8")) if os.path.exists(CONTACT_FILE) else {}
 
 
 def esc(s):
@@ -677,20 +684,19 @@ def s14_detail():
         ("構造・規模", "木造3階建て（45分準耐火構造）"),
         ("間取り", "4LDK＋納戸＋パントリー＋ビルトインガレージ"),
         ("完成予定", "2026年12月（工事完了予定日：2026年12月30日）"),
-        ("引渡し", '<span class="tbd">要確認</span>'),
+        ("引渡し", "相談"),
         ("価格", "お問い合わせください"),
     ]
     right = [
         ("用途地域", "第一種低層住居専用地域"),
         ("建蔽率／容積率", "60%（角地・準防火地域内の準耐火建築物による緩和で80%）／150%"),
         ("その他の制限", "準防火地域、第一種高度地区、最高高さ10m、日影規制（4h/2.5h・1.5m）、最低敷地面積70㎡、宅地造成等工事規制区域"),
-        ("接道", "南側・東側：私道（建築基準法第42条第2項道路）幅員4.0m<br><small>セットバック要（後退部分は道路状に整備）</small>"),
-        ("私道負担", '<span class="tbd">要確認</span>'),
+        ("接道", "南側・東側：私道（建築基準法第42条第2項道路）幅員4.0m<br><small>セットバック済み</small>"),
         ("設備", "都市ガス・上水道・公共下水"),
         ("建築確認番号", "第GAI建築確認00-2600269号（2026年7月29日）"),
         ("住宅性能評価", "設計住宅性能評価書 取得（2026年7月28日）"),
         ("設計／施工", "INTO一級建築士事務所／株式会社TATE-YA"),
-        ("売主／取引態様", '<span class="tbd">要確認</span>'),
+        ("取引態様", "販売提携（仲介）"),
     ]
     return slide(f"""
 {corner()}
@@ -714,8 +720,8 @@ def s15_contact():
   <div class="person">
     <div class="p-co">株式会社ランディックス</div>
     <div class="p-name">古山</div>
-    <div class="p-line"><span>TEL</span><i></i></div>
-    <div class="p-line"><span>E-mail</span><i></i></div>
+    <div class="p-line"><span>TEL</span><i>{esc(CONTACT.get("tel", ""))}</i></div>
+    <div class="p-line"><span>E-mail</span><i>{esc(CONTACT.get("email", ""))}</i></div>
   </div>
 </div>
 <div class="corner-r">{mark("#5c5548", 1.0, 420, "bigmark")}</div>
@@ -743,10 +749,12 @@ def build_html():
 
 def main():
     os.makedirs(os.path.join(DIST, "preview"), exist_ok=True)
+    out = os.path.join(DIST, "private") if CONTACT else DIST
+    os.makedirs(out, exist_ok=True)
     html = build_html()
-    path = os.path.join(DIST, "himonya-house.html")
+    path = os.path.join(out, "himonya-house.html")
     open(path, "w", encoding="utf-8").write(html)
-    pdf = os.path.join(DIST, "Himonya_House_物件紹介資料.pdf")
+    pdf = os.path.join(out, "Himonya_House_物件紹介資料.pdf")
     subprocess.run(["node", os.path.join(HERE, "render.js"), path, pdf, os.path.join(DIST, "preview")], check=True)
     print("wrote", pdf)
 

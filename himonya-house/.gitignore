@@ -1,3 +1,5 @@
 dist/preview/
 dist/*.html
 __pycache__/
+dist/private/
+contact.local.json
