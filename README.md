@@ -38,19 +38,19 @@ QRコードから開く、物件のWeb内覧ページです。`site/` がその�
 - 冒頭に物件の顔（外観）と要点、見どころ6点
 - 大容量PDFにはサイズと「Wi-Fi推奨」を表示
 
-## 街並みCG（イメージCG）の生成 `render/`
+## 写真のCG加工用プロンプト `render/`
 
-日本の分譲住宅の「街並み完成予想CG」テイストの画像を Gemini API で生成するスクリプトです。
+実写写真を、日本の分譲住宅の「街並み完成予想CG」テイストに仕上げるための補助ツールです。
+API・ネットワークは使いません。画像の生成は各自のツール（Geminiアプリ等）で、写真と一緒にプロンプトを貼って行います。
 
 ```
-python3 render/townscape.py --preset twilight             # 夕景を1枚
-python3 render/townscape.py --preset daylight --n 2       # 昼景を2枚
-python3 render/townscape.py --preset cinematic --dry-run  # プロンプトだけ表示
-python3 render/townscape.py --list-models                 # 使える画像モデル
+python3 render/cg_prompt.py list                                  # 物件・ライティング・演出の一覧
+python3 render/cg_prompt.py prompt --light twilight               # 夕景のプロンプト
+python3 render/cg_prompt.py prompt --light daylight --with foliage # 昼景＋植栽に葉
+python3 render/cg_prompt.py finish 生成画像.png --width 2400       # 注記入れ・EXIF削除
 ```
 
-- プロンプトの部品は `render/presets.json`（`twilight` 夕景 / `daylight` 昼景 / `cinematic` 重厚な昼景）
-- APIキーは環境変数 `GEMINI_API_KEY`（クラウド環境では Network secrets の `generativelanguage.googleapis.com` / ヘッダー `x-goog-api-key`）
-- 出力は `render/out/`（git 管理外）：注記入りJPEG・生成そのままのPNG・プロンプト等の記録JSON
-- 右下の注記は既定で「イメージCG」（`--caption` で変更）。実在物件の広告に使う場合は表示ルールに沿った注記にすること
-- 見本画像（他社制作物）は生成AIに入力せず、言語化したテキストだけで生成する
+- プロンプトの部品は `render/presets.json`（`twilight` 夕景 / `daylight` 昼景 / `cinematic` 重厚な昼景、物件ごとの保持リスト、演出オプション）
+- 建物・外構・周辺（電柱・電線を含む）は写真のまま保持するのが既定。演出オプション（`foliage` / `car` / `no-wires`）を使うと注記にその旨が加わる
+- `finish` の出力は `render/out/`（git 管理外）。右下に「写真をCG加工したイメージです」等の注記を入れ、位置情報などのEXIFは書き出さない
+- 見本画像（他社制作物）は生成ツールに入力せず、言語化したテキストだけを使う
