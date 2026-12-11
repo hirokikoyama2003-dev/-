@@ -4,13 +4,16 @@
 grade.py の --with foliage,car から呼ぶ。設定は presets.json の photos.<写真>.grade.stage。
   camera  写真のカメラ。35mm換算の焦点距離と、ガレージの角（世界座標と画面の比率）、消失点から位置と向きを解く
           世界座標：ガレージの開口の左下が原点、開口に沿って右が x、上が y、奥が z（単位 m）
-  garage  ガレージの内法 [幅, 天井高, 奥行]、開口の高さ、天井のスポットの位置と向き、壁・床の色
+  garage  ガレージの内法 [幅, 天井高, 奥行]、開口の高さ、照明（rails：開口に平行なレールの奥行き z・高さ y・
+          端から端 x・スポットの位置 spots・向き aim。spot：灯具の円筒の半径 r・長さ len・吊り棒 stem・
+          光の芯と縁の半角 beam・縁の外の光 spill）、打放しの壁・天井（concrete）、レンズのまぶしさ（glare）、壁・床の色
   cars    車の一覧：車種（CAR_MODELS の gt＝低いスポーツカー / suv＝高級SUV は無ブランド。権利を確認した物件だけ
           911＝ポルシェ911 / q8＝アウディQ8 の実在車種）、中心の x・z、向き（yaw 度。
           0 で鼻先が通り側）、塗装の色（線形）と金属感、ブレーキキャリパーの色
   trees   葉を付ける木：樹冠の輪郭（画面の比率）、日の向き、壁に落ちる影のずれ
 ガレージの開口の内側は、解いた寸法の箱（壁・床・天井）として描き直す：天井のスポットの光だまり、
-開口からの外光、入隅の陰、車の影、磨いた床への車の映り込み、照明のレールと灯具。
+開口からの外光、入隅の陰、車の影、磨いた床への車の映り込み、照明のレールと灯具（黒い円筒と、光るレンズ）、
+打放しコンクリートの型枠の継ぎ目・セパレーターの穴（Pコン）・むら。
 車はメッシュを持たない。丸めた箱や円柱を組み合わせた距離関数をレイマーチングで描き、
 箱の照明と開口の外の明るさ（加工中の画像から測る）を映り込みと陰影に使う。実在車種の意匠は、ユーザーが権利を確認した物件でだけ使う。
 """
@@ -552,22 +555,66 @@ def _lin(srgb):
     return (np.array(srgb, np.float32) / 255) ** 2.2
 
 
+def _hash2(i, j, seed):
+    """格子点ごとに決まった 0〜1 の値。"""
+    h = (i * 374761393 + j * 668265263 + seed * 2654435761) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFF).astype(np.float32) / 65535.0
+
+
+def _vnoise(u, v, seed):
+    i, j = np.floor(u), np.floor(v)
+    fu, fv = u - i, v - j
+    fu, fv = fu * fu * (3 - 2 * fu), fv * fv * (3 - 2 * fv)
+    i, j = i.astype(np.int64), j.astype(np.int64)
+    a, b, c, d = _hash2(i, j, seed), _hash2(i + 1, j, seed), _hash2(i, j + 1, seed), _hash2(i + 1, j + 1, seed)
+    return (a + (b - a) * fu) * (1 - fv) + (c + (d - c) * fu) * fv
+
+
+def _fbm(u, v, seed, octaves=4):
+    s, amp, tot = 0.0, 1.0, 0.0
+    for o in range(octaves):
+        s = s + amp * _vnoise(u * 2 ** o, v * 2 ** o, seed + 31 * o)
+        tot += amp
+        amp *= 0.5
+    return s / tot
+
+
 class Garage:
     """ガレージの箱（壁・床・天井）と天井のスポット、開口からの外光。明るさは線形。"""
 
     def __init__(self, g, env, look):
         self.Wd, self.Hc, self.D = g["size"]
         self.Ho = g["opening_h"]
-        self.lights = np.array(g["lights"], float)
-        sd = np.array(g.get("spot_dir", [0.0, -1.0, -0.30]), float)
-        self.sdir = sd / np.linalg.norm(sd)
+        sp = g.get("spot", {})
+        self.sp_r, self.sp_len, self.sp_stem = sp.get("r", 0.032), sp.get("len", 0.15), sp.get("stem", 0.06)
+        self.beam = np.radians(sp.get("beam", [22, 78]))  # 光の芯の半角と、光の縁の半角
+        self.spill = sp.get("spill", 0.0)  # 縁の外へこぼれる光
+        self.rails = []
+        if g.get("rails"):  # 開口に平行なレールと、そこに吊るしたスポット（向きはレールごと）
+            Ls, Ds = [], []
+            for r in g["rails"]:
+                aim = np.array(r.get("aim", [0.0, -1.0, 0.0]), float)
+                aim /= np.linalg.norm(aim)
+                self.rails.append((r["x"][0], r["x"][1], r["y"], r["z"]))
+                for x in r["spots"]:
+                    Ls.append(np.array([x, r["y"] - self.sp_stem, r["z"]]) + aim * self.sp_len)
+                    Ds.append(aim)
+            self.lights, self.sdirs = np.array(Ls), np.array(Ds)
+        else:  # 灯具の位置の一覧と共通の向き（レールは灯具の上に1本）
+            self.lights = np.array(g["lights"], float)
+            sd = np.array(g.get("spot_dir", [0.0, -1.0, -0.30]), float)
+            self.sdirs = np.repeat((sd / np.linalg.norm(sd))[None], len(self.lights), 0)
+            top = self.lights - self.sdirs * self.sp_len
+            self.rails.append((top[:, 0].min() - 0.5, top[:, 0].max() + 0.5, top[:, 1].mean() + self.sp_stem, top[:, 2].mean()))
+        self.texture = g.get("concrete", False)
         self.env = env
         self.night = look["lamp"] >= 0.5
         self.day = 1 - min(1.0, look["lamp"])
         lamp = 0.65 + 0.35 * look["lamp"]
         target = g.get("pool", 0.55 if self.night else 0.40)  # スポットの真下の床の明るさ
         self.alb = {"wall": _lin(g.get("wall_color", [206, 200, 190])), "floor": _lin(g.get("floor_color", [178, 174, 168])),
-                    "ceil": _lin([214, 210, 204])}
+                    "ceil": _lin(g.get("ceil_color", [214, 210, 204]))}
         self.I = target * (self.lights[0, 1] ** 2) / float(self.alb["floor"] @ WTS) * lamp * np.array([1.0, 0.80, 0.58], np.float32)
         out = (env["street"] * 0.6 + env["sky_lo"] * 0.4)
         self.Lout = out * (0.25 if self.night else 0.45)  # 建物の下なので、昼でも外より暗い
@@ -576,9 +623,11 @@ class Garage:
         self.osamp = np.stack([xs.ravel(), ys.ravel(), np.zeros(xs.size)], -1)  # 開口の上の点（外光の代表）
         self.oarea = self.Wd * self.Ho / len(self.osamp)
 
-    def cone(self, ldir):
-        c = (-ldir) @ self.sdir
-        return _ss(np.cos(np.radians(78)), np.cos(np.radians(22)), c) ** 1.6
+    def cone(self, ldir, i):
+        """i 番目のスポットの配光：芯から縁へなだらかに落ち、縁の外へ少しこぼれる。"""
+        c = (-ldir) @ self.sdirs[i]
+        core = _ss(np.cos(self.beam[1]), np.cos(self.beam[0]), c) ** 1.6
+        return core + self.spill * _ss(0.0, np.cos(self.beam[1]), c) * (1 - core)
 
     def E_spots(self, P, n, vis=None):
         E = np.zeros((len(P), 3), np.float32)
@@ -586,7 +635,7 @@ class Garage:
             l = Lp - P
             d2 = (l ** 2).sum(-1)
             ld = l / np.sqrt(d2)[:, None]
-            e = np.clip((n * ld).sum(-1), 0, 1) * self.cone(ld) / np.maximum(d2, 0.8)
+            e = np.clip((n * ld).sum(-1), 0, 1) * self.cone(ld, i) / np.maximum(d2, 0.8)
             if vis is not None:
                 e = e * vis[i]
             E += e[:, None] * self.I
@@ -649,44 +698,90 @@ class Garage:
         o = street * (1 - k1) + houses * k1
         return o * (1 - k2) + sky * k2
 
+    def concrete(self, hit, nrm, kind):
+        """打放しコンクリートのむら（albedo に掛ける係数）：型枠（910×1820）の継ぎ目と板ごとの色の差、
+        セパレーターの穴（Pコン。壁だけ）、細かなしみ、天井の白い析出のむら。床は細かなむらだけ。"""
+        back = np.abs(nrm[:, 2]) > 0.5
+        flat = (kind == 1) | (kind == 2)
+        u = np.where(flat | back, hit[:, 0], hit[:, 2])
+        v = np.where(flat, hit[:, 2], hit[:, 1])
+        wall, ceil, floor = kind == 0, kind == 2, kind == 1
+        conc = wall | ceil
+        pu, pv = u / 0.91, v / 1.82
+        joint = np.minimum(np.abs(pu - np.round(pu)) * 0.91, np.abs(pv - np.round(pv)) * 1.82)
+        f = 1 - conc * 0.09 * np.exp(-(joint / 0.005) ** 2)
+        f += conc * 0.06 * (_hash2(np.floor(pu).astype(np.int64), np.floor(pv).astype(np.int64), 3) - 0.5)
+        f += (conc * 0.10 + floor * 0.05) * (_fbm(u * 2.5, v * 2.5, 11) - 0.5)
+        cu, cv = u / 0.455 + 0.5, v / 0.6 + 0.5
+        hole = np.hypot((cu - np.floor(cu) - 0.5) * 0.455, (cv - np.floor(cv) - 0.5) * 0.6)
+        f -= wall * 0.22 * np.exp(-(hole / 0.012) ** 4)
+        f += ceil * 0.12 * _ss(0.55, 0.78, _fbm(u * 0.9 + 7, v * 1.6, 29))
+        return np.clip(f, 0.5, 1.4).astype(np.float32)
+
     def surface(self, hit, nrm, kind, vis_s=None, vis_o=None, ao=None):
         alb = np.where((kind == 1)[:, None], self.alb["floor"], np.where((kind == 2)[:, None], self.alb["ceil"], self.alb["wall"]))
+        if self.texture:
+            alb = alb * self.concrete(hit, nrm, kind)[:, None]
         E = self.E_spots(hit, nrm, vis_s) + self.E_out(hit, nrm, vis_o)
         amb = self.Eamb * self.corner_ao(hit)
         if ao is not None:
             amb = amb * ao[:, None]
         return alb * (E + amb)
 
-    def fixtures(self, o, d, tmax):
-        """照明のレール（黒い棒）と灯具・光る面に当たる光線。o は1点でも光線ごとでもよい。戻り値：(レール, 灯具, 光る面)。"""
+    def fixture_hit(self, o, d, tmax):
+        """照明のレール（開口に平行な黒い棒）・天井から吊る細い棒・吊り棒・灯具（黒い円筒）と、灯具の先のレンズに
+        当たる光線。o は1点でも光線ごとでもよい。戻り値：(距離, 種類〔0 なし / 1 黒い器具 / 2 レンズ / 3 レンズの縁〕, 法線)。"""
         n = len(d)
-        rail = np.zeros(n, bool)
-        head = np.zeros(n, bool)
-        lens = np.zeros(n, bool)
-        Ls = self.lights
-        if not len(Ls):
-            return rail, head, lens
-        a0 = np.array([Ls[:, 0].min() - 0.5, Ls[:, 1].mean() + 0.06, Ls[:, 2].mean()])
-        a1 = np.array([Ls[:, 0].max() + 0.5, a0[1], a0[2]])
-        ln = np.linalg.norm(a1 - a0)
-        u = (a1 - a0) / ln
-        w0 = np.broadcast_to(o - a0, d.shape)
-        b = d @ u
-        dd_ = w0 @ u
-        e_ = (d * w0).sum(-1)
-        den = np.maximum(1 - b * b, 1e-9)
-        s = (b * dd_ - e_) / den
-        tq = np.clip((dd_ - b * e_) / den, 0, ln)
-        dist = np.linalg.norm(w0 + d * s[:, None] - u * tq[:, None], axis=-1)
-        rail = (dist < 0.018) & (s > 0) & (s < tmax)
-        for Lp in Ls:
-            wv = np.broadcast_to(Lp - o, d.shape)
-            s2 = (wv * d).sum(-1)
-            dist = np.linalg.norm(d * s2[:, None] - wv, axis=-1)
-            hh = (dist < 0.040) & (s2 > 0) & (s2 < tmax)
-            head |= hh
-            lens |= (dist < 0.026) & hh & ((d @ self.sdir) < -0.2)
-        return rail, head, lens
+        best = np.broadcast_to(np.asarray(tmax, float), (n,)).copy()
+        kind = np.zeros(n, np.int8)
+        nrm = np.zeros((n, 3))
+        O = np.broadcast_to(np.asarray(o, float), d.shape)
+
+        def cyl(c0, ax, r, length):
+            w = O - c0
+            da, wa = d @ ax, w @ ax
+            dp, wp = d - da[:, None] * ax, w - wa[:, None] * ax
+            A, B, C = (dp * dp).sum(-1), 2 * (dp * wp).sum(-1), (wp * wp).sum(-1) - r * r
+            disc = B * B - 4 * A * C
+            ok = (disc > 0) & (A > 1e-12)
+            t = (-B - np.sqrt(np.where(ok, disc, 0))) / (2 * np.where(ok, A, 1))
+            sa = wa + t * da
+            hit = ok & (t > 1e-4) & (sa >= 0) & (sa <= length) & (t < best)
+            if hit.any():
+                best[hit] = t[hit]
+                kind[hit] = 1
+                nrm[hit] = (wp[hit] + t[hit, None] * dp[hit]) / r
+
+        def lens(c0, aim, r):
+            da = d @ aim
+            t = ((c0 - O) @ aim) / np.where(np.abs(da) > 1e-9, da, 1e-9)
+            rr = np.linalg.norm(O + d * t[:, None] - c0, axis=-1)
+            hit = (da < 0) & (t > 1e-4) & (rr < r) & (t < best)
+            if hit.any():
+                best[hit] = t[hit]
+                kind[hit] = np.where(rr[hit] < r * 0.72, 2, 3)
+                nrm[hit] = aim
+
+        up = np.array([0.0, 1.0, 0.0])
+        for x0, x1, y, z in self.rails:
+            cyl(np.array([x0, y, z]), np.array([1.0, 0.0, 0.0]), 0.017, x1 - x0)
+            if y < self.Hc - 0.03:
+                for xh in np.linspace(x0 + 0.15, x1 - 0.15, max(2, int((x1 - x0) / 1.6) + 1)):
+                    cyl(np.array([xh, y, z]), up, 0.004, self.Hc - y)
+        for Lp, aim in zip(self.lights, self.sdirs):
+            top = Lp - aim * self.sp_len
+            cyl(Lp, -aim, self.sp_r, self.sp_len)
+            cyl(top, up, 0.011, self.sp_stem)
+            lens(Lp, aim, self.sp_r * 0.97)
+        return best, kind, nrm
+
+    def shade_fixture(self, P, n, d):
+        """黒い粉体塗装の器具：ほとんど光を返さず、斜めから見た縁にだけ周りがにぶく映る。"""
+        r = d - 2 * (d * n).sum(-1, keepdims=True) * n
+        ndv = np.clip(-(d * n).sum(-1), 0, 1)[:, None]
+        fres = 0.04 + 0.96 * (1 - ndv) ** 5
+        env = self.radiance(P + n * 0.003, r)
+        return 0.035 * self.ambient(P, n) + env * (0.04 + 0.5 * fres)
 
     def radiance(self, P, d, cars=None):
         """映り込み用：点 P から方向 d に見えるもの。照明のレールと灯具も映す。
@@ -701,9 +796,10 @@ class Garage:
             if fl.size:
                 sd, _ = scene_sdf(cars, hit[fl] + np.array([0, 0.05, 0]))
                 out[fl] *= (0.10 + 0.90 * np.clip(sd / 0.9, 0, 1) ** 0.7)[:, None]
-        rail, head, lens = self.fixtures(P, d, t)
-        out[rail | head] = self.Eamb * 0.02
-        out[lens] = self.I * 3.0
+        _, kf, _ = self.fixture_hit(P, d, t)
+        out[kf == 1] = self.Eamb * 0.02
+        out[kf == 2] = self.I * 3.0
+        out[kf == 3] = self.I * 0.6
         return out
 
     def glints(self, P, r, n, shin):
@@ -908,16 +1004,39 @@ def render_garage(shape, cam, stage, env, look, clip_poly, ss=2):
         rc = gar.surface(hf, nf, kf)
         if rhit.any():
             rc[rhit] = shade_cars(cars, gar, Pf[rhit] + rd[rhit] * trc[rhit, None], rd[rhit])
+        _, kf2, _ = gar.fixture_hit(Pf, rd, np.where(rhit, trc, tbf))  # 床に映る灯具とレンズ
+        rc[kf2 == 1] = gar.Eamb * 0.02
+        rc[kf2 >= 2] = gar.I * 1.5
         cosi = np.clip(-d[fl, 1], 0, 1)
         fr = (0.04 + 0.96 * (1 - cosi) ** 5)[:, None]
         refl[fl] = rc * (fr * 0.9 + 0.06)
-    # 照明の器具：レールと灯具（黒）、灯具の光る面
-    rail, head, lens = gar.fixtures(o, d, np.minimum(tb, tc))
-    col[rail] = gar.Eamb * 0.02
-    col[head] = gar.Eamb * 0.03
-    col[lens] = gar.I * 0.9
+    # 照明の器具：レール・吊り棒・灯具（黒い円筒）と、灯具の先の光るレンズ
+    depth = np.minimum(tb, tc)
+    tf, kf, nf = gar.fixture_hit(o, d, depth)
+    fx = kf == 1
+    if fx.any():
+        col[fx] = gar.shade_fixture(o + d[fx] * tf[fx, None], nf[fx], d[fx])
+    col[kf == 2] = gar.I * 1.5
+    col[kf == 3] = gar.I * 0.35
+    refl[kf > 0] = 0
     col = col.reshape(bh * ss, bw * ss, 3)
     refl = refl.reshape(bh * ss, bw * ss, 3)
+    glare = g.get("glare", 0.0)
+    if glare:  # 灯具の先のレンズのまぶしさ（見えている灯具だけ。レンズがこちらを向くほど強い）
+        yy, xx = np.mgrid[0:bh * ss, 0:bw * ss]
+        sg = ss * 1.3 * w / 2400
+        for Lp, aim in zip(gar.lights, gar.sdirs):
+            u, v = cam.project(Lp)
+            px, py = (u - x0) * ss, (v - y0) * ss
+            if not (0 <= px < bw * ss and 0 <= py < bh * ss):
+                continue
+            dl = Lp - o
+            tl = np.linalg.norm(dl)
+            if tl > depth[int(py) * bw * ss + int(px)] + 0.05:
+                continue
+            face = max(0.0, -float(dl @ aim) / tl)
+            amp = glare * (0.3 + 0.7 * face)
+            col += (np.exp(-((xx - px) ** 2 + (yy - py) ** 2) / (2 * sg * sg)) * amp)[..., None] * gar.I
     refl = np.stack([_blur(refl[..., c], ss * w / 900) for c in range(3)], -1)
     col = col + refl
 

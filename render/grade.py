@@ -9,10 +9,14 @@
   周辺の家・塀・歩道の汚れ・ざらつきをならす（tidy）／周辺の家をうっすらぼかす（soften）／暗い植栽の葉を明るい緑にする（greenery）／ユーザーが指定した電柱・電線だけを消す（poles・wires）
 窓や照明の位置は presets.json の photos.<写真>.grade に、写真の幅・高さに対する比率（0〜1）で登録する。
 --with foliage,car を付けると、既存の木に葉を付け、ガレージをCGで描き直して高級車を置く（staging.py）。右下の注記は「街並み完成CG」だけ。
+--shutter を付けると、同じ物件のシャッター閉の写真（stage.shutter の from）からシャッターの面を切り出し、
+写真から解いたカメラで開口に貼る（シャッターを閉めた状態。車は置かない）。
+新しい写真で見た工事の進捗（階段の色など）は recolor で合わせる（形は変えない）。
 
   python3 render/grade.py --photos 写真のフォルダ --image 1727 --light twilight
   python3 render/grade.py --photos 写真のフォルダ --light all          （登録済みの全写真×全テイスト）
   python3 render/grade.py --photos 写真のフォルダ --light all --with foliage,car --ref   （--ref は compare 用の元写真）
+  python3 render/grade.py --photos 写真のフォルダ --image 1726 --light all --with foliage --shutter   （シャッター閉）
 """
 import argparse
 import json
@@ -66,6 +70,7 @@ LOOKS = {
 }
 WARM = np.array([1.00, 0.70, 0.38], np.float32)    # 2700K 前後の電球色（線形）
 SPOT = np.array([1.00, 0.70, 0.40], np.float32)
+WTS = np.array([0.2126, 0.7152, 0.0722], np.float32)  # 線形の明るさの重み
 
 
 # ---------- 基本処理 ----------
@@ -338,10 +343,11 @@ def line_shadows(rgb, poly, angles, w, max_lines=10, fill=False):
     return rgb
 
 
-def clean_ground(rgb, poly, w, marks=()):
+def clean_ground(rgb, poly, w, marks=(), level=1.0, grain_k=0.75):
     """道路の汚れ（しみ・補修の跡・落ち葉・ひび）と日なた・日かげ（電線・電柱の影）をならし、
     均一できれいなアスファルトにする。細かな粒は元の写真のものを使う。
-    marks は白線の帯（その中の白線だけを残し、かかった影の分だけ明るさをそろえる）。縁石・側溝は poly の外に置く。"""
+    marks は白線の帯（その中の白線だけを残し、かかった影の分だけ明るさをそろえる）。縁石・側溝は poly の外に置く。
+    level はそろえる明るさの倍率、grain_k は粒の強さ（近くに大きく写ったアスファルトは上げる）。"""
     h = rgb.shape[0]
     m = poly_mask((h, w), [poly], w * 0.002)
     xs, ys = [q[0] * w for q in poly], [q[1] * h for q in poly]
@@ -379,7 +385,7 @@ def clean_ground(rgb, poly, w, marks=()):
     sel = asp > 0.5
     if sel.sum() < 100:
         return rgb
-    target = float(np.percentile(lvl[sel], 60))
+    target = float(np.percentile(lvl[sel], 60)) * level
     sunny = sel & (lvl > np.median(lvl[sel]))
     col = np.array([np.median((sub[..., c] / Y)[sunny]) for c in range(3)], np.float32)
     col = col / (col @ wts)  # アスファルトの色（明るさ1）
@@ -388,7 +394,7 @@ def clean_ground(rgb, poly, w, marks=()):
     s = np.sqrt(blur(g * g, w * 0.004))
     s_ref = float(np.median(s[sunny]))
     g = g * np.minimum(1.0, s_ref / np.maximum(s, 1e-4))
-    grain = np.exp(np.clip(g, -0.18, 0.22) * 0.75)
+    grain = np.exp(np.clip(g, -0.18, 0.22) * grain_k)
     asphalt = (target * grain)[..., None] * col  # 色は一様に（日かげの青みを残さない）
     na = blur(asp, w * 0.006)
     shade = np.where(na > 0.05, blur(lvl * asp, w * 0.006) / np.maximum(na, 1e-4), target)  # 白線にかかった影も同じだけ戻す
@@ -416,6 +422,115 @@ def road_flatten(L, mask, w):
     lb = blur(lb, w * 0.002)
     corr = np.clip(ref / (lb + 1e-4), 1.0, 5.0)
     return L * (1 + (corr[..., None] - 1) * mask[..., None])
+
+
+def even_panel(L, mask, w, pct=50, vp=None):
+    """閉じたシャッターなど、横の目地が並ぶ面の日なた・日かげをならす（L は線形）。
+    目地1本分の高さで閉じた明るさを「板の面の明るさ」として割り、pct パーセンタイルの明るさにそろえる。
+    模様は目地に沿ってならし（JPEG のブロックと雑音が消える）、暗く沈んでいた所は、
+    同じ目地の明るい所の模様を目地に沿って延ばして描き直す。色は面の平均の色に寄せる。
+    目地の向きは、わずかな傾きなら自動で測る。斜めから写して目地が1点に集まる面は、
+    その消失点 vp（正規化座標）を渡す。"""
+    wts = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    ys, xs = np.nonzero(mask > 0.5)
+    if ys.size < 200:
+        return L
+    pad = int(w * 0.02)
+    y0, y1 = max(0, ys.min() - pad), min(L.shape[0], ys.max() + pad + 1)
+    x0, x1 = max(0, xs.min() - pad), min(L.shape[1], xs.max() + pad + 1)
+    sub, ms = L[y0:y1, x0:x1], mask[y0:y1, x0:x1]
+    m = (ms > 0.5).astype(np.float32)
+    lum = sub @ wts + 1e-4
+    # 目地1本分の高さで閉じる（細い暗い目地だけが消え、日なたと日かげの境目はずれない）
+    face = _vrank(_vrank(np.where(m > 0, _box(lum, 2, 1), 0), 9, np.maximum), 9, np.minimum)
+    illum = np.where(m > 0, blur(face, 1.5), 1) + 1e-4
+    lvl = float(np.percentile(illum[m > 0], pct))
+    corr = lvl / illum
+    tex = np.clip(lum / illum, 0.2, 1.5)
+    hh, ww = tex.shape
+    yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32)
+    cols = np.arange(ww, dtype=np.float32)
+    ok = (m > 0) & (corr < 4)
+    # 目地に沿った高さ k：列 x では y = a(x) + k * b(x)
+    if vp is not None:
+        vx, vy = vp[0] * L.shape[1] - x0, vp[1] * L.shape[0] - y0
+        used = np.nonzero(m.any(0))[0]
+        xr = float(used[np.argmax(np.abs(vx - used))])  # 消失点から遠い端（目地がいちばん粗い所）を基準にする
+        b = (vx - cols) / (vx - xr)
+        a = vy * (1 - b)
+    else:
+        best = (-1.0, 0.0)  # わずかな傾き：並べ直したとき、行ごとの平均がいちばんくっきりする傾き
+        if ok.sum() > 500:
+            for sl in np.linspace(-0.05, 0.05, 101):
+                k = np.round(yy - sl * xx).astype(int) + int(abs(sl) * ww) + 1
+                n = np.bincount(k[ok], None, hh + ww // 10 + 4)
+                pr = np.where(n > 20, np.bincount(k[ok], tex[ok], n.size) / np.maximum(n, 1), np.nan)
+                sc = float(np.nanmean(np.diff(pr) ** 2))
+                if sc > best[0]:
+                    best = (sc, sl)
+        a, b = best[1] * cols, np.ones_like(cols)
+    b = np.maximum(b, 0.05)
+    kk = (yy - a) / b
+    k0 = int(np.floor(kk[m > 0].min())) - 2
+    K = int(np.ceil(kk[m > 0].max())) - k0 + 3
+    ky = a[None, :] + (np.arange(K, dtype=np.float32)[:, None] + k0) * b[None, :]
+    r0 = np.clip(np.floor(ky).astype(int), 0, hh - 1)
+    r1 = np.clip(r0 + 1, 0, hh - 1)
+    rf = np.clip(ky - np.floor(ky), 0, 1).astype(np.float32)
+    inside = (ky >= 0) & (ky <= hh - 1)
+    xi = np.arange(ww)[None, :]
+
+    def to_rect(arr):  # 目地が水平に並ぶよう、列ごとに縦にずらして伸ばす
+        return np.where(inside, arr[r0, xi] * (1 - rf) + arr[r1, xi] * rf, 0).astype(np.float32)
+
+    kf = kk - k0
+    q0 = np.clip(np.floor(kf).astype(int), 0, K - 1)
+    q1 = np.clip(q0 + 1, 0, K - 1)
+    qf = np.clip(kf - np.floor(kf), 0, 1).astype(np.float32)
+
+    def from_rect(arr):
+        return arr[q0, xx.astype(int)] * (1 - qf) + arr[q1, xx.astype(int)] * qf
+
+    rm = to_rect(m)
+    rtex = to_rect(tex) * rm
+
+    def along(r):  # 目地に沿ったならし（面の外は数えない）
+        return from_rect(_box(rtex, r, 1) / (_box(rm, r, 1) + 1e-6))
+
+    t1 = along(max(2, int(w * 0.004)))
+    t2 = along(max(4, int(w * 0.012)))
+    t2 = t2 + 0.8 * (t2 - _box(_box(t2, 2, 0), 2, 0))
+    a1 = 0.5 + 0.5 * smooth(1.5, 4.0, corr)
+    a2 = smooth(5.0, 12.0, corr)
+    t = tex * (1 - a1) + t1 * a1
+    t = t * (1 - a2) + t2 * a2
+    if ok.sum() > 500 and (corr > 2.5).any():
+        wt = to_rect(np.where(m > 0, 1 / np.maximum(corr, 1.0) ** 4, 0).astype(np.float32))
+        wt = wt / (wt.max(1, keepdims=True) + 1e-12)  # 目地ごとに、いちばん明るい所を手本にする
+        rr = rtex * wt
+        num, den = np.zeros_like(rr), np.zeros_like(rr)
+        for r in (4, 12, 36, 108, 324, 972):  # 近い所ほど重く、遠い所まで届く重み
+            c = (2 * r + 1) * r ** -1.5
+            num += _box(rr, r, 1) * c
+            den += _box(wt, r, 1) * c
+        rt = from_rect(np.where(den > 1e-9, num / np.maximum(den, 1e-12), 1.0))
+        g1, g2 = (m > 0) & (corr < 2), (m > 0) & (corr > 8)
+        lo = _box(_box(rt, 6, 0), 6, 1)
+        if g1.sum() > 100 and g2.sum() > 100:  # 延ばした模様は薄くなるので、明るい所の濃さに戻す
+            hp = tex - _box(_box(tex, 6, 0), 6, 1)
+            gain = float(np.clip(np.std(hp[g1]) / (np.std((rt - lo)[g2]) + 1e-6), 1, 2.5))
+            rt = lo + (rt - lo) * (1 + (gain - 1) * smooth(2.5, 8.0, corr))
+        a3 = smooth(2.5, 8.0, corr)
+        t = t * (1 - a3) + rt * a3
+    good = (m > 0) & (corr < 2)
+    src = good if good.sum() > 100 else (m > 0)
+    col = np.array([np.median((sub[..., c] / lum)[src]) for c in range(3)], np.float32)
+    dd = smooth(1.5, 5.0, corr)[..., None]
+    chroma = (sub / lum[..., None]) * (1 - dd) * 0.4 + col * (1 - (1 - dd) * 0.4)
+    res = chroma * lvl * t[..., None]
+    out = L.copy()
+    out[y0:y1, x0:x1] = sub * (1 - ms[..., None]) + res * ms[..., None]
+    return out
 
 
 def ground_even(L, mask, w, pct=50):
@@ -827,8 +942,8 @@ def clean(rgb, cfg):
             rgb = remove_wires(rgb, item["poly"], w, item.get("size", 0.005), item.get("thr", 0.25), item.get("sky", False))
     for item in cfg.get("remove", []):
         poly = item["poly"]
-        x0, x1 = int(min(q[0] for q in poly) * w) - 3, int(max(q[0] for q in poly) * w) + 4
-        y0, y1 = int(min(q[1] for q in poly) * h) - 3, int(max(q[1] for q in poly) * h) + 4
+        x0, x1 = max(0, int(min(q[0] for q in poly) * w) - 3), min(w, int(max(q[0] for q in poly) * w) + 4)
+        y0, y1 = max(0, int(min(q[1] for q in poly) * h) - 3), min(h, int(max(q[1] for q in poly) * h) + 4)
         ys, xs = np.mgrid[y0:y1, x0:x1]
         side = item.get("from", "up")
         if isinstance(side, list):  # 縁の向きに沿ってずらした所から写す
@@ -850,7 +965,7 @@ def clean(rgb, cfg):
             m = m * blur(np.asarray(dk, np.float32), 1.0)[..., None]
         rgb[y0:y1, x0:x1] = rgb[y0:y1, x0:x1] * (1 - m) + fill * m
     for item in cfg.get("ground_clean", []):  # 道路の汚れと影をならす（白線の帯 marks は残す）
-        rgb = clean_ground(rgb, item["poly"], w, item.get("marks", ()))
+        rgb = clean_ground(rgb, item["poly"], w, item.get("marks", ()), item.get("level", 1.0), item.get("grain", 0.75))
     for item in cfg.get("shade", []):  # 土間・歩道の建物の影
         rgb = relight_shade(rgb, item["poly"], w, item.get("level", 0.95))
     for item in cfg.get("tidy", []):  # 周辺の家・塀・歩道の面をCGらしく整える
@@ -914,6 +1029,88 @@ def reframe_map(w, h, cfg):
         zoom *= 1.01
     xs, ys = grid(zoom)
     return (W, H), xs.astype(np.float32), ys.astype(np.float32)
+
+
+def _homography(src, dst):
+    """4組の点から射影変換（3×3）を求める。"""
+    A, b = [], []
+    for (x, y), (X, Y) in zip(src, dst):
+        A += [[x, y, 1, 0, 0, 0, -X * x, -X * y], [0, 0, 0, x, y, 1, -Y * x, -Y * y]]
+        b += [X, Y]
+    return np.append(np.linalg.solve(np.array(A, float), np.array(b, float)), 1).reshape(3, 3)
+
+
+def shutter_texture(src, quad, ref, pct=35, width=1200, aspect=2.24 / 6.0):
+    """同じ物件のシャッター閉の写真から、シャッターの面を切り出す。差し込んだ日と日かげをならし（even_panel）、
+    正面から見た長方形にする。quad：シャッターの四隅（左上・右上・右下・左下。画面の比率）。
+    ref：明るさの基準にする面（シャッターの横の門柱のタイルなど。同じ軒の下で光の当たり方が近い所）。
+    戻り値：(テクスチャ（線形）, 基準の面に対するシャッターの明るさの比)。"""
+    L = lin(np.asarray(src, np.float32) / 255)
+    h, w = L.shape[:2]
+    lum_ref = float(np.median((L @ WTS)[poly_mask((h, w), [ref], 0) > 0.5]))
+    L = even_panel(L, poly_mask((h, w), [quad], w * 0.001), w, pct)
+    th, ss = int(round(width * aspect)), 2
+    u, v = np.meshgrid((np.arange(width * ss) + 0.5) / (width * ss), (np.arange(th * ss) + 0.5) / (th * ss))
+    Hm = _homography([(0, 0), (1, 0), (1, 1), (0, 1)], [(x * w, y * h) for x, y in quad])
+    P = np.stack([u, v, np.ones_like(u)], -1) @ Hm.T
+    tex = sample(L, P[..., 0] / P[..., 2], P[..., 1] / P[..., 2]).reshape(th, ss, width, ss, 3).mean((1, 3))
+    return tex, float(np.median(tex @ WTS)) / lum_ref
+
+
+def place_shutter(rgb, sh, cam, clip_poly):
+    """閉じたシャッターを、写真から解いたカメラで開口の面（世界座標の z の平面。x・y の範囲）に貼る。
+    明るさは基準の面（ref_here。切り出した写真の ref と同じ物）との比で合わせ、上の方は軒の陰で少し暗くする。
+    clip_poly（開口の多角形）の外には貼らない（手前の袖壁などを隠さない）。"""
+    h, w = rgb.shape[:2]
+    spec, tex = sh["spec"], sh["tex"]
+    ref = poly_mask((h, w), [spec["ref_here"]], 0) > 0.5
+    target = sh["ratio"] * float(np.median((lin(rgb) @ WTS)[ref])) * spec.get("gain", 1.0)
+    tex = tex * (target / float(np.median(tex @ WTS)))
+    (xa, xb), (ya, yb), zw = spec.get("x", [0.0, 6.0]), spec.get("y", [0.0, 2.24]), spec.get("z", 0.0)
+    poly = np.array(clip_poly) * [w, h]
+    x0, y0 = np.maximum(np.floor(poly.min(0)).astype(int) - 2, 0)
+    x1, y1 = np.minimum(np.ceil(poly.max(0)).astype(int) + 2, [w, h])
+    ss = 3
+    gx, gy = np.meshgrid(x0 + (np.arange((x1 - x0) * ss) + 0.5) / ss, y0 + (np.arange((y1 - y0) * ss) + 0.5) / ss)
+    d = cam.rays(gx, gy)
+    t = (zw - cam.C[2]) / d[..., 2]
+    u = (cam.C[0] + t * d[..., 0] - xa) / (xb - xa)
+    v = (yb - cam.C[1] - t * d[..., 1]) / (yb - ya)
+    cover = ((u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)).astype(np.float32)
+    th, tw = tex.shape[:2]
+    col = sample(tex, u * (tw - 1), v * (th - 1)) * (1 - spec.get("top_shade", 0.25) * smooth(0.3, 0.0, v))[..., None]
+
+    def down(a):
+        return a.reshape(y1 - y0, ss, x1 - x0, ss, *a.shape[2:]).mean((1, 3))
+
+    a = down(cover)
+    col = down(col * cover[..., None]) / np.maximum(a, 1e-6)[..., None]
+    a = (a * poly_mask((h, w), [clip_poly], w * 0.0008)[y0:y1, x0:x1])[..., None]
+    rgb[y0:y1, x0:x1] = rgb[y0:y1, x0:x1] * (1 - a) + srgb(col) * a
+    return rgb
+
+
+def recolor(rgb, poly, w, concrete=(1.0, 1.0, 1.0), wood=(1.0, 1.0, 1.0), max_lum=None):
+    """新しい写真で見た工事の進捗に合わせて、範囲の中の色を寄せる（階段の段のコンクリートと木の踏板など。形は変えない）。
+    暖かい色（木）と灰色（コンクリート）を色で分け、それぞれに（明るさ, 彩度, 明暗の差）の倍率を掛ける。
+    max_lum：これより明るい所（線形の明るさ）は触らない（段の横の白い壁を守る）。"""
+    h = rgb.shape[0]
+    y0, y1, x0, x1 = _region(poly, h, w, 4)
+    m = poly_mask((h, w), [poly], w * 0.0008)[y0:y1, x0:x1]
+    L = lin(rgb[y0:y1, x0:x1])
+    lum = np.maximum(L @ WTS, 1e-5)
+    wood_w = smooth(0.35, 0.75, (L[..., 0] - L[..., 2]) / lum)[..., None]
+    mean = np.maximum(blur(lum, w * 0.003), 1e-5)
+    chroma = L / lum[..., None]
+
+    def adj(gain, sat, con):
+        return (1 + (chroma - 1) * sat) * (mean * gain * (lum / mean) ** con)[..., None]
+
+    out = adj(*concrete) * (1 - wood_w) + adj(*wood) * wood_w
+    if max_lum:
+        m = m * smooth(max_lum * 1.15, max_lum * 0.85, lum)
+    rgb[y0:y1, x0:x1] = srgb(L + (out - L) * m[..., None])
+    return rgb
 
 
 def smooth(e0, e1, x):
@@ -1018,9 +1215,15 @@ def point_light(h, w, x, y, rad, power, color, squash=1.0):
     return np.exp(-d2)[..., None] * power * color
 
 
-def grade(img, cfg, look, seed=7, stage=(), frame=True):
+def grade(img, cfg, look, seed=7, stage=(), frame=True, shutter=None):
     rgb = clean(np.asarray(img, np.float32) / 255, cfg)
     h, w = rgb.shape[:2]
+    for item in cfg.get("recolor", []):  # 新しい写真で見た工事の進捗（階段の色など）
+        rgb = recolor(rgb, item["poly"], w, item.get("concrete", (1, 1, 1)), item.get("wood", (1, 1, 1)), item.get("max_lum"))
+    if shutter is not None:  # シャッターを閉めた状態：シャッター閉の写真から切り出した面を開口に貼る
+        import staging
+        cam, _ = staging.solve_camera(w, h, cfg["stage"]["camera"])
+        rgb = place_shutter(rgb, shutter, cam, cfg["stage"].get("clip", cfg["garage"]))
     for item in cfg.get("shadow_lines", []):  # 壁に落ちた電線の影の線
         rgb = np.clip(line_shadows(rgb, item["poly"], item["angles"], w, fill=item.get("fill", False)), 0, 1)
     for item in cfg.get("facade", []):  # 物件の外壁の凹凸（左官の波模様など）をならす。電線の影を消した後に
@@ -1042,8 +1245,11 @@ def grade(img, cfg, look, seed=7, stage=(), frame=True):
     flat = L0 / illum[..., None] ** look["flatten"] * float(np.mean(illum)) ** look["flatten"]
     if cfg.get("road") and cfg.get("road_flatten", True):
         flat = road_flatten(flat, poly_mask((h, w), [cfg["road"]], w * 0.006), w)
-    for poly in cfg.get("even", []):
-        flat = ground_even(flat, poly_mask((h, w), [poly], w * 0.004), w, look.get("even_pct", 50))
+    for item in cfg.get("even", []):  # 多角形か {"poly", "pct"}（pct：そろえる明るさ。閉じたシャッターなど路面以外の面）
+        poly, pct = (item["poly"], item.get("pct")) if isinstance(item, dict) else (item, None)
+        flat = ground_even(flat, poly_mask((h, w), [poly], w * 0.004), w, look.get("even_pct", 50) if pct is None else pct)
+    for item in cfg.get("panel", []):  # 閉じたシャッターなど横目地の面の日なた・日かげ（{"poly", "pct", "vp"}。vp は斜めの面の目地の消失点）
+        flat = even_panel(flat, poly_mask((h, w), [item["poly"]], w * 0.001), w, item.get("pct", 50), item.get("vp"))
     if cfg.get("road"):  # 路面の白線・日なたの照り返しが光りすぎないよう抑える
         rmask = poly_mask((h, w), [cfg["road"]], w * 0.004)
         fl = flat @ np.array([0.2126, 0.7152, 0.0722], np.float32)
@@ -1061,6 +1267,8 @@ def grade(img, cfg, look, seed=7, stage=(), frame=True):
 
     # 2) 空を差し替える（色で判定した部分だけ）
     sa = sky_alpha(rgb, cfg.get("sky_max", 0.65))[..., None]
+    if cfg.get("sky_fill"):  # 白く飛んで色では空と判定できない所（多角形の中はすべて空）
+        sa = np.maximum(sa, poly_mask((h, w), cfg["sky_fill"], w * 0.001)[..., None])
     sky = make_sky(h, w, look, cfg.get("horizon", 0.6), seed, cfg.get("sun_x"))
     out = base * (1 - sa) + sky * sa
 
@@ -1078,7 +1286,7 @@ def grade(img, cfg, look, seed=7, stage=(), frame=True):
         spill = blur(win * wm, w * 0.006)  # 見込み・リブの側面に光が回る
         out += albedo * spill * 1.6 * (1 - wm)
         emit += win * wm
-    if cfg.get("garage"):
+    if cfg.get("garage") and shutter is None:  # 開いたガレージの中の明かり（シャッターを閉めたときは無し）
         gm = poly_mask((h, w), [cfg["garage"]], w * 0.003)[..., None]
         ys, ye = min(p[1] for p in cfg["garage"]), max(p[1] for p in cfg["garage"])
         yy = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
@@ -1120,11 +1328,15 @@ def grade(img, cfg, look, seed=7, stage=(), frame=True):
     for x, y, rad, power, *rest in cfg.get("lamps", []):
         if cg_garage and min(gx) < x < max(gx) and min(gy) < y < max(gy):
             continue  # CGのガレージは照明の光だまりを自分で計算している
+        if shutter is not None and min(gx) < x < max(gx) and y > min(gy):
+            continue  # シャッターを閉めたら、ガレージの中の照明と、そこから土間にこぼれる光は無い
         squash = rest[0] if rest else 1.0
         pl = point_light(h, w, x, y, rad, power * look["lamp"], SPOT, squash)
         out += albedo * pl
         emit += pl * 0.15
     for x, y, rad, power in cfg.get("sources", []):  # 器具そのものの小さな光
+        if shutter is not None and min(gx) < x < max(gx) and min(gy) < y < max(gy):
+            continue
         src = point_light(h, w, x, y, rad, power * look["lamp"], WARM + 0.25)
         out += src
         emit += src
@@ -1196,6 +1408,8 @@ def main():
     ap.add_argument("--light", default="twilight", help="twilight / daylight / cinematic / all")
     ap.add_argument("--width", type=int, default=2400, help="書き出す横幅（px）")
     ap.add_argument("--with", dest="options", default="", help="演出（foliage,car）")
+    ap.add_argument("--shutter", action="store_true",
+                    help="シャッターを閉めた状態にする（stage.shutter の写真からシャッターの面を切り出して貼る。車は置かない）")
     ap.add_argument("--caption", help="右下の注記（既定は「街並み完成CG」。空文字で無し）")
     ap.add_argument("--keep-frame", action="store_true", help="縦線の補正と 16:9 の切り出しをせず、写真の構図のまま")
     ap.add_argument("--ref", action="store_true", help="比較用に、元写真を同じ構図に切り出しただけの画像（_frame.jpg）も書き出す")
@@ -1207,6 +1421,8 @@ def main():
     for o in options:
         if o not in ("foliage", "car"):
             raise SystemExit(f"--with に使えるのは foliage と car です: {o}")
+    if a.shutter and "car" in options:
+        raise SystemExit("シャッターを閉めた写真には車を置きません（--shutter と --with car は一緒に使えません）")
     prop = a.property or (next(iter(d["properties"])) if len(d["properties"]) == 1 else None)
     if not prop:
         raise SystemExit(f"--property を指定してください: {list(d['properties'])}")
@@ -1228,11 +1444,21 @@ def main():
             ref = sample(np.asarray(src, np.float32) / 255, xs, ys)
             Image.fromarray((np.clip(ref, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out / f"{prop}_{pid}_frame.jpg", quality=92)
         caption = notice(d, "photo", options) if a.caption is None else a.caption  # 「街並み完成CG」
+        sh = None
+        if a.shutter:
+            spec = ph["grade"].get("stage", {}).get("shutter")
+            if not spec:
+                raise SystemExit(f"写真 {pid} には stage.shutter（シャッター閉の写真と、その四隅）が登録されていません")
+            s2 = ImageOps.exif_transpose(Image.open(pathlib.Path(a.photos) / photos[spec["from"]]["file"])).convert("RGB")
+            if s2.width > a.width:
+                s2 = s2.resize((a.width, round(s2.height * a.width / s2.width)), Image.LANCZOS)
+            tex, ratio = shutter_texture(s2, spec["quad"], spec["ref"], spec.get("pct", 35))
+            sh = dict(tex=tex, ratio=ratio, spec=spec)
         for lk in lights:
-            res = grade(src, ph["grade"], LOOKS[lk], stage=options, frame=not a.keep_frame)
+            res = grade(src, ph["grade"], LOOKS[lk], stage=options, frame=not a.keep_frame, shutter=sh)
             if caption:
                 res = add_caption(res, caption)
-            dst = out / ("_".join([prop, pid, lk] + options) + ".jpg")
+            dst = out / ("_".join([prop, pid, lk] + options + (["shutter"] if a.shutter else [])) + ".jpg")
             res.save(dst, quality=92, optimize=True)  # EXIF（位置情報など）は書き出さない
             print(f"{dst}  ({res.width}x{res.height})")
 

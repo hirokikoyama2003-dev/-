@@ -95,7 +95,7 @@
   "properties": {
     "fukasawa6": {
       "label": "世田谷区深沢6丁目 新築戸建",
-      "details": "This includes, wherever visible: the dark charcoal box-shaped facade in trowel-finished stucco with a lighter gray stucco volume rising behind it (keep their colors and the fine plaster grain, but soften the deep wavy trowel relief of both to about a third, so the walls read as a refined, tactile trowel finish rather than flat paint); five tall vertical slit windows on the right part of the facade separated by projecting vertical fins whose folded ends continue as a pleated band; the thin horizontal reveal line above the garage; the wide two-car garage opening with exposed-concrete interior and ceiling track spotlights; the concrete exterior stairs with wood-tone treads and white side walls leading up to the black entrance door under a cedar-tone soffit; the reddish rough-sawn wood-look tile wall with its black and light-wood mailbox and wall lights; the exposed-concrete wing wall with tie holes and a chamfered corner, with the young multi-stem tree behind it; and the dark gray small-square cobble paving with its curb.",
+      "details": "This includes, wherever visible: the dark charcoal box-shaped facade in trowel-finished stucco with a lighter gray stucco volume rising behind it (keep their colors and the fine plaster grain, but soften the deep wavy trowel relief of both to about a third, so the walls read as a refined, tactile trowel finish rather than flat paint); five tall vertical slit windows on the right part of the facade separated by projecting vertical fins whose folded ends continue as a pleated band; the thin horizontal reveal line above the garage; the wide two-car garage opening with exposed-concrete interior (formwork panel joints and tie holes) and matte black cylindrical spotlights hung from black ceiling track rails, or its wood-grain roller shutter when closed; the mid-gray concrete exterior stairs with oak wood treads and white side walls leading up to the black entrance door under a cedar-tone soffit; the reddish rough-sawn wood-look tile wall with its black and light-wood mailbox and wall lights; the exposed-concrete wing wall with tie holes and a chamfered corner, with the young multi-stem tree behind it; and the dark gray small-square cobble paving with its curb.",
       "car_text": "Park two real cars nose-out side by side in the two-car garage, reproduced faithfully as the actual models with their genuine body design, headlights, grille and emblems (the owner has cleared the design and trademark rights): on the left a Jet Black metallic Porsche 911 (992 generation) with its round four-point LED headlights, and on the right a Mythos Black metallic Audi Q8 with its large octagonal Singleframe grille and four-ring emblem. No license-plate characters. Both cars are deep glossy black; render them as photoreal, showroom-quality vehicles: smooth flowing body surfaces with glossy clear-coat reflections of the ceiling spotlights and track rail, tinted glass revealing the leather seats and steering wheel inside, detailed headlight units, crisp panel gaps, sculpted flares over the wheels, multi-spoke alloy wheels with the brake discs and calipers visible between the spokes, and soft contact shadows under the tires. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars.",
       "photos": {
         "6fc1": {
@@ -236,6 +236,19 @@
                 "from": [0.012, 0]
               }
             ],
+            "recolor": [
+              {
+                "poly": [[0.334, 0.508], [0.374, 0.508], [0.374, 0.637], [0.262, 0.637], [0.268, 0.62], [0.28, 0.6], [0.295, 0.578], [0.31, 0.556], [0.322, 0.535]],
+                "concrete": [0.8, 0.8, 1.2],
+                "wood": [0.95, 1.35, 1.15],
+                "max_lum": 0.1
+              },
+              {
+                "poly": [[0.256, 0.637], [0.372, 0.637], [0.372, 0.648], [0.362, 0.65], [0.362, 0.668], [0.254, 0.668]],
+                "concrete": [0.72, 0.8, 1.2],
+                "wood": [0.95, 1.35, 1.15]
+              }
+            ],
             "ground_clean": [
               {
                 "poly": [[0, 0.705], [0.6, 0.704], [1, 0.699], [1, 1], [0, 1]],
@@ -368,10 +381,40 @@
               "garage": {
                 "size": [6.0, 2.4, 6.0],
                 "opening_h": 2.24,
-                "lights": [[1.7, 2.06, 2.83], [2.73, 2.06, 2.9], [2.98, 2.06, 2.8], [3.8, 2.06, 2.83], [4.22, 2.06, 2.81]],
-                "spot_dir": [0.0, -1.0, -0.3],
-                "wall_color": [206, 200, 190],
-                "floor_color": [178, 174, 168]
+                "rails": [
+                  {
+                    "z": 0.4,
+                    "y": 2.4,
+                    "x": [0.5, 5.5],
+                    "spots": [1.3, 3.0, 4.7],
+                    "aim": [0, -1, 0.3]
+                  },
+                  {
+                    "z": 2.85,
+                    "y": 2.36,
+                    "x": [0.4, 5.6],
+                    "spots": [1.7, 3.05, 4.25]
+                  },
+                  {
+                    "z": 5.2,
+                    "y": 2.27,
+                    "x": [0.4, 5.6],
+                    "spots": [1.65, 3.0, 4.35],
+                    "aim": [0, -1, 0.55]
+                  }
+                ],
+                "spot": {
+                  "r": 0.032,
+                  "len": 0.15,
+                  "stem": 0.06,
+                  "beam": [12, 32],
+                  "spill": 0.12
+                },
+                "concrete": true,
+                "glare": 0.12,
+                "wall_color": [198, 197, 192],
+                "ceil_color": [202, 200, 196],
+                "floor_color": [178, 175, 170]
               },
               "trees": [
                 {
@@ -399,7 +442,17 @@
                   "metal": 0.3,
                   "caliper": [0.03, 0.03, 0.03]
                 }
-              ]
+              ],
+              "shutter": {
+                "from": "9323",
+                "quad": [[0.398, 0.497], [0.7685, 0.497], [0.7685, 0.6765], [0.3965, 0.67]],
+                "ref": [[0.342, 0.612], [0.39, 0.612], [0.39, 0.665], [0.342, 0.665]],
+                "pct": 60,
+                "ref_here": [[0.376, 0.605], [0.414, 0.605], [0.414, 0.645], [0.376, 0.645]],
+                "x": [0.04, 5.92],
+                "gain": 0.85,
+                "top_shade": 0.3
+              }
             }
           }
         },
@@ -488,6 +541,19 @@
                 "poly": [[0.6698, 0.299], [0.7195, 0.2535], [0.7195, 0.2725], [0.6698, 0.318]],
                 "from": [0.0, -0.0267],
                 "dark_only": true
+              }
+            ],
+            "recolor": [
+              {
+                "poly": [[0.336, 0.574], [0.361, 0.574], [0.361, 0.632], [0.297, 0.632], [0.305, 0.615], [0.318, 0.6], [0.328, 0.586]],
+                "concrete": [0.8, 0.8, 1.2],
+                "wood": [0.95, 1.35, 1.15],
+                "max_lum": 0.1
+              },
+              {
+                "poly": [[0.288, 0.63], [0.361, 0.63], [0.361, 0.662], [0.288, 0.657]],
+                "concrete": [0.72, 0.8, 1.2],
+                "wood": [0.95, 1.35, 1.15]
               }
             ],
             "ground_clean": [
@@ -634,10 +700,40 @@
               "garage": {
                 "size": [6.0, 2.4, 6.0],
                 "opening_h": 2.24,
-                "lights": [[1.7, 2.06, 2.83], [2.73, 2.06, 2.9], [2.98, 2.06, 2.8], [3.8, 2.06, 2.83], [4.22, 2.06, 2.81]],
-                "spot_dir": [0.0, -1.0, -0.3],
-                "wall_color": [206, 200, 190],
-                "floor_color": [178, 174, 168]
+                "rails": [
+                  {
+                    "z": 0.4,
+                    "y": 2.4,
+                    "x": [0.5, 5.5],
+                    "spots": [1.3, 3.0, 4.7],
+                    "aim": [0, -1, 0.3]
+                  },
+                  {
+                    "z": 2.85,
+                    "y": 2.36,
+                    "x": [0.4, 5.6],
+                    "spots": [1.7, 3.05, 4.25]
+                  },
+                  {
+                    "z": 5.2,
+                    "y": 2.27,
+                    "x": [0.4, 5.6],
+                    "spots": [1.65, 3.0, 4.35],
+                    "aim": [0, -1, 0.55]
+                  }
+                ],
+                "spot": {
+                  "r": 0.032,
+                  "len": 0.15,
+                  "stem": 0.06,
+                  "beam": [12, 32],
+                  "spill": 0.12
+                },
+                "concrete": true,
+                "glare": 0.12,
+                "wall_color": [198, 197, 192],
+                "ceil_color": [202, 200, 196],
+                "floor_color": [178, 175, 170]
               },
               "trees": [
                 {
@@ -667,8 +763,565 @@
                   "metal": 0.3,
                   "caliper": [0.03, 0.03, 0.03]
                 }
+              ],
+              "shutter": {
+                "from": "9323",
+                "quad": [[0.398, 0.497], [0.7685, 0.497], [0.7685, 0.6765], [0.3965, 0.67]],
+                "ref": [[0.342, 0.612], [0.39, 0.612], [0.39, 0.665], [0.342, 0.665]],
+                "pct": 60,
+                "ref_here": [[0.364, 0.612], [0.388, 0.612], [0.388, 0.645], [0.364, 0.645]],
+                "x": [-0.1, 6.1],
+                "gain": 0.72,
+                "top_shade": 0.3
+              }
+            }
+          }
+        },
+        "9323": {
+          "label": "外観・正面・シャッター閉（IMG_9323）",
+          "file": "IMG_9323.jpeg",
+          "aliases": [
+            "9323",
+            "シャッター",
+            "シャッター閉"
+          ],
+          "note": "シャッターを閉めた正面。建物が画面いっぱいで、上は屋上の手すりの線、下は土間までになります。車は置きません。",
+          "view": "a frontal view from across the street with the garage closed: the dark box facade with the five slit windows filling the frame, the wood-grain roller shutter across the two-car garage, the entrance stairs and the wood-look tile wall with the mailbox on the left, and the concrete wing wall on the right.",
+          "grade": {
+            "sky_max": 0.5,
+            "horizon": 0.45,
+            "sun_x": 0.92,
+            "windows": [
+              [[0.5885, 0.111], [0.598, 0.111], [0.6, 0.401], [0.5905, 0.401]],
+              [[0.634, 0.11], [0.643, 0.11], [0.6465, 0.401], [0.637, 0.401]],
+              [[0.6775, 0.108], [0.686, 0.108], [0.69, 0.401], [0.681, 0.401]],
+              [[0.7175, 0.106], [0.727, 0.106], [0.733, 0.401], [0.7225, 0.401]],
+              [[0.765, 0.104], [0.773, 0.104], [0.781, 0.401], [0.775, 0.401]]
+            ],
+            "washes": [
+              [
+                [[0.19, 0.48], [0.335, 0.48], [0.335, 0.675], [0.19, 0.675]],
+                1.5
+              ]
+            ],
+            "lamps": [[0.185, 0.53, 0.035, 0.5], [0.357, 0.54, 0.025, 0.4], [0.8, 0.535, 0.03, 0.45]],
+            "sources": [[0.179, 0.511, 0.0035, 1.0], [0.357, 0.522, 0.003, 0.9], [0.8, 0.523, 0.0035, 1.0]],
+            "wires": [
+              {
+                "line": [[0.838, 0.257], [0.85, 0.25], [0.9, 0.193], [0.95, 0.128], [1.0, 0.058]],
+                "band": 0.006,
+                "size": 0.004
+              }
+            ],
+            "panel": [
+              {
+                "poly": [[0.396, 0.496], [0.776, 0.496], [0.776, 0.674], [0.396, 0.674]],
+                "pct": 60
+              }
+            ],
+            "remove": [
+              {
+                "poly": [[0.3238, 0.6195], [0.3346, 0.6195], [0.3346, 0.6368], [0.3238, 0.6368]],
+                "from": [-0.0115, 0]
+              },
+              {
+                "poly": [[0.3118, 0.6318], [0.3225, 0.6318], [0.3225, 0.6398], [0.3118, 0.6398]],
+                "from": [-0.0105, 0]
+              },
+              {
+                "poly": [[0.3218, 0.6335], [0.3346, 0.6335], [0.3346, 0.6408], [0.3218, 0.6408]],
+                "from": [-0.0125, 0]
+              },
+              {
+                "poly": [[0.3235, 0.6925], [0.3375, 0.6925], [0.3375, 0.7025], [0.3235, 0.7025]],
+                "from": [0.019, 0]
+              }
+            ],
+            "ground_clean": [
+              {
+                "poly": [[0, 0.688], [0.318, 0.688], [0.329, 0.697], [0.314, 0.711], [0.301, 0.722], [0.292, 0.731], [0.279, 0.745], [0, 0.745]]
+              }
+            ],
+            "tidy": [
+              {
+                "poly": [[0.0, 0.465], [0.104, 0.465], [0.104, 0.668], [0.0, 0.668]],
+                "k": 2.2,
+                "keep": [
+                  [[0.005, 0.505], [0.035, 0.505], [0.035, 0.55], [0.005, 0.55]]
+                ]
+              },
+              {
+                "poly": [[0.104, 0.465], [0.158, 0.465], [0.153, 0.69], [0.104, 0.69]],
+                "k": 0.6
+              },
+              {
+                "poly": [[0.85, 0.445], [0.962, 0.44], [0.975, 0.72], [0.862, 0.725]],
+                "k": 0.6
+              },
+              {
+                "poly": [[0.85, 0.3], [1.0, 0.205], [1.0, 0.44], [0.85, 0.445]],
+                "k": 1.0
+              }
+            ],
+            "facade": [
+              {
+                "poly": [[0.19, 0.052], [0.836, 0.022], [0.849, 0.42], [0.85, 0.485], [0.16, 0.49], [0.163, 0.415]],
+                "k": 2,
+                "size": 2,
+                "keep": [
+                  [[0.582, 0.028], [0.8, 0.025], [0.806, 0.487], [0.586, 0.487]]
+                ]
+              },
+              {
+                "poly": [[0.582, 0.028], [0.8, 0.025], [0.806, 0.487], [0.586, 0.487]],
+                "k": 2,
+                "size": 2,
+                "masked": true
+              },
+              {
+                "poly": [[0.157, 0.49], [0.19, 0.49], [0.19, 0.688], [0.153, 0.688]],
+                "k": 2,
+                "size": 2
+              }
+            ],
+            "greenery": [
+              {
+                "poly": [[0.0, 0.15], [0.04, 0.1], [0.06, 0.04], [0.1, 0.04], [0.12, 0.07], [0.18, 0.08], [0.186, 0.1], [0.166, 0.4], [0.0, 0.4]],
+                "lift": 0.5
+              }
+            ],
+            "soften": [
+              {
+                "poly": [[0.0, 0.0], [0.188, 0.0], [0.188, 0.056], [0.164, 0.4], [0.16, 0.465], [0.104, 0.465], [0.104, 0.67], [0.0, 0.67]]
+              },
+              {
+                "poly": [[0.852, 0.0], [1.0, 0.0], [1.0, 0.46], [0.965, 0.455], [0.962, 0.44], [0.852, 0.445]],
+                "keep": [
+                  [[0.84, 0.445], [0.835, 0.3], [0.86, 0.21], [0.895, 0.205], [0.905, 0.3], [0.895, 0.445]]
+                ]
+              }
+            ],
+            "frame": {
+              "f35": 14,
+              "pitch": -5.0,
+              "roll": 1.3,
+              "y": 0.0,
+              "zoom": 1.05,
+              "x": 0.4
+            },
+            "stage": {
+              "trees": [
+                {
+                  "crown": [[0.842, 0.44], [0.838, 0.36], [0.845, 0.29], [0.86, 0.24], [0.875, 0.215], [0.89, 0.22], [0.9, 0.27], [0.895, 0.35], [0.89, 0.44]],
+                  "sun": [0.2, -0.6, 0.75],
+                  "clusters": 14,
+                  "uplight": 1.0,
+                  "anchors": 450
+                }
               ]
             }
+          }
+        },
+        "9325": {
+          "label": "外観・正面・シャッター閉・引き（IMG_9325）",
+          "file": "IMG_9325.jpeg",
+          "aliases": [
+            "9325",
+            "シャッター引き",
+            "シャッター閉 引き"
+          ],
+          "note": "シャッターを閉めた正面を道路の向こうから。縦線を直すと上は屋上の線、下は土間の先までになります。右奥の工事車両と作業員は、隣の空き地の地面・フェンス・壁で埋めて消します。車は置きません。",
+          "view": "a frontal view from across the street with the garage closed: the dark box facade with the five slit windows, the wood-grain roller shutter across the two-car garage, the entrance stairs and the wood-look tile wall with the mailbox on the left, the concrete wing wall and a young tree on the right, the neighbor's beige house behind.",
+          "grade": {
+            "sky_max": 0.5,
+            "horizon": 0.45,
+            "sun_x": 0.92,
+            "windows": [
+              [[0.579, 0.109], [0.588, 0.109], [0.5965, 0.399], [0.5875, 0.399]],
+              [[0.6162, 0.109], [0.625, 0.109], [0.6345, 0.399], [0.6258, 0.399]],
+              [[0.653, 0.109], [0.6618, 0.109], [0.6735, 0.399], [0.6648, 0.399]],
+              [[0.6898, 0.109], [0.6985, 0.109], [0.7115, 0.399], [0.7032, 0.399]],
+              [[0.726, 0.109], [0.7345, 0.109], [0.7495, 0.399], [0.7412, 0.399]]
+            ],
+            "washes": [
+              [
+                [[0.16, 0.49], [0.322, 0.49], [0.322, 0.715], [0.16, 0.715]],
+                1.5
+              ]
+            ],
+            "lamps": [[0.166, 0.532, 0.03, 0.5], [0.347, 0.537, 0.022, 0.4], [0.776, 0.537, 0.028, 0.45]],
+            "sources": [[0.163, 0.516, 0.0032, 1.0], [0.347, 0.521, 0.0028, 0.9], [0.776, 0.522, 0.0032, 1.0]],
+            "wires": [
+              {
+                "line": [[0.806, 0.255], [0.85, 0.198], [0.9, 0.138], [0.95, 0.07], [1.0, 0.0]],
+                "band": 0.006,
+                "size": 0.004
+              },
+              {
+                "line": [[0.787, 0.034], [0.816, 0.0]],
+                "band": 0.006,
+                "size": 0.004
+              },
+              {
+                "line": [[0.83, 0.336], [0.846, 0.324], [0.863, 0.312], [0.88, 0.298], [0.9015, 0.282]],
+                "band": 0.007,
+                "size": 0.004
+              },
+              {
+                "line": [[0.9335, 0.262], [0.954, 0.256], [0.969, 0.25], [1.0, 0.232]],
+                "band": 0.007,
+                "size": 0.004
+              },
+              {
+                "line": [[0.83, 0.318], [0.862, 0.303], [0.9015, 0.276]],
+                "band": 0.012,
+                "size": 0.004
+              },
+              {
+                "line": [[0.9335, 0.253], [0.954, 0.24], [1.0, 0.218]],
+                "band": 0.012,
+                "size": 0.004
+              }
+            ],
+            "panel": [
+              {
+                "poly": [[0.385, 0.4975], [0.747, 0.489], [0.747, 0.6645], [0.385, 0.6735]],
+                "pct": 60
+              }
+            ],
+            "remove": [
+              {
+                "poly": [[0.3105, 0.6285], [0.3218, 0.6285], [0.3218, 0.6455], [0.3105, 0.6455]],
+                "from": [-0.0115, 0]
+              },
+              {
+                "poly": [[0.296, 0.6415], [0.307, 0.6415], [0.307, 0.6495], [0.296, 0.6495]],
+                "from": [-0.011, 0]
+              },
+              {
+                "poly": [[0.306, 0.642], [0.3218, 0.642], [0.3218, 0.65], [0.306, 0.65]],
+                "from": [-0.0125, 0]
+              },
+              {
+                "poly": [[0.3165, 0.7065], [0.3285, 0.7065], [0.3285, 0.7145], [0.3165, 0.7145]],
+                "from": [0.019, 0]
+              },
+              {
+                "poly": [[0.913, 0.412], [1.0, 0.412], [1.0, 0.458], [0.9225, 0.458], [0.9225, 0.4285], [0.913, 0.4285]],
+                "from": [0, -0.044]
+              },
+              {
+                "poly": [[0.972, 0.455], [1.0, 0.455], [1.0, 0.492], [0.972, 0.492]],
+                "from": [-0.042, 0]
+              },
+              {
+                "poly": [[0.962, 0.4925], [1.0, 0.4925], [1.0, 0.5045], [0.962, 0.5045]],
+                "from": [-0.03, 0]
+              },
+              {
+                "poly": [[0.9288, 0.5045], [1.0, 0.5045], [1.0, 0.5205], [0.9299, 0.5205]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9297, 0.5165], [1.0, 0.5165], [1.0, 0.5325], [0.9308, 0.5325]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9305, 0.5285], [1.0, 0.5285], [1.0, 0.5445], [0.9316, 0.5445]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9313, 0.5405], [1.0, 0.5405], [1.0, 0.5565], [0.9325, 0.5565]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9322, 0.5525], [1.0, 0.5525], [1.0, 0.5685], [0.9333, 0.5685]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.933, 0.5645], [1.0, 0.5645], [1.0, 0.5805], [0.9341, 0.5805]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9339, 0.5765], [1.0, 0.5765], [1.0, 0.5925], [0.935, 0.5925]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9347, 0.5885], [1.0, 0.5885], [1.0, 0.6045], [0.9358, 0.6045]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9355, 0.6005], [1.0, 0.6005], [1.0, 0.6165], [0.9367, 0.6165]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9364, 0.6125], [1.0, 0.6125], [1.0, 0.6285], [0.9375, 0.6285]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9372, 0.6245], [1.0, 0.6245], [1.0, 0.6405], [0.9383, 0.6405]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9381, 0.6365], [1.0, 0.6365], [1.0, 0.643], [0.9385, 0.643]],
+                "from": [-0.0009, -0.012]
+              },
+              {
+                "poly": [[0.9375, 0.638], [1.0, 0.638], [1.0, 0.65], [0.9385, 0.65]],
+                "from": [0, 0.024]
+              },
+              {
+                "poly": [[0.952, 0.685], [1.0, 0.685], [1.0, 0.725], [0.952, 0.725]],
+                "from": [0, -0.036]
+              },
+              {
+                "poly": [[0.94, 0.688], [0.955, 0.688], [0.98, 0.752], [0.955, 0.752]],
+                "from": [0.03, 0]
+              },
+              {
+                "poly": [[0.926, 0.696], [0.943, 0.696], [0.956, 0.752], [0.934, 0.752]],
+                "from": [-0.024, 0]
+              }
+            ],
+            "ground_clean": [
+              {
+                "poly": [[0, 0.704], [0.155, 0.712], [0.32, 0.713], [0.3235, 0.7165], [0.315, 0.722], [0.285, 0.76], [0.272, 0.776], [0, 0.776]]
+              }
+            ],
+            "tidy": [
+              {
+                "poly": [[0, 0.478], [0.077, 0.478], [0.077, 0.67], [0, 0.67]],
+                "k": 2.2
+              },
+              {
+                "poly": [[0.07, 0.48], [0.121, 0.48], [0.119, 0.71], [0.068, 0.71]],
+                "k": 0.6
+              },
+              {
+                "poly": [[0.818, 0.44], [0.86, 0.425], [0.924, 0.425], [0.94, 0.705], [0.885, 0.715], [0.83, 0.69]],
+                "k": 0.6
+              },
+              {
+                "poly": [[0.82, 0.31], [0.95, 0.215], [1.0, 0.19], [1.0, 0.43], [0.925, 0.425], [0.82, 0.44]],
+                "k": 1.0
+              }
+            ],
+            "facade": [
+              {
+                "poly": [[0.144, 0.03], [0.7935, 0.028], [0.8155, 0.42], [0.817, 0.487], [0.121, 0.49], [0.1245, 0.42]],
+                "k": 2,
+                "size": 2,
+                "keep": [
+                  [[0.575, 0.03], [0.794, 0.028], [0.818, 0.487], [0.584, 0.487]]
+                ]
+              },
+              {
+                "poly": [[0.575, 0.03], [0.794, 0.028], [0.818, 0.487], [0.584, 0.487]],
+                "k": 2,
+                "size": 2,
+                "masked": true
+              },
+              {
+                "poly": [[0.121, 0.49], [0.157, 0.49], [0.157, 0.71], [0.119, 0.71]],
+                "k": 2,
+                "size": 2
+              }
+            ],
+            "greenery": [
+              {
+                "poly": [[0, 0.06], [0.03, 0.03], [0.08, 0.035], [0.13, 0.06], [0.1405, 0.1], [0.128, 0.4], [0, 0.4]],
+                "lift": 0.5
+              }
+            ],
+            "soften": [
+              {
+                "poly": [[0, 0], [0.144, 0], [0.144, 0.03], [0.1245, 0.42], [0.121, 0.478], [0.07, 0.478], [0.068, 0.705], [0, 0.705]]
+              },
+              {
+                "poly": [[0.797, 0], [1.0, 0], [1.0, 0.75], [0.945, 0.75], [0.926, 0.425], [0.86, 0.425], [0.822, 0.44], [0.8215, 0.42]],
+                "keep": [
+                  [[0.815, 0.44], [0.81, 0.36], [0.812, 0.28], [0.83, 0.24], [0.85, 0.21], [0.87, 0.22], [0.88, 0.27], [0.87, 0.35], [0.86, 0.44]]
+                ]
+              },
+              {
+                "poly": [[0.9265, 0.49], [1.0, 0.49], [1.0, 0.75], [0.958, 0.75], [0.94, 0.688], [0.9275, 0.5]],
+                "sigma": 1.6
+              }
+            ],
+            "frame": {
+              "f35": 14,
+              "pitch": -4.25,
+              "roll": -0.3,
+              "zoom": 1.0,
+              "y": 0.0
+            },
+            "stage": {
+              "trees": [
+                {
+                  "crown": [[0.815, 0.44], [0.81, 0.36], [0.812, 0.28], [0.83, 0.24], [0.85, 0.21], [0.87, 0.22], [0.88, 0.27], [0.87, 0.35], [0.86, 0.44]],
+                  "sun": [0.2, -0.6, 0.75],
+                  "clusters": 14,
+                  "uplight": 1.0,
+                  "anchors": 450
+                }
+              ]
+            }
+          }
+        },
+        "9332": {
+          "label": "シャッター閉・階段と門柱（IMG_9332）",
+          "file": "IMG_9332.jpeg",
+          "aliases": [
+            "9332",
+            "シャッター近景",
+            "シャッター閉 近景"
+          ],
+          "note": "シャッターと階段・門柱を正面から近くで。空は写りません。階段の段ボールと紙、土間の小物は周りの画素で埋めます。車は置きません。",
+          "view": "a close frontal view of the ground floor with the garage closed: the wood-grain roller shutter, the wood-look tile entrance pier with the mailbox and intercom, the open stairs with wood treads, the dark facade band with the bottoms of the slit windows above, and the paved driveway in front.",
+          "grade": {
+            "sky_max": 0.1,
+            "horizon": 0.3,
+            "windows": [
+              [[0.7931, 0.0], [0.8085, 0.0], [0.8235, 0.276], [0.8071, 0.276]],
+              [[0.8502, 0.0], [0.8631, 0.0], [0.8794, 0.276], [0.8612, 0.276]],
+              [[0.8992, 0.0], [0.9133, 0.0], [0.9331, 0.276], [0.9167, 0.276]],
+              [[0.9499, 0.0], [0.9641, 0.0], [0.9827, 0.276], [0.97, 0.276]]
+            ],
+            "washes": [
+              [
+                [[0.103, 0.41], [0.371, 0.41], [0.371, 0.79], [0.103, 0.79]],
+                1.5
+              ]
+            ],
+            "lamps": [[0.105, 0.48, 0.04, 0.5], [0.414, 0.495, 0.026, 0.4]],
+            "sources": [[0.103, 0.459, 0.004, 1.0], [0.414, 0.476, 0.0032, 0.9]],
+            "panel": [
+              {
+                "poly": [[0.4615, 0.4345], [0.939, 0.4265], [0.953, 0.6715], [0.4615, 0.7035]],
+                "pct": 60
+              }
+            ],
+            "remove": [
+              {
+                "poly": [[0.336, 0.6615], [0.3695, 0.6615], [0.3695, 0.6775], [0.336, 0.6775]],
+                "from": [-0.034, 0]
+              },
+              {
+                "poly": [[0.3555, 0.6395], [0.3718, 0.6395], [0.3718, 0.667], [0.3555, 0.667]],
+                "from": [-0.0165, 0]
+              },
+              {
+                "poly": [[0.394, 0.7805], [0.4125, 0.7805], [0.4125, 0.7935], [0.394, 0.7935]],
+                "from": [0.022, 0]
+              },
+              {
+                "poly": [[0.2945, 0.4545], [0.3705, 0.4545], [0.3705, 0.4665], [0.2945, 0.4665]],
+                "from": [-0.007, 0.0115]
+              }
+            ],
+            "ground_clean": [
+              {
+                "poly": [[0, 0.809], [0.355, 0.802], [0.362, 0.788], [0.4, 0.786], [0.39, 0.85], [0.38, 0.9], [0.371, 0.95], [0.366, 1.0], [0, 1.0]],
+                "level": 0.7,
+                "grain": 1.5
+              }
+            ],
+            "facade": [
+              {
+                "poly": [[0.028, 0.0], [1.0, 0.0], [1.0, 0.395], [0.03, 0.4]],
+                "k": 2,
+                "size": 2,
+                "keep": [
+                  [[0.79, 0.0], [1.0, 0.0], [1.0, 0.395], [0.8, 0.395]]
+                ]
+              },
+              {
+                "poly": [[0.79, 0.0], [1.0, 0.0], [1.0, 0.395], [0.8, 0.395]],
+                "k": 2,
+                "size": 2,
+                "masked": true
+              },
+              {
+                "poly": [[0.03, 0.4], [0.103, 0.4], [0.098, 0.8], [0.025, 0.8]],
+                "k": 2,
+                "size": 2
+              }
+            ],
+            "frame": {
+              "f35": 14,
+              "pitch": -3.25,
+              "roll": -1.4,
+              "zoom": 1.0,
+              "y": 0.75
+            }
+          }
+        },
+        "9331": {
+          "label": "シャッター閉・門柱を斜めから（IMG_9331）",
+          "file": "IMG_9331.jpeg",
+          "aliases": [
+            "9331",
+            "門柱",
+            "シャッター斜め"
+          ],
+          "note": "門柱（照明・インターホン・ポスト）とシャッターを斜めから。右奥の工事車両と作業員は構図の外にし、袖壁の上に見える重機の腕は空で埋めます。車は置きません。",
+          "view": "an oblique close view of the entrance pier with the wall light, the intercom and the mailbox on the wood-look tile wall, the closed wood-grain roller shutter receding to the right under the dark overhang, the concrete wing wall at the far end, and the paved driveway.",
+          "grade": {
+            "sky_max": 0.4,
+            "horizon": 0.47,
+            "sun_x": 0.92,
+            "washes": [
+              [
+                [[0.0, 0.27], [0.095, 0.27], [0.12, 0.85], [0.0, 0.85]],
+                1.2
+              ]
+            ],
+            "lamps": [[0.333, 0.32, 0.07, 0.6]],
+            "sources": [[0.333, 0.272, 0.006, 1.0]],
+            "wires": [
+              {
+                "poly": [[0.866, 0.0], [1.0, 0.0], [1.0, 0.285], [0.866, 0.31]],
+                "sky": true
+              }
+            ],
+            "panel": [
+              {
+                "poly": [[0.4445, 0.2445], [0.7485, 0.4005], [0.7485, 0.5985], [0.4445, 0.8595]],
+                "pct": 60,
+                "vp": [0.897, 0.474]
+              }
+            ],
+            "remove": [
+              {
+                "poly": [[0.057, 0.2885], [0.0715, 0.2925], [0.0715, 0.3125], [0.057, 0.3085]],
+                "from": [-0.015, -0.004]
+              },
+              {
+                "poly": [[0.0, 0.27], [0.0325, 0.2785], [0.0325, 0.3045], [0.0, 0.296]],
+                "from": [0.032, 0.0084]
+              },
+              {
+                "poly": [[0.862, 0.283], [0.936, 0.283], [0.936, 0.3625], [0.862, 0.3625]],
+                "from": [0, -0.08]
+              }
+            ],
+            "tidy": [
+              {
+                "poly": [[0.855, 0.355], [0.93, 0.355], [0.94, 0.625], [0.852, 0.62]],
+                "k": 0.6
+              }
+            ],
+            "frame": {
+              "f35": 14,
+              "pitch": 3.75,
+              "roll": -0.4,
+              "zoom": 1.12,
+              "x": 0.25,
+              "y": 0.5
+            },
+            "sky_fill": [
+              [[0.866, 0.0], [1.0, 0.0], [1.0, 0.348], [0.936, 0.348], [0.866, 0.355]]
+            ]
           }
         }
       },
@@ -677,6 +1330,10 @@
       "sheet_order": [
         "1727",
         "1726",
+        "9323",
+        "9325",
+        "9332",
+        "9331",
         "approach",
         "stairs",
         "garage-front",
