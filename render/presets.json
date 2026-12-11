@@ -5,7 +5,7 @@
     "photo_task": "Edit the attached photograph of a newly completed Japanese house into a premium architectural visualization in the style of the townscape CG perspectives used in high-end Japanese real-estate brochures: polished, immaculate, photoreal, with the finish of a top archviz studio's V-Ray/Corona render. This is a real building that will be advertised, so the result must remain a faithful depiction of it.",
     "japan": "Unmistakably a Japanese urban residential neighborhood: homes on compact lots built close together, a narrow asphalt street with white edge lines and concrete curb gutters, low walls and gate pillars at the lot lines, quiet and tidy. Facades are never pure white: each house combines one light tone, one dark tone (charcoal, bronze or greige) and a warm wood-tone accent, with crisp horizontal bands between floors and deep window reveals.",
     "exterior": "Exterior works: custom gate pillars clad in stone-look tile with an integrated nameplate, mailbox and intercom; dark aluminum vertical-slat gates; driveways of gray porcelain pavers or random-cut flagstone. Layered, lush but tidy planting in three to four tiers: multi-stem feature trees (Japanese ash, Ilex pedunculosa, Japanese snowbell) with delicate translucent leaves, medium shrubs, low clipped shrubs and groundcover, with small accents of red and orange seasonal flowers. Foreground trees overlap the edges of the buildings to add depth. Low bollard lights and tree uplights.",
-    "photo_keep": "Keep everything that is part of the property exactly as photographed: do not redesign, add, remove, resize or move any element of the building or its exterior works. Keep the same camera position, lens, perspective and framing. Keep the street, neighboring buildings, utility poles and overhead wires where they are, unless instructed below. Neighboring houses, walls and sidewalks keep their shape, color and materials, but give them the clean, uniform surfaces of background buildings in a CG perspective: smooth out stains, rain streaks, weathering, rough plaster grain and sun-glare patches. You may remove only temporary clutter that is not part of the property: the photographer's shadow, traffic cones, bags, hoses and debris.",
+    "photo_keep": "Keep everything that is part of the property exactly as photographed: do not redesign, add, remove, resize or move any element of the building or its exterior works. Keep the same camera position, lens, perspective and framing. Keep the street, neighboring buildings, utility poles and overhead wires where they are, unless instructed below. Neighboring houses, walls and sidewalks keep their shape, color and materials, but give them the clean, uniform surfaces of background buildings in a CG perspective: smooth out stains, rain streaks, weathering, rough plaster grain and sun-glare patches. Also render the neighboring houses very slightly soft, as if just outside a shallow depth of field, so the property stands out; the softening must be barely noticeable, with every shape still clearly legible. You may remove only temporary clutter that is not part of the property: the photographer's shadow, traffic cones, bags, hoses and debris.",
     "quality": "RENDER QUALITY: physically based materials with crisp, tactile surface relief (stone texture, tile joints, siding grooves, wood grain); global illumination; clean glass with accurate reflections; perfectly vertical verticals; high dynamic range; subtle bloom on light sources; gentle vignette; slight atmospheric depth; rich yet natural color grading; razor-sharp detail; immaculate, freshly swept pavement. Existing trees and shrubs read as fresh, luminous greens: lift dark, backlit leaves so the foliage is clearly green rather than a black silhouette, without changing its shape.",
     "avoid_style": "anime, illustration, watercolor, sketch or painterly looks; video-game or plastic-looking materials; oversaturated colors or HDR halos; fisheye, curved or leaning verticals, warped or mismatched windows, inconsistent floor counts, melted details, deformed car wheels; any text, signage, captions, watermarks, logos, car emblems or license-plate characters; people or animals",
     "avoid_scene": "an American or European suburban look (wide front lawns, picket fences, brick colonial, Mediterranean or Nordic houses, front porches, rows of garage doors, palm trees, wide boulevards); traditional tiled Japanese roofs; drone or bird's-eye views; a plain, cloudless sky; utility poles, overhead wires and clutter",
@@ -336,6 +336,17 @@
                 "lift": 0.5
               }
             ],
+            "soften": [
+              {
+                "poly": [[0, 0.1], [0.25, 0.1], [0.25, 0.175], [0.243, 0.495], [0.203, 0.497], [0.203, 0.666], [0, 0.666]]
+              },
+              {
+                "poly": [[0.74, 0.1], [1, 0.1], [1, 0.66], [0.812, 0.66], [0.808, 0.478], [0.74, 0.478]],
+                "keep": [
+                  [[0.722, 0.478], [0.718, 0.4], [0.725, 0.34], [0.745, 0.3], [0.765, 0.275], [0.785, 0.28], [0.792, 0.33], [0.788, 0.4], [0.782, 0.478]]
+                ]
+              }
+            ],
             "frame": {
               "y": 0.0
             },
@@ -593,6 +604,14 @@
               {
                 "poly": [[0, 0.405], [0.03, 0.402], [0.08, 0.425], [0.083, 0.52], [0, 0.52]],
                 "lift": 0.5
+              }
+            ],
+            "soften": [
+              {
+                "poly": [[0.03, 0.2], [0.299, 0.2], [0.299, 0.3], [0.295, 0.4], [0.29, 0.49], [0.284, 0.505], [0.28, 0.53], [0.271, 0.53], [0.271, 0.648], [0.15, 0.603], [0.05, 0.572], [0, 0.565], [0, 0.2]]
+              },
+              {
+                "poly": [[0.752, 0.2], [1, 0.2], [1, 0.598], [0.79, 0.595], [0.787, 0.467], [0.752, 0.467]]
               }
             ],
             "frame": {

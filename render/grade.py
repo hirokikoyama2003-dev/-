@@ -6,7 +6,7 @@
   路面の照り返し／光のにじみ・周辺減光・シャープネス
   CGパースの構図：写真から解いたカメラで縦線を垂直に直し、16:9 に切り出す（frame。--keep-frame で元の構図）／
   細かなざらつきをならす／仮置きの物を周りの画素で埋める（remove）／他人の車のナンバーをぼかす（privacy）
-  周辺の家・塀・歩道の汚れ・ざらつきをならす（tidy）／暗い植栽の葉を明るい緑にする（greenery）／ユーザーが指定した電柱・電線だけを消す（poles・wires）
+  周辺の家・塀・歩道の汚れ・ざらつきをならす（tidy）／周辺の家をうっすらぼかす（soften）／暗い植栽の葉を明るい緑にする（greenery）／ユーザーが指定した電柱・電線だけを消す（poles・wires）
 窓や照明の位置は presets.json の photos.<写真>.grade に、写真の幅・高さに対する比率（0〜1）で登録する。
 --with foliage,car を付けると、既存の木に葉を付け、ガレージをCGで描き直して高級車を置く（staging.py）。右下の注記は「街並み完成CG」だけ。
 
@@ -646,6 +646,38 @@ def _region(poly, h, w, pad):
     return (max(0, int(min(ys)) - pad), min(h, int(max(ys)) + pad), max(0, int(min(xs)) - pad), min(w, int(max(xs)) + pad))
 
 
+def _gauss(a, sigma):
+    """小さな半径の正確なガウスぼかし（縦・横に分け、ずらした画素を重みを付けて足す）。"""
+    r = max(1, int(np.ceil(sigma * 3)))
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2).astype(np.float32)
+    k /= k.sum()
+    for axis in (0, 1):
+        pad = [(0, 0)] * a.ndim
+        pad[axis] = (r, r)
+        p = np.pad(a, pad, mode="edge")
+        n = a.shape[axis]
+        a = sum(kk * np.take(p, np.arange(i, i + n), axis=axis) for i, kk in enumerate(k))
+    return a
+
+
+def soften(arrs, poly, w, sigma=1.0, keep=()):
+    """周辺の家を、わかるかわからないかくらいにうっすらぼかす（浅い被写界深度のように）。
+    範囲の中の画素だけで平均するので、物件の色はにじまない。範囲の縁は内側でなだらかにつなぐ。
+    sigma は 2400 幅のときの画素数（既定 1.0）。keep は範囲から除く所（物件の木など）。arrs をその場で書き換える。"""
+    h = arrs[0].shape[0]
+    s = sigma * w / 2400
+    y0, y1, x0, x1 = _region(poly, h, w, int(6 * s) + 2)
+    m = poly_mask((h, w), [poly], 0)[y0:y1, x0:x1]
+    if keep:
+        m = m * (1 - poly_mask((h, w), keep, 0)[y0:y1, x0:x1])
+    den = _gauss(m, s)[..., None] + 1e-6
+    a = (m * smooth(0.5, 1.0, _gauss(m, s * 2)))[..., None]
+    for arr in arrs:  # 明るさの見え方に近い空間で平均する（葉のすき間の空が玉ボケのように広がらない）
+        reg = arr[y0:y1, x0:x1]
+        b = (_gauss(np.sqrt(np.clip(reg, 0, None)) * m[..., None], s) / den) ** 2
+        arr[y0:y1, x0:x1] = reg + (b - reg) * a
+
+
 def tidy_surface(rgb, poly, w, k=1.0, bright=False, keep=(), size=1.0, masked=False, tol=0.3, sky_sat=0.10, relief=(0.0, 0.0)):
     """周辺の家・塀・歩道などの面をCGらしく整える：しみ・雨だれ・汚れ・ざらつきを消して面を均一にする
     （k＝1 で中くらい、1.3 でモルタルの塀、2 で吹き付け・ジョリパットの深い凹凸まで。細かな質感は少し残す）。
@@ -1062,6 +1094,8 @@ def grade(img, cfg, look, seed=7, stage=(), frame=True):
         src = point_light(h, w, x, y, rad, power * look["lamp"], WARM + 0.25)
         out += src
         emit += src
+    for item in cfg.get("soften", []):  # 周辺の家をうっすらぼかす（物件が引き立つ）
+        soften((out, emit), item["poly"], w, item.get("sigma", 1.0), item.get("keep", ()))
 
     # 演出：既存の木の葉（stage の設定。--with で選ぶ）
     if "foliage" in stage:
