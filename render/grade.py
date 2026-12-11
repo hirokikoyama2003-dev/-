@@ -4,13 +4,14 @@
 建物・外構・周辺の形は動かさず、次の処理だけを行う。
   空の差し替え（色で判定した空の部分だけ）／全体の光の色と明るさ／窓・ガレージ・照明の点灯／
   路面の照り返し／光のにじみ・周辺減光・シャープネス
-  CGパースの構図：写真から解いたカメラで縦線を垂直に直し、16:9 に切り出す（frame。--keep-frame で元の構図）／
+  CGパースの構図：写真から解いたカメラ（または写真の縦線 frame.verticals）で縦線を垂直に直し、16:9 に切り出す（frame。--keep-frame で元の構図）／
   細かなざらつきをならす／仮置きの物を周りの画素で埋める（remove）／他人の車のナンバーをぼかす（privacy）
   周辺の家・塀・歩道の汚れ・ざらつきをならす（tidy）／周辺の家をうっすらぼかす（soften）／暗い植栽の葉を明るい緑にする（greenery）／ユーザーが指定した電柱・電線だけを消す（poles・wires）
 窓や照明の位置は presets.json の photos.<写真>.grade に、写真の幅・高さに対する比率（0〜1）で登録する。
 --with foliage,car を付けると、既存の木に葉を付け、ガレージをCGで描き直して高級車を置く（staging.py）。右下の注記は「街並み完成CG」だけ。
 --shutter を付けると、同じ物件のシャッター閉の写真（stage.shutter の from）からシャッターの面を切り出し、
-写真から解いたカメラで開口に貼る（シャッターを閉めた状態。車は置かない）。
+開口の四隅（quad_here）に貼る（シャッターを閉めた状態。車は置かない）。端の線は仕上げの構図で地面から垂直に立て、
+両端の黒いガイドレールと下端の座板も描く。
 新しい写真で見た工事の進捗（階段の色など）は recolor で合わせる（形は変えない）。
 
   python3 render/grade.py --photos 写真のフォルダ --image 1727 --light twilight
@@ -988,19 +989,25 @@ def sample(img, xs, ys):
     return (top * (1 - fy) + bot * fy).astype(np.float32)
 
 
-def reframe_map(w, h, cfg):
-    """縦線を垂直にし（あおりの補正。シフトレンズと同じ）、16:9 に切り出す写像。
-    戻り値：出力の (幅, 高さ) と、出力の各画素が元の写真のどこを読むか（xs, ys）。"""
+def _frame_h(w, h, cfg):
+    """縦線を垂直にする補正の射影変換（補正後の画面 → 元の写真。3×3）。"""
     fr = cfg.get("frame", {})
-    f = np.hypot(w, h) * fr.get("f35", 14) / 43.27
-    pitch = fr.get("pitch")
-    if pitch is None and cfg.get("stage", {}).get("camera"):
+    camspec = cfg.get("stage", {}).get("camera")
+    f = np.hypot(w, h) * fr.get("f35", camspec["f35"] if camspec else 14) / 43.27
+    pitch, roll = fr.get("pitch"), fr.get("roll", 0.0)
+    if fr.get("verticals"):  # 写真の縦線（[上の点, 下の点]。比率）が集まる点から、あおりと傾きを求める
+        ls = [np.cross([x0 * w, y0 * h, 1.0], [x1 * w, y1 * h, 1.0]) for (x0, y0), (x1, y1) in fr["verticals"]]
+        vp = np.linalg.svd(np.array([q / np.hypot(q[0], q[1]) for q in ls]))[2][-1]
+        d = np.array([(vp[0] - w / 2 * vp[2]) / f, (vp[1] - h / 2 * vp[2]) / f, vp[2]])
+        d = d / np.linalg.norm(d) * np.sign(d[1])
+        pitch, roll = np.degrees(np.arcsin(d[2])), np.degrees(np.arctan2(-d[0], d[1]))
+    elif pitch is None and camspec:
         import staging
-        cam, _ = staging.solve_camera(w, h, cfg["stage"]["camera"])
+        cam, _ = staging.solve_camera(w, h, camspec)
         f, fwd = cam.f, cam.R[2]
         pitch = np.degrees(np.arcsin(-fwd[1]))
     pitch = np.radians(pitch or 0.0)
-    roll = np.radians(fr.get("roll", 0.0))
+    roll = np.radians(roll)
     cp, sp = np.cos(pitch), np.sin(pitch)
     Rx = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]])   # 水平のカメラ → 元のカメラ
     cr, sr = np.cos(roll), np.sin(roll)
@@ -1009,7 +1016,27 @@ def reframe_map(w, h, cfg):
     cx2, cy2 = w / 2 - f * q[0] / q[2], h / 2 - f * q[1] / q[2]   # 元の画面の中心が、補正後も中心に来るように
     K = np.array([[f, 0, w / 2], [0, f, h / 2], [0, 0, 1]])
     K2i = np.linalg.inv(np.array([[f, 0, cx2], [0, f, cy2], [0, 0, 1]]))
-    Hm = K @ Rx @ K2i
+    return K @ Rx @ K2i
+
+
+def plumb_vp(w, h, cfg):
+    """補正の後に垂直になる線が、元の写真で集まる点（同次座標。無限遠なら最後が 0）。"""
+    return _frame_h(w, h, cfg) @ np.array([0.0, 1.0, 0.0])
+
+
+def _plumb(top, bot, vp):
+    """辺（上の点・下の点）を、補正の後に垂直になる向きに直す。辺の中点を通し、上下の高さはそのまま。"""
+    m = (np.asarray(top, float) + np.asarray(bot, float)) / 2
+    d = vp[:2] - m * vp[2]
+    d = d / d[1]
+    return m + d * (top[1] - m[1]), m + d * (bot[1] - m[1])
+
+
+def reframe_map(w, h, cfg):
+    """縦線を垂直にし（あおりの補正。シフトレンズと同じ）、16:9 に切り出す写像。
+    戻り値：出力の (幅, 高さ) と、出力の各画素が元の写真のどこを読むか（xs, ys）。"""
+    fr = cfg.get("frame", {})
+    Hm = _frame_h(w, h, cfg)
     W, H = w, int(round(w * 9 / 16))
     zoom = fr.get("zoom", 1.0)
 
@@ -1057,35 +1084,58 @@ def shutter_texture(src, quad, ref, pct=35, width=1200, aspect=2.24 / 6.0):
     return tex, float(np.median(tex @ WTS)) / lum_ref
 
 
-def place_shutter(rgb, sh, cam, clip_poly):
-    """閉じたシャッターを、写真から解いたカメラで開口の面（世界座標の z の平面。x・y の範囲）に貼る。
-    明るさは基準の面（ref_here。切り出した写真の ref と同じ物）との比で合わせ、上の方は軒の陰で少し暗くする。
-    clip_poly（開口の多角形）の外には貼らない（手前の袖壁などを隠さない）。"""
+def place_shutter(rgb, sh, cam, clip_poly, vp=None):
+    """閉じたシャッターを開口に貼る。明るさは基準の面（ref_here。切り出した写真の ref と同じ物）との比で合わせ、
+    上の方は軒の陰（top_shade）で少し暗くする。
+    quad_here（開口の四隅：左上・右上・右下・左下。元の写真の比率。両端のガイドレールの外側と、床の線）があれば、
+    その四角に射影変換で貼る。縁はぼかさず、vp（補正の後に垂直になる線が集まる点）があれば左右の辺をその向きに直すので、
+    仕上げの構図で端の線が地面から垂直に立つ。u：見えている横の範囲（手前の柱に隠れる端は 1 より小さく）。
+    無ければ、写真から解いたカメラで開口の面（世界座標の z の平面。x・y の範囲）に貼り、clip_poly の外には貼らない。
+    rails：両端の黒いガイドレールの幅（m。[左, 右]）、bottom：下端の黒い座板の高さ（m）、rail_k：その明るさ（シャッターとの比）。"""
     h, w = rgb.shape[:2]
     spec, tex = sh["spec"], sh["tex"]
     ref = poly_mask((h, w), [spec["ref_here"]], 0) > 0.5
     target = sh["ratio"] * float(np.median((lin(rgb) @ WTS)[ref])) * spec.get("gain", 1.0)
     tex = tex * (target / float(np.median(tex @ WTS)))
     (xa, xb), (ya, yb), zw = spec.get("x", [0.0, 6.0]), spec.get("y", [0.0, 2.24]), spec.get("z", 0.0)
-    poly = np.array(clip_poly) * [w, h]
+    if spec.get("quad_here"):
+        q = np.array(spec["quad_here"], float) * [w, h]
+        if vp is not None and spec.get("plumb", True):
+            q[0], q[3] = _plumb(q[0], q[3], vp)
+            q[1], q[2] = _plumb(q[1], q[2], vp)
+        poly, ss = q, 4
+    else:
+        poly, ss = np.array(clip_poly) * [w, h], 3
     x0, y0 = np.maximum(np.floor(poly.min(0)).astype(int) - 2, 0)
     x1, y1 = np.minimum(np.ceil(poly.max(0)).astype(int) + 2, [w, h])
-    ss = 3
     gx, gy = np.meshgrid(x0 + (np.arange((x1 - x0) * ss) + 0.5) / ss, y0 + (np.arange((y1 - y0) * ss) + 0.5) / ss)
-    d = cam.rays(gx, gy)
-    t = (zw - cam.C[2]) / d[..., 2]
-    u = (cam.C[0] + t * d[..., 0] - xa) / (xb - xa)
-    v = (yb - cam.C[1] - t * d[..., 1]) / (yb - ya)
-    cover = ((u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)).astype(np.float32)
+    if spec.get("quad_here"):
+        P = np.stack([gx, gy, np.ones_like(gx)], -1) @ np.linalg.inv(_homography([(0, 0), (1, 0), (1, 1), (0, 1)], q)).T
+        u, v = P[..., 0] / P[..., 2], P[..., 1] / P[..., 2]
+        ua, ub = spec.get("u", [0.0, 1.0])
+        cover = ((u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)).astype(np.float32)
+        u = ua + u * (ub - ua)
+    else:
+        d = cam.rays(gx, gy)
+        t = (zw - cam.C[2]) / d[..., 2]
+        u = (cam.C[0] + t * d[..., 0] - xa) / (xb - xa)
+        v = (yb - cam.C[1] - t * d[..., 1]) / (yb - ya)
+        cover = ((u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)).astype(np.float32)
     th, tw = tex.shape[:2]
-    col = sample(tex, u * (tw - 1), v * (th - 1)) * (1 - spec.get("top_shade", 0.25) * smooth(0.3, 0.0, v))[..., None]
+    col = sample(tex, u * (tw - 1), v * (th - 1))
+    (rl, rr), bb = spec.get("rails", [0.0, 0.0]), spec.get("bottom", 0.0)
+    metal = (u * (xb - xa) < rl) | ((1 - u) * (xb - xa) < rr) | ((1 - v) * (yb - ya) < bb)
+    col = np.where(metal[..., None], target * spec.get("rail_k", 0.1) * np.array([1.0, 1.0, 1.06], np.float32), col)
+    col = col * (1 - spec.get("top_shade", 0.25) * smooth(0.3, 0.0, v))[..., None]
 
     def down(a):
         return a.reshape(y1 - y0, ss, x1 - x0, ss, *a.shape[2:]).mean((1, 3))
 
     a = down(cover)
     col = down(col * cover[..., None]) / np.maximum(a, 1e-6)[..., None]
-    a = (a * poly_mask((h, w), [clip_poly], w * 0.0008)[y0:y1, x0:x1])[..., None]
+    if not spec.get("quad_here"):
+        a = a * poly_mask((h, w), [clip_poly], w * 0.0008)[y0:y1, x0:x1]
+    a = a[..., None]
     rgb[y0:y1, x0:x1] = rgb[y0:y1, x0:x1] * (1 - a) + srgb(col) * a
     return rgb
 
@@ -1223,7 +1273,8 @@ def grade(img, cfg, look, seed=7, stage=(), frame=True, shutter=None):
     if shutter is not None:  # シャッターを閉めた状態：シャッター閉の写真から切り出した面を開口に貼る
         import staging
         cam, _ = staging.solve_camera(w, h, cfg["stage"]["camera"])
-        rgb = place_shutter(rgb, shutter, cam, cfg["stage"].get("clip", cfg["garage"]))
+        vp = plumb_vp(w, h, cfg) if frame else None  # 仕上げの構図で端の線が垂直に立つよう
+        rgb = place_shutter(rgb, shutter, cam, cfg["stage"].get("clip", cfg["garage"]), vp)
     for item in cfg.get("shadow_lines", []):  # 壁に落ちた電線の影の線
         rgb = np.clip(line_shadows(rgb, item["poly"], item["angles"], w, fill=item.get("fill", False)), 0, 1)
     for item in cfg.get("facade", []):  # 物件の外壁の凹凸（左官の波模様など）をならす。電線の影を消した後に

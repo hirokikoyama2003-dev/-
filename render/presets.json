@@ -95,7 +95,7 @@
   "properties": {
     "fukasawa6": {
       "label": "世田谷区深沢6丁目 新築戸建",
-      "details": "This includes, wherever visible: the dark charcoal box-shaped facade in trowel-finished stucco with a lighter gray stucco volume rising behind it (keep their colors and the fine plaster grain, but soften the deep wavy trowel relief of both to about a third, so the walls read as a refined, tactile trowel finish rather than flat paint); five tall vertical slit windows on the right part of the facade separated by projecting vertical fins whose folded ends continue as a pleated band; the thin horizontal reveal line above the garage; the wide two-car garage opening with exposed-concrete interior (formwork panel joints and tie holes) and matte black cylindrical spotlights hung from black ceiling track rails, or its wood-grain roller shutter when closed; the mid-gray concrete exterior stairs with oak wood treads and white side walls leading up to the black entrance door under a cedar-tone soffit; the reddish rough-sawn wood-look tile wall with its black and light-wood mailbox and wall lights; the exposed-concrete wing wall with tie holes and a chamfered corner, with the young multi-stem tree behind it; and the dark gray small-square cobble paving with its curb.",
+      "details": "This includes, wherever visible: the dark charcoal box-shaped facade in trowel-finished stucco with a lighter gray stucco volume rising behind it (keep their colors and the fine plaster grain, but soften the deep wavy trowel relief of both to about a third, so the walls read as a refined, tactile trowel finish rather than flat paint); five tall vertical slit windows on the right part of the facade separated by projecting vertical fins whose folded ends continue as a pleated band; the thin horizontal reveal line above the garage; the wide two-car garage opening with exposed-concrete interior (formwork panel joints and tie holes) and matte black cylindrical spotlights hung from black ceiling track rails, or its wood-grain roller shutter when closed, set between slim black guide rails that stand plumb from the ground with a thin black bottom bar; the mid-gray concrete exterior stairs with oak wood treads and white side walls leading up to the black entrance door under a cedar-tone soffit; the reddish rough-sawn wood-look tile wall with its black and light-wood mailbox and wall lights; the exposed-concrete wing wall with tie holes and a chamfered corner, with the young multi-stem tree behind it; and the dark gray small-square cobble paving with its curb.",
       "car_text": "Park two real cars nose-out side by side in the two-car garage, reproduced faithfully as the actual models with their genuine body design, headlights, grille and emblems (the owner has cleared the design and trademark rights): on the left a Jet Black metallic Porsche 911 (992 generation) with its round four-point LED headlights, and on the right a Mythos Black metallic Audi Q8 with its large octagonal Singleframe grille and four-ring emblem. No license-plate characters. Both cars are deep glossy black; render them as photoreal, showroom-quality vehicles: smooth flowing body surfaces with glossy clear-coat reflections of the ceiling spotlights and track rail, tinted glass revealing the leather seats and steering wheel inside, detailed headlight units, crisp panel gaps, sculpted flares over the wheels, multi-spoke alloy wheels with the brake discs and calipers visible between the spokes, and soft contact shadows under the tires. Light the garage like a bright showroom: warm ceiling track spotlights, light beige walls and a softly polished concrete floor reflecting the cars.",
       "photos": {
         "6fc1": {
@@ -238,14 +238,14 @@
             ],
             "recolor": [
               {
-                "poly": [[0.334, 0.508], [0.374, 0.508], [0.374, 0.637], [0.262, 0.637], [0.268, 0.62], [0.28, 0.6], [0.295, 0.578], [0.31, 0.556], [0.322, 0.535]],
-                "concrete": [0.8, 0.8, 1.2],
+                "poly": [[0.334, 0.508], [0.371, 0.508], [0.371, 0.637], [0.262, 0.637], [0.268, 0.62], [0.28, 0.6], [0.295, 0.578], [0.31, 0.556], [0.322, 0.535]],
+                "concrete": [0.8, 0.35, 1.25],
                 "wood": [0.95, 1.35, 1.15],
                 "max_lum": 0.1
               },
               {
-                "poly": [[0.256, 0.637], [0.372, 0.637], [0.372, 0.648], [0.362, 0.65], [0.362, 0.668], [0.254, 0.668]],
-                "concrete": [0.72, 0.8, 1.2],
+                "poly": [[0.2595, 0.638], [0.3705, 0.638], [0.3705, 0.6675], [0.2555, 0.6665], [0.2555, 0.654], [0.2595, 0.651]],
+                "concrete": [0.28, 0.4, 1.25],
                 "wood": [0.95, 1.35, 1.15]
               }
             ],
@@ -362,7 +362,13 @@
               }
             ],
             "frame": {
-              "y": 0.0
+              "y": 0.0,
+              "verticals": [
+                [[0.4182, 0.52], [0.4174, 0.61]],
+                [[0.7385, 0.5], [0.7464, 0.66]],
+                [[0.8105, 0.5], [0.8196, 0.66]],
+                [[0.7239, 0.2], [0.7363, 0.45]]
+              ]
             },
             "stage": {
               "camera": {
@@ -449,7 +455,10 @@
                 "ref": [[0.342, 0.612], [0.39, 0.612], [0.39, 0.665], [0.342, 0.665]],
                 "pct": 60,
                 "ref_here": [[0.376, 0.605], [0.414, 0.605], [0.414, 0.645], [0.376, 0.645]],
-                "x": [0.04, 5.92],
+                "quad_here": [[0.4183, 0.5125], [0.691, 0.5125], [0.6962, 0.651], [0.4172, 0.651]],
+                "rails": [0.055, 0.09],
+                "x": [0.0, 6.0],
+                "bottom": 0.02,
                 "gain": 0.85,
                 "top_shade": 0.3
               }
@@ -526,8 +535,8 @@
             ],
             "remove": [
               {
-                "poly": [[0.385, 0.611], [0.4005, 0.611], [0.4005, 0.6535], [0.385, 0.6535]],
-                "from": "up"
+                "poly": [[0.3835, 0.605], [0.3975, 0.605], [0.3975, 0.657], [0.3835, 0.657]],
+                "from": [0.0021, -0.05]
               },
               {
                 "poly": [[0.385, 0.651], [0.409, 0.651], [0.409, 0.665], [0.385, 0.665]],
@@ -545,14 +554,14 @@
             ],
             "recolor": [
               {
-                "poly": [[0.336, 0.574], [0.361, 0.574], [0.361, 0.632], [0.297, 0.632], [0.305, 0.615], [0.318, 0.6], [0.328, 0.586]],
-                "concrete": [0.8, 0.8, 1.2],
+                "poly": [[0.336, 0.574], [0.3585, 0.574], [0.3585, 0.657], [0.3505, 0.657], [0.3505, 0.6385], [0.3405, 0.6302], [0.2985, 0.6298], [0.305, 0.615], [0.318, 0.6], [0.328, 0.586]],
+                "concrete": [0.8, 0.35, 1.25],
                 "wood": [0.95, 1.35, 1.15],
                 "max_lum": 0.1
               },
               {
-                "poly": [[0.288, 0.63], [0.361, 0.63], [0.361, 0.662], [0.288, 0.657]],
-                "concrete": [0.72, 0.8, 1.2],
+                "poly": [[0.2985, 0.6308], [0.34, 0.631], [0.3505, 0.6385], [0.3505, 0.6575], [0.3338, 0.6562], [0.2858, 0.6497], [0.2858, 0.6428], [0.2928, 0.6422], [0.2935, 0.6338]],
+                "concrete": [0.1, 0.4, 1.25],
                 "wood": [0.95, 1.35, 1.15]
               }
             ],
@@ -682,7 +691,13 @@
               }
             ],
             "frame": {
-              "y": 0.0
+              "y": 0.0,
+              "verticals": [
+                [[0.3879, 0.54], [0.3851, 0.61]],
+                [[0.3959, 0.54], [0.393, 0.61]],
+                [[0.6396, 0.52], [0.6427, 0.7]],
+                [[0.7735, 0.5], [0.7829, 0.7]]
+              ]
             },
             "stage": {
               "camera": {
@@ -770,7 +785,11 @@
                 "ref": [[0.342, 0.612], [0.39, 0.612], [0.39, 0.665], [0.342, 0.665]],
                 "pct": 60,
                 "ref_here": [[0.364, 0.612], [0.388, 0.612], [0.388, 0.645], [0.364, 0.645]],
-                "x": [-0.1, 6.1],
+                "quad_here": [[0.3961, 0.5355], [0.6254, 0.5345], [0.6272, 0.694], [0.3911, 0.6555]],
+                "u": [0.0, 0.98],
+                "rails": [0.055, 0.09],
+                "x": [0.0, 6.0],
+                "bottom": 0.02,
                 "gain": 0.72,
                 "top_shade": 0.3
               }
