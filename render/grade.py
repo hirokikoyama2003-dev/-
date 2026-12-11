@@ -13,6 +13,7 @@
 開口の四隅（quad_here）に貼る（シャッターを閉めた状態。車は置かない）。端の線は仕上げの構図で地面から垂直に立て、
 両端の黒いガイドレールと下端の座板も描く。
 新しい写真で見た工事の進捗（階段の色など）は recolor で合わせる（形は変えない）。
+日なた・日かげ・濡れ跡でまばらな階段の色は stairs でコンクリートと木の踏板それぞれ1つの色にそろえる。
 
   python3 render/grade.py --photos 写真のフォルダ --image 1727 --light twilight
   python3 render/grade.py --photos 写真のフォルダ --light all          （登録済みの全写真×全テイスト）
@@ -1264,6 +1265,64 @@ def recolor(rgb, poly, w, concrete=(1.0, 1.0, 1.0), wood=(1.0, 1.0, 1.0), max_lu
     return rgb
 
 
+STAIR_CONCRETE = (0.99, 1.0, 1.034)  # 現地写真の段のコンクリートの色（白い壁を白としたとき）
+STAIR_WOOD = (1.326, 0.932, 0.711)  # 同じく木の踏板（明るいオーク）
+
+
+def _hblur(a, s):
+    """横だけのぼかし（段に沿って平均する）"""
+    r = int(3 * s) + 1
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / s) ** 2)
+    k /= k.sum()
+    p = np.pad(a, ((0, 0), (r, r)), mode="edge")
+    out = np.zeros_like(a)
+    for i, kv in enumerate(k):
+        out += kv * p[:, i:i + a.shape[1]]
+    return out
+
+
+def unify_stairs(rgb, polys, ref, w, concrete=0.65, wood=0.8, face=0.6, grain=0.8,
+                 concrete_rgb=STAIR_CONCRETE, wood_rgb=STAIR_WOOD):
+    """階段の段の色をそろえる：日なた・日かげ・雨の濡れ跡でまばらな色を、コンクリートと木の踏板それぞれ1つの色にする（形は変えない）。
+    明るさは同じ写真の白い壁（ref の多角形。段と同じ軒の下）に対する倍率（concrete・wood。線形）で決め、色は現地写真の色。
+    段の面ごとの明暗（踏面は明るく、蹴上げは暗い）は、段に沿って平均した明暗の差を face の割合で残す。しみ・濡れ跡・日だまりは消える。
+    細かな質感（木目・コンクリートの粒）は grain の割合で残す。polys は段の輪郭に沿わせた多角形（日の当たり方の違う段の組ごとに分ける）。"""
+    h = rgb.shape[0]
+    y0, y1, x0, x1 = _region([p for poly in polys for p in poly], h, w, 8)
+    L = lin(rgb[y0:y1, x0:x1])
+    lum = np.maximum(L @ WTS, 1e-5)
+    lg = np.log(lum)
+    Lr = lin(rgb[poly_mask((h, w), [ref], 0) > 0.5])
+    wl = float(np.median(Lr @ WTS))
+    wc = np.median(Lr, 0) / max(wl, 1e-5)  # 壁の色＝この光での白
+    ww = smooth(0.2, 0.45, blur((L[..., 0] - L[..., 2]) / lum, 1.0))  # 木（暖かい色）の割合
+    masks = [poly_mask((h, w), [p], w * 0.0008)[y0:y1, x0:x1] for p in polys]
+    mall = np.clip(sum(masks), 0, 1)
+
+    def nb(x, q, s, f=blur):  # q の画素だけで平均する
+        return f(x * q, s) / np.maximum(f(q, s), 1e-4)
+
+    out = np.zeros_like(L)
+    for q, level, crgb in ((1 - ww, concrete, concrete_rgb), (ww, wood, wood_rgb)):
+        col = np.array(crgb, np.float32) * wc
+        col /= float(col @ WTS)
+        acc, accw = np.zeros_like(lum), np.zeros_like(lum)
+        for mp in masks:  # 段の組ごと（日なたの組と日かげの組を混ぜない）
+            qm = q * (mp > 0.5)
+            if qm.sum() < 30:
+                continue
+            Ls = nb(lg, qm, 1.2)
+            dev = np.clip(Ls - nb(Ls, qm, w * 0.006), -0.5, 0.35)  # 段の大きさより細かな明暗
+            dev = nb(dev, qm, w * 0.005, _hblur)  # 段に沿って平均：面ごとの明暗は残り、しみ・濡れ跡は消える
+            o = np.log(level * wl) + face * dev + grain * np.clip(lg - Ls, -0.4, 0.4)
+            acc += o * mp
+            accw += mp
+        out += np.exp(acc / np.maximum(accw, 1e-4))[..., None] * col * q[..., None]
+    rgb = rgb.copy()
+    rgb[y0:y1, x0:x1] = srgb(L * (1 - mall[..., None]) + out * mall[..., None])
+    return rgb
+
+
 def smooth(e0, e1, x):
     t = np.clip((x - e0) / (e1 - e0), 0, 1)
     return t * t * (3 - 2 * t)
@@ -1371,6 +1430,10 @@ def grade(img, cfg, look, seed=7, stage=(), frame=True, shutter=None):
     h, w = rgb.shape[:2]
     for item in cfg.get("recolor", []):  # 新しい写真で見た工事の進捗（階段の色など）
         rgb = recolor(rgb, item["poly"], w, item.get("concrete", (1, 1, 1)), item.get("wood", (1, 1, 1)), item.get("max_lum"))
+    st = cfg.get("stairs")
+    if st:  # 階段の段の色をそろえる（日なた・日かげ・濡れ跡のむらを消す）
+        rgb = unify_stairs(rgb, st["polys"], st["ref"], w, st.get("concrete", 0.65), st.get("wood", 0.8), st.get("face", 0.6),
+                           st.get("grain", 0.8), st.get("concrete_rgb", STAIR_CONCRETE), st.get("wood_rgb", STAIR_WOOD))
     if shutter is not None:  # シャッターを閉めた状態：シャッター閉の写真から切り出した面を開口に貼る
         import staging
         cam, _ = staging.solve_camera(w, h, cfg["stage"]["camera"])
