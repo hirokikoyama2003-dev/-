@@ -892,9 +892,72 @@ def tidy_surface(rgb, poly, w, k=1.0, bright=False, keep=(), size=1.0, masked=Fa
     return rgb
 
 
-def relight_shade(rgb, poly, w, level=0.95):
+def _maxf(m, k):
+    """真偽の面を k 画素の四角で太らせる"""
+    return np.asarray(Image.fromarray(m.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(k)), np.uint8) > 127
+
+
+def _shift_fill(out, band, ok, pref, w):
+    """影の縁の帯を、帯の外の画素で埋める。写す所は区画ごとに、ずらすと帯のまわりの目地が最もよく重なる向きと距離を探す
+    （舗装の目地の繰り返しの1つ分ずらすので、目地が帯を越えて続き、縁の線が残らない）。pref（日なた）から写すのを優先する。"""
+    H, W = band.shape
+    rmax, tile = max(12, int(w * 0.0125)), max(48, int(w * 0.04))
+    Yo = out @ np.array([0.2126, 0.7152, 0.0722], np.float32) + 0.004
+    hp = np.log(Yo) - np.log(blur(Yo, 2.5))  # 目地の模様（明るさの差は見ない）
+    ring = _maxf(band, 2 * (rmax // 2) + 1) & ok
+    cand = [(dy, dx) for dy in range(-rmax, rmax + 1) for dx in range(-rmax, rmax + 1) if 4 <= np.hypot(dy, dx) <= rmax]
+
+    def valid(yy, xx, m):
+        g = (yy >= 0) & (yy < H) & (xx >= 0) & (xx < W)
+        g[g] = m[yy[g], xx[g]]
+        return g
+
+    acc, wsum = np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32)
+    for ty in range(0, H, tile // 2):
+        for tx in range(0, W, tile // 2):
+            sl = (slice(ty, ty + tile), slice(tx, tx + tile))
+            by, bx = np.nonzero(band[sl])
+            qy, qx = np.nonzero(ring[sl])
+            if len(by) < 10 or len(qy) < 30:
+                continue
+            by, bx, qy, qx = by + ty, bx + tx, qy + ty, qx + tx
+            sc = []
+            for dy, dx in cand:
+                cov = valid(by + dy, bx + dx, pref).mean()
+                if cov < 0.3:
+                    continue
+                g = valid(qy + dy, qx + dx, ok)
+                if g.sum() < 20:
+                    continue
+                e = float(np.mean((hp[qy[g], qx[g]] - hp[qy[g] + dy, qx[g] + dx]) ** 2))
+                sc.append((e * (1 + 0.004 * np.hypot(dy, dx)) / (0.5 + cov), dy, dx))
+            if not sc:
+                continue
+            sc = sorted(sc)
+            # 区画は半分ずつ重ね、中心ほど重く混ぜる
+            wy = 1 - np.abs((by - ty + 0.5) / tile * 2 - 1)
+            wx = 1 - np.abs((bx - tx + 0.5) / tile * 2 - 1)
+            wgt = np.clip(wy * wx, 1e-3, None)
+            todo = np.ones(len(by), bool)
+            for i, (e, dy, dx) in enumerate(sc[:8] + sc[:8] + sc[8:]):  # 日なたから写せない画素は、影の側（明るくした所）から
+                g = todo & valid(by + dy, bx + dx, pref if i < min(8, len(sc)) else ok)
+                if g.any():
+                    np.add.at(acc, (by[g], bx[g]), out[by[g] + dy, bx[g] + dx] * wgt[g, None])
+                    np.add.at(wsum, (by[g], bx[g]), wgt[g])
+                    todo &= ~g
+                if not todo.any():
+                    break
+    hit = wsum > 0
+    res = out.copy()
+    res[hit] = acc[hit] / wsum[hit][:, None]
+    return res, hit
+
+
+def relight_shade(rgb, poly, w, level=1.0):
     """土間・歩道に落ちたはっきりした影（建物の影）を、日なたと同じ明るさと色に戻す。
-    目地などの細い暗い線は影とみなさない（閉じ処理で消してから影を判定）。影の縁で区切って掛けるので、にじみが出ない。"""
+    目地などの細い線は影とみなさない（閉じ処理で消してから影を判定）。明るさの倍率は場所ごと（影は縁の近くほど空の光で明るい）で、
+    縁のすぐ両側の明るさをそろえる（level：縁の日なたに対する明るさ）。影の縁の帯（半影・カメラのシャープ処理の縁取り・細い影の先）は、
+    目地の繰り返しの分ずらした帯の外の画素で埋めるので、縁に線が残らない。"""
     h = rgb.shape[0]
     y0, y1, x0, x1 = _region(poly, h, w, int(w * 0.01))
     ms = poly_mask((h, w), [poly], w * 0.002)[y0:y1, x0:x1]
@@ -913,18 +976,56 @@ def relight_shade(rgb, poly, w, level=0.95):
     if hi - lo < 0.25:  # 影がない
         return rgb
     t = (lo + hi) / 2
-    sh = smooth(t + 0.08, t - 0.08, cl)
-    sh = blur(sh, 1.2) * ms
+    sh0 = blur(smooth(t + 0.08, t - 0.08, cl), 1.2)  # 影の割合（範囲の縁で切る前）
+    sh = sh0 * ms
     sun, shade = sel & (sh < 0.1), sel & (sh > 0.9)
     if sun.sum() < 50 or shade.sum() < 50:
         return rgb
-    Yl = blur(Y, 3.0)
-    gain = float(Yl[sun].mean() / max(Yl[shade].mean(), 1e-4)) * level  # 平均の明るさの比（level：日なたに対する明るさ）
+    Yl = np.log(blur(Y, 2.0))
+
+    def near_mean(m, s):  # m の画素だけで平均した、場所ごとの明るさ（対数）
+        m = m.astype(np.float32)
+        g = float(Yl[m > 0].mean())
+        return (blur(Yl * m, s) + 0.02 * g) / (blur(m, s) + 0.02)
+    D = np.clip(near_mean(sun, w * 0.03) - near_mean(shade, w * 0.003), 0, None)
     col = np.array([np.median((sub[..., c] / Y)[sun]) for c in range(3)], np.float32)  # 日なたの色（明るさ1）
     Yd = guided(Y, 1, 2e-5)  # 影の中の暗い雑音を、明るくする前に少しならす（目地は残す）
-    lit = (Yd * gain)[..., None] * col
+    Yb = Y * (1 - sh) + Yd * sh
+    chroma = (sub / Y[..., None]) * (1 - sh[..., None]) + col * sh[..., None]
+    out = (Yb * np.exp(sh * D))[..., None] * chroma
+    # 目地・石の細かな濃淡を日なたにそろえる（写真は暗い所の濃淡を強めて写すので、明るくすると影だった所だけざらつく）
+    Yo = out @ wts + 0.004
+    det = np.log(Yo) - np.log(blur(Yo, 3.0))
+    cs, cd = sel & (sh < 0.02), sel & (sh > 0.98)
+    if cs.sum() > 50 and cd.sum() > 50:
+        c = float(np.clip(det[cs].std() / max(det[cd].std(), 1e-4), 0.4, 1.0))
+        out = out * np.exp(det * (c - 1) * sh)[..., None]
+    # 縁の帯：影の判定が切り替わる所を両側に bw 画素ずつ広げる
+    k2 = 2 * max(2, round(4 * w / 2400)) + 1
+    band = _maxf((sh0 > 0.03) & (sh0 < 0.97), k2) & (ms > 0.3)
+    # 帯のすぐ外の両側の明るさをそろえる（明るくした影が日なたより暗い・明るいと、縁が段差に見える）
+    ring = _maxf(band, k2 + 6) & ~band & sel
+    Yo = out @ wts + 0.004
+    a_sun, a_sh = ring & (sh < 0.5), ring & (sh >= 0.5)
+    r = float(np.median(Yo[a_sun]) / np.median(Yo[a_sh])) if a_sun.sum() > 50 and a_sh.sum() > 50 else 1.0
+    out = out * np.exp(sh * np.log(np.clip(r, 0.5, 2.0) * level))[..., None]
+    # 帯につながって残った暗い所（判定より細い影の先・小石の影）も帯に入れる
+    Yo = out @ wts + 0.004
+    lsun = np.exp(near_mean(sun & ~band, w * 0.01))
+    dark = sel & ((blur(Yo, 1.0) < 0.68 * lsun) | (Yo < 0.45 * lsun))
+    grow = band.copy()
+    for _ in range(int(w * 0.3)):
+        nxt = _maxf(grow, 3) & (dark | band)
+        if (nxt == grow).all():
+            break
+        grow = nxt
+    band = band | (_maxf(grow & ~band, 5) & (ms > 0.3))
+    ok = sel & ~band
+    filled, hit = _shift_fill(out, band, ok, ok & (sh0 < 0.1), w)
+    fb = blur((band & hit).astype(np.float32), 0.6)[..., None]
+    out = out * (1 - fb) + filled * fb
     rgb = rgb.copy()
-    rgb[y0:y1, x0:x1] = np.clip(sub * (1 - sh[..., None]) + lit * sh[..., None], 0, 1)
+    rgb[y0:y1, x0:x1] = np.clip(sub * (1 - ms[..., None]) + out * ms[..., None], 0, 1)
     return rgb
 
 
@@ -968,7 +1069,7 @@ def clean(rgb, cfg):
     for item in cfg.get("ground_clean", []):  # 道路の汚れと影をならす（白線の帯 marks は残す）
         rgb = clean_ground(rgb, item["poly"], w, item.get("marks", ()), item.get("level", 1.0), item.get("grain", 0.75))
     for item in cfg.get("shade", []):  # 土間・歩道の建物の影
-        rgb = relight_shade(rgb, item["poly"], w, item.get("level", 0.95))
+        rgb = relight_shade(rgb, item["poly"], w, item.get("level", 1.0))
     for item in cfg.get("tidy", []):  # 周辺の家・塀・歩道の面をCGらしく整える
         rgb = tidy_surface(rgb, item["poly"], w, item.get("k", 1.0), item.get("bright", False), item.get("keep", ()))
     for poly in cfg.get("privacy", []):
