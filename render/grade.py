@@ -29,13 +29,17 @@ from cg_prompt import add_caption, notice  # noqa: E402
 # テイストごとの空と色調。色は sRGB の 0〜255。
 LOOKS = {
     "twilight": {
-        # 日没直後の自然な色：上空は深い青、屋根の近くにだけ淡い桃〜琥珀。雲は青灰色で、縁がほんのり色づく
-        "sky": [(0.00, (38, 54, 104)), (0.35, (66, 88, 146)), (0.60, (114, 128, 168)), (0.76, (178, 162, 170)),
-                (0.89, (220, 180, 152)), (1.00, (238, 200, 156))],
-        "cloud_top": (92, 102, 138), "cloud_low": (218, 170, 148), "cloud_cover": 0.38, "cloud_lit": 0.18, "cloud_mix": 2.0,
-        "exposure": 0.80, "tint": (0.95, 0.95, 1.02), "sat": 1.0, "flatten": 0.55,
+        # 日没前後の夕景（自然な色）：上空はくすんだ水色、太陽の側の低い空は金色〜クリーム色。
+        # 雲は太陽の側から照らし、縁は金色、陰はやわらかな青灰色（cloud_shade・cloud_absorb・cloud_ambient）
+        "sky": [(0.00, (104, 140, 162)), (0.35, (140, 168, 182)), (0.65, (182, 198, 198)), (0.85, (214, 212, 198)),
+                (1.00, (234, 220, 190))],
+        "sun": (0.2, 0.95, 0.42, (255, 216, 152)), "sun_curve": 1.0,
+        "cloud_top": (232, 228, 220), "cloud_low": (248, 216, 170), "cloud_shade": (150, 160, 176),
+        "cloud_absorb": 0.25, "cloud_ambient": 0.5, "cloud_cover": 0.44, "cloud_lit": 0.0, "cloud_mix": 1.5,
+        "cloud_base": 6, "cloud_stretch": 1.8, "cloud_soft": 0.12, "cloud_res": 2,
+        "exposure": 0.92, "tint": (0.99, 0.96, 0.96), "sat": 1.0, "flatten": 0.55,
         "glow": 0.75, "win": 1.1, "garage_gain": 5.0, "garage_fill": 0.24, "lamp": 1.0, "wet": 0.55, "bloom": 0.45,
-        "vignette": 0.30, "ambient": (0.012, 0.014, 0.026), "levels": (0.05, 0.86, 0.30), "even_pct": 15, "leaf": 0.7,
+        "vignette": 0.30, "ambient": (0.010, 0.009, 0.012), "levels": (0.05, 0.86, 0.30), "even_pct": 15, "leaf": 0.7,
     },
     "daylight": {
         "sky": [(0.00, (66, 140, 214)), (0.45, (104, 170, 230)), (0.80, (158, 202, 240)),
@@ -550,6 +554,12 @@ def remove_wires(rgb, poly, w, size=0.005, thr=0.25, sky=False):
     return rgb
 
 
+def _offset(a, dx, dy):
+    """b[y, x] = a[y + dy, x + dx]（範囲の外は端の値）。"""
+    h, w = a.shape[:2]
+    return a[np.clip(np.arange(h) + dy, 0, h - 1)][:, np.clip(np.arange(w) + dx, 0, w - 1)]
+
+
 def _shift(a, dx, dy):
     return np.roll(np.roll(a, dy, 0), dx, 1)
 
@@ -948,7 +958,7 @@ def sky_alpha(rgb, sky_max):
     return a * (1 - smooth(sky_max - 0.04, sky_max, y))
 
 
-def make_sky(h, w, look, horizon, seed):
+def make_sky(h, w, look, horizon, seed, sun_x=None):
     y = np.linspace(0, 1, h, dtype=np.float32)[:, None] / max(horizon, 0.05)
     y = np.clip(y, 0, 1)
     stops = look["sky"]
@@ -958,13 +968,29 @@ def make_sky(h, w, look, horizon, seed):
         seg = (y >= t0)[..., None] & (y <= t1)[..., None]
         val = np.array(c0, np.float32) / 255 * (1 - k) + np.array(c1, np.float32) / 255 * k
         col = np.where(seg, val, col)
+    glow, scol = None, None
+    if look.get("sun"):  # 太陽の側の地平線を明るく暖かく（x、強さ、幅、色）。写真ごとに sun_x で位置を変える
+        sx, power, width, color = look["sun"]
+        sx = sx if sun_x is None else sun_x
+        xx = np.linspace(0, 1, w, dtype=np.float32)[None, :]
+        glow = (power * np.exp(-((xx - sx) / width) ** 2) * y ** look.get("sun_curve", 1.0))[..., None]
+        scol = np.array(color, np.float32) / 255
+        col = col * (1 - glow) + scol * glow
     sky = lin(np.broadcast_to(col, (h, w, 3)).copy())
-    hs, ws = h // 4, w // 4
+    r = look.get("cloud_res", 4)  # 雲の模様を作る縮小率（小さいほど輪郭がくっきり）
+    hs, ws = h // r, w // r
     n = fbm(hs, ws, seed, base=look.get("cloud_base", 3), octaves=6, stretch=look.get("cloud_stretch", 3.2))
     c = 1 - look["cloud_cover"]
     d = smooth(c, c + look.get("cloud_soft", 0.16), n)
     sh = max(2, hs // 60)
     under = np.clip(d - np.vstack([d[sh:], np.repeat(d[-1:], sh, 0)]), 0, 1)  # 雲の下側の縁
+    light = None
+    if glow is not None:  # 太陽の側から雲を照らす：太陽の方向に重なる雲が多いほど暗い（陰は青灰色、縁は金色）
+        vx = -0.8 if sx < 0.5 else 0.8  # 太陽は地平線の下、左右どちらかの側
+        step = max(1, hs // 120)
+        occ = sum(_offset(d, int(round(vx * k * step)), int(round(0.6 * k * step))) for k in range(1, 11))
+        amb = look.get("cloud_ambient", 0.0)  # 陰にも回る空の光（陰の明るさの下限）
+        light = amb + (1 - amb) * np.exp(-occ * look.get("cloud_absorb", 0.35))
     rs = lambda a: np.asarray(Image.fromarray(a.astype(np.float32), "F").resize((w, h), Image.BICUBIC))
     d, under, n = rs(d), rs(under), rs(n)
     dens = np.clip(d, 0, 1) * smooth(0.0, 0.18, y) * 0.92
@@ -974,8 +1000,14 @@ def make_sky(h, w, look, horizon, seed):
     inner = np.clip((n - c) * 2.5, 0, 1)[..., None]
     lit = np.clip(under * 3.0, 0, 1)[..., None]
     cl = look.get("cloud_lit", 0.35)  # 正：下側の縁が夕日で明るい／負：下側が灰色の積雲
-    cloud = ccol * (1.0 - look.get("cloud_core", 0.18) * inner) * (1 + min(0.0, cl) * lit) \
-        + max(0.0, cl) * lit * (np.array(look["cloud_low"], np.float32) / 255)
+    if light is not None:
+        lc = ccol * (1 - glow * 0.8) + scol * glow * 0.8  # 太陽に近い雲ほど金色に照らされる
+        li = np.clip(rs(light), 0, 1)[..., None]
+        shade = np.array(look.get("cloud_shade", look["cloud_top"]), np.float32) / 255
+        cloud = shade * (1 - li) + lc * li + max(0.0, cl) * lit * (np.array(look["cloud_low"], np.float32) / 255)
+    else:
+        cloud = ccol * (1.0 - look.get("cloud_core", 0.18) * inner) * (1 + min(0.0, cl) * lit) \
+            + max(0.0, cl) * lit * (np.array(look["cloud_low"], np.float32) / 255)
     cloud = lin(np.clip(cloud, 0, 1))
     return sky * (1 - dens[..., None]) + cloud * dens[..., None]
 
@@ -1029,7 +1061,7 @@ def grade(img, cfg, look, seed=7, stage=(), frame=True):
 
     # 2) 空を差し替える（色で判定した部分だけ）
     sa = sky_alpha(rgb, cfg.get("sky_max", 0.65))[..., None]
-    sky = make_sky(h, w, look, cfg.get("horizon", 0.6), seed)
+    sky = make_sky(h, w, look, cfg.get("horizon", 0.6), seed, cfg.get("sun_x"))
     out = base * (1 - sa) + sky * sa
 
     # 3) 照明：窓の発光、ガレージ内、照明器具
