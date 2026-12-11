@@ -29,9 +29,10 @@ from cg_prompt import add_caption, notice  # noqa: E402
 # テイストごとの空と色調。色は sRGB の 0〜255。
 LOOKS = {
     "twilight": {
-        "sky": [(0.00, (50, 64, 126)), (0.32, (92, 100, 166)), (0.58, (170, 132, 174)),
-                (0.82, (236, 168, 150)), (1.00, (252, 202, 142))],
-        "cloud_top": (122, 104, 152), "cloud_low": (255, 178, 136), "cloud_cover": 0.50,
+        # 日没直後の自然な色：上空は深い青、屋根の近くにだけ淡い桃〜琥珀。雲は青灰色で、縁がほんのり色づく
+        "sky": [(0.00, (38, 54, 104)), (0.35, (66, 88, 146)), (0.60, (114, 128, 168)), (0.76, (178, 162, 170)),
+                (0.89, (220, 180, 152)), (1.00, (238, 200, 156))],
+        "cloud_top": (92, 102, 138), "cloud_low": (218, 170, 148), "cloud_cover": 0.38, "cloud_lit": 0.18, "cloud_mix": 2.0,
         "exposure": 0.80, "tint": (0.95, 0.95, 1.02), "sat": 1.0, "flatten": 0.55,
         "glow": 0.75, "win": 1.1, "garage_gain": 5.0, "garage_fill": 0.24, "lamp": 1.0, "wet": 0.55, "bloom": 0.45,
         "vignette": 0.30, "ambient": (0.012, 0.014, 0.026), "levels": (0.05, 0.86, 0.30), "even_pct": 15, "leaf": 0.7,
@@ -967,8 +968,9 @@ def make_sky(h, w, look, horizon, seed):
     rs = lambda a: np.asarray(Image.fromarray(a.astype(np.float32), "F").resize((w, h), Image.BICUBIC))
     d, under, n = rs(d), rs(under), rs(n)
     dens = np.clip(d, 0, 1) * smooth(0.0, 0.18, y) * 0.92
-    ccol = (np.array(look["cloud_top"], np.float32) / 255 * (1 - y[..., None])
-            + np.array(look["cloud_low"], np.float32) / 255 * y[..., None])
+    ym = y[..., None] ** look.get("cloud_mix", 1.0)  # 大きいほど、雲の暖色が地平線の近くだけになる
+    ccol = (np.array(look["cloud_top"], np.float32) / 255 * (1 - ym)
+            + np.array(look["cloud_low"], np.float32) / 255 * ym)
     inner = np.clip((n - c) * 2.5, 0, 1)[..., None]
     lit = np.clip(under * 3.0, 0, 1)[..., None]
     cl = look.get("cloud_lit", 0.35)  # 正：下側の縁が夕日で明るい／負：下側が灰色の積雲
