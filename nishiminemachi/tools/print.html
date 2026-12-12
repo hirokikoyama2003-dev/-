@@ -6,10 +6,11 @@
 <style>
 {{ fontface|safe }}
 :root{
-  --ink:#22272b; --ink-2:#4d545b; --ink-3:#656c73;
-  --line:#e1ddd5; --sand:#f6f2eb; --green:#2a7d55; --green-ink:#1d5a3e; --green-soft:#e8f2ec;
+  /* ランディックスのオレンジ（landix.jp の地の色）と黒 */
+  --ink:#161616; --ink-2:#444444; --ink-3:#666666;
+  --line:#dedede; --paper:#f3f2f0; --accent:#e73c17; --accent-ink:#c93210; --accent-soft:#fdece6;
   --sans:"ZenKaku",sans-serif; --num:"Outfit","ZenKaku",sans-serif;
-  --fp-accent:#1d5a3e;
+  --fp-accent:#c93210;
 }
 @page{size:A4;margin:0}
 *{box-sizing:border-box}
@@ -27,7 +28,7 @@ img{display:block}
 .rh b{color:var(--ink);font-weight:700;margin-right:3mm}
 .rh img{height:4mm}
 .sh{display:flex;align-items:baseline;gap:3mm;margin:6.5mm 0 3.5mm}
-.sh .n{font-family:var(--num);font-weight:700;font-size:10pt;color:var(--green);letter-spacing:.04em}
+.sh .n{font-family:var(--num);font-weight:700;font-size:10pt;color:var(--accent);letter-spacing:.04em}
 .sh h2{font-size:15pt;font-weight:900;letter-spacing:.03em;font-feature-settings:"palt"}
 .sh small{font-size:7.6pt;color:var(--ink-3);font-weight:400;margin-left:auto}
 .note{font-size:6.4pt;color:var(--ink-3);line-height:1.6}
@@ -36,12 +37,12 @@ img{display:block}
 
 /* 表紙 */
 .cover{display:grid;grid-template-columns:1fr 82mm;gap:8mm;margin-top:8mm}
-.chip{display:inline-block;border:.3mm solid var(--green);color:var(--green-ink);border-radius:5mm;padding:.5mm 3mm;font-size:7.4pt;font-weight:700;letter-spacing:.04em}
+.chip{display:inline-block;border:.3mm solid var(--accent);color:var(--accent-ink);border-radius:5mm;padding:.5mm 3mm;font-size:7.4pt;font-weight:700;letter-spacing:.04em}
 .ward{display:block;font-size:13pt;font-weight:700;letter-spacing:.14em;margin-top:7mm}
 .town{display:block;font-size:54pt;font-weight:900;line-height:1.08;letter-spacing:.05em}
 .kana{display:block;font-size:7.4pt;letter-spacing:.55em;color:var(--ink-3);margin-top:1mm}
 .catch{font-size:21pt;font-weight:900;line-height:1.42;margin-top:9mm;font-feature-settings:"palt";letter-spacing:.02em}
-.catch em{font-style:normal;color:var(--green-ink)}
+.catch em{font-style:normal;color:var(--accent-ink)}
 .sub{font-size:8.4pt;color:var(--ink-2);margin-top:3mm;line-height:1.75}
 .cphoto .ph{height:98mm}
 
@@ -50,26 +51,32 @@ img{display:block}
 .walk-h h3{font-size:11pt;font-weight:900;letter-spacing:.04em}
 .wrow,.waxis{display:grid;grid-template-columns:13mm 52mm 14mm 1fr;align-items:center}
 .wrow{height:6.4mm;font-size:8pt}
-.wrow .tag{justify-self:start;font-size:6.4pt;font-weight:700;color:var(--green-ink);background:var(--green-soft);border-radius:1mm;padding:0 1.6mm;line-height:1.75}
+.wrow .tag{justify-self:start;font-size:6.4pt;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:1mm;padding:0 1.6mm;line-height:1.75}
 .wrow .nm{font-weight:700;white-space:nowrap}
 .wrow .mi{font-weight:700;font-size:7.6pt;white-space:nowrap}
 .bar{position:relative;height:100%;border-left:.3mm solid var(--ink-3);background-image:linear-gradient(to right,var(--line) .2mm,transparent .2mm);background-size:25% 100%;background-position:-.1mm 0}
-.bar i{position:absolute;left:0;top:50%;height:2.6mm;margin-top:-1.3mm;background:var(--green);border-radius:0 1mm 1mm 0}
+.bar i{position:absolute;left:0;top:50%;height:2.6mm;margin-top:-1.3mm;background:var(--accent);border-radius:0 1mm 1mm 0}
 .bar b{position:absolute;top:50%;transform:translateY(-50%);margin-left:1.6mm;font-family:var(--num);font-weight:600;font-size:7.6pt;white-space:nowrap}
 .waxis .sc{grid-column:4;position:relative;height:4mm}
 .waxis .sc span{position:absolute;top:.6mm;transform:translateX(-50%);font-family:var(--num);font-size:6pt;color:var(--ink-3)}
 .waxis .sc span:first-child{transform:none}
 .waxis .sc span:last-child{transform:translateX(-100%)}
 
-.pp{display:grid;grid-template-columns:auto 1fr;gap:9mm;align-items:center;background:var(--sand);border-radius:2.4mm;padding:4.6mm 6mm;margin-top:5mm}
+.pp{display:grid;grid-template-columns:auto 1fr;gap:9mm;align-items:center;background:var(--paper);border-radius:2.4mm;padding:4.6mm 6mm;margin-top:5mm}
 .price .lb{display:block;font-size:8pt;font-weight:700;letter-spacing:.08em}
 .price b{font-family:var(--num);font-weight:600;font-size:40pt;line-height:1;letter-spacing:-.005em}
 .price .u{font-size:14pt;font-weight:700;margin-left:1mm}
 .price small{display:block;font-size:6.8pt;color:var(--ink-2);margin-top:.6mm}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4mm 0}
-.facts li{border-left:.25mm solid #d6cfc3;padding-left:3mm;line-height:1.35}
+.facts li{border-left:.25mm solid #d4d4d4;padding-left:3mm;line-height:1.35}
 .facts span{display:block;font-size:6.4pt;color:var(--ink-3)}
 .facts b{font-size:10pt;font-weight:700}
+/* 黒の面：価格 */
+.pp{background:var(--ink);color:#fff}
+.pp .price b{color:#ff5a33}
+.pp .price small{color:#bdbdbd}
+.pp .facts li{border-left-color:rgba(255,255,255,.2)}
+.pp .facts span{color:#a6a6a6}
 
 .letter{display:grid;grid-template-columns:50mm 1fr;gap:7mm;margin-top:6mm}
 .letter h2{font-size:11.5pt;font-weight:900;line-height:1.55;font-feature-settings:"palt"}
@@ -77,12 +84,12 @@ img{display:block}
 .letter p:last-child{font-weight:700;margin-bottom:0}
 
 /* 理由 */
-.r1{display:grid;grid-template-columns:11mm 1fr 76mm;gap:5mm;align-items:center;background:var(--green-soft);border-radius:2.4mm;padding:5mm 6mm}
-.rno{font-family:var(--num);font-weight:700;font-size:19pt;color:var(--green);line-height:1}
+.r1{display:grid;grid-template-columns:11mm 1fr 76mm;gap:5mm;align-items:center;background:var(--accent-soft);border-radius:2.4mm;padding:5mm 6mm}
+.rno{font-family:var(--num);font-weight:700;font-size:19pt;color:var(--accent);line-height:1}
 .rc h3,.r1 h3{font-size:11.5pt;font-weight:900;line-height:1.45;font-feature-settings:"palt";letter-spacing:.02em}
 .rc p,.r1 p{font-size:7.8pt;line-height:1.75;margin-top:1.2mm}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
-.stat b{display:block;font-family:var(--num);font-weight:700;font-size:21pt;color:var(--green-ink);line-height:1.1}
+.stat b{display:block;font-family:var(--num);font-weight:700;font-size:21pt;color:var(--accent-ink);line-height:1.1}
 .stat span{display:block;font-size:6.8pt;color:var(--ink-2);line-height:1.45}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:6.5mm 7mm;margin-top:6mm}
 .rc .imgs{display:grid;gap:1.5mm;grid-template-rows:52mm}
@@ -92,15 +99,15 @@ img{display:block}
 .rc .rno{font-size:14pt;margin-top:.6mm}
 .figs{display:flex;flex-wrap:wrap;gap:0 5mm}
 .fig{display:flex;align-items:baseline;gap:2mm;margin-top:1.6mm}
-.fig b{font-family:var(--num);font-weight:700;font-size:14pt;color:var(--green-ink);line-height:1}
+.fig b{font-family:var(--num);font-weight:700;font-size:14pt;color:var(--accent-ink);line-height:1}
 .fig span{font-size:6.8pt;color:var(--ink-2)}
-.statpanel{height:52mm;background:var(--sand);border-radius:1.6mm;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;padding:0 3mm}
+.statpanel{height:52mm;background:var(--paper);border-radius:1.6mm;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;padding:0 3mm}
 .statpanel .stat b{font-size:22pt}
-.statpanel .stat+.stat{border-left:.25mm solid #d6cfc3}
+.statpanel .stat+.stat{border-left:.25mm solid #d4d4d4}
 
 /* 間取り */
 .fl .lb{display:flex;align-items:baseline;gap:2.4mm;margin-bottom:1mm}
-.fl .lb b{font-size:9.5pt;font-weight:900;color:var(--green-ink)}
+.fl .lb b{font-size:9.5pt;font-weight:900;color:var(--accent-ink)}
 .fl .lb small{font-size:6.8pt;color:var(--ink-3)}
 .fl-2f .fp{width:158mm}
 .fl-1f .fp{width:151mm}
@@ -111,10 +118,10 @@ img{display:block}
 .memo b{font-weight:700}
 .memo span{color:var(--ink-2)}
 .day{display:grid;grid-template-columns:repeat(6,1fr);gap:3mm;position:relative;padding-top:4.5mm}
-.day::before{content:"";position:absolute;left:1.4mm;right:0;top:1.3mm;border-top:.45mm dotted var(--green)}
+.day::before{content:"";position:absolute;left:1.4mm;right:0;top:1.3mm;border-top:.45mm dotted var(--accent)}
 .day li{position:relative}
-.day li::before{content:"";position:absolute;left:0;top:-4.5mm;width:2.6mm;height:2.6mm;border-radius:50%;background:#fff;border:.5mm solid var(--green)}
-.day time{display:block;font-family:var(--num);font-weight:700;font-size:9pt;color:var(--green-ink);line-height:1.3}
+.day li::before{content:"";position:absolute;left:0;top:-4.5mm;width:2.6mm;height:2.6mm;border-radius:50%;background:#fff;border:.5mm solid var(--accent)}
+.day time{display:block;font-family:var(--num);font-weight:700;font-size:9pt;color:var(--accent-ink);line-height:1.3}
 .day b{display:block;font-size:7.5pt;font-weight:700;line-height:1.4;margin-top:.4mm}
 .day span{display:block;font-size:6.5pt;color:var(--ink-2);line-height:1.55;margin-top:.6mm}
 
@@ -124,7 +131,7 @@ img{display:block}
 .town-g .ph{height:64mm}
 .town-g dl{display:grid;gap:1.7mm}
 .town-g dt{font-size:8.4pt;font-weight:700;display:flex;gap:2mm;align-items:center}
-.town-g dt::before{content:"";width:1.8mm;height:1.8mm;border-radius:50%;background:var(--green);flex:none}
+.town-g dt::before{content:"";width:1.8mm;height:1.8mm;border-radius:50%;background:var(--accent);flex:none}
 .town-g dd{font-size:7.3pt;color:var(--ink-2);line-height:1.65;padding-left:3.8mm}
 .access{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:1mm}
 .access li{border-top:.3mm solid var(--ink);padding-top:1.6mm;line-height:1.4}
@@ -135,7 +142,7 @@ h3.mini{font-size:10pt;font-weight:900;margin:6mm 0 2mm;letter-spacing:.04em}
 .spec{width:100%;border-collapse:collapse;font-size:7.3pt;line-height:1.5}
 .spec th,.spec td{padding:1.15mm 2.4mm;border-bottom:.25mm solid var(--line);text-align:left;vertical-align:top}
 .spec tr:first-child th,.spec tr:first-child td{border-top:.3mm solid var(--ink)}
-.spec th{font-weight:700;color:var(--ink-2);white-space:nowrap;width:24mm;background:var(--sand)}
+.spec th{font-weight:700;color:var(--ink-2);white-space:nowrap;width:24mm;background:var(--paper)}
 .spec td.pr{font-weight:700;font-size:8.6pt}
 .nw{white-space:nowrap}
 .terms{font-size:6.3pt;color:var(--ink-3);line-height:1.6;margin-top:1.6mm}
