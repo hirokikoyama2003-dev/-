@@ -1,159 +1,167 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <title>{{ title }}｜紹介資料</title>
 <style>
 {{ fontface|safe }}
-@page{size:A4;margin:0}
 :root{
-  --ink:#1d2733; --ink-2:#4a5563; --ink-3:#6b7480;
-  --paper:#fbf9f5; --line:#e2dbcf; --line-2:#cfc6b6;
-  --sakura:#a8445a; --sakura-soft:#f7ebee; --moss:#4c6a55; --moss-soft:#eef3ee; --cta:#c23c27;
-  --serif:"ShipporiMincho",serif; --sans:"NotoSansJP",sans-serif;
+  --ink:#22272b; --ink-2:#4d545b; --ink-3:#656c73;
+  --line:#e1ddd5; --sand:#f6f2eb; --green:#2a7d55; --green-ink:#1d5a3e; --green-soft:#e8f2ec;
+  --sans:"ZenKaku",sans-serif; --num:"Outfit","ZenKaku",sans-serif;
+  --fp-accent:#1d5a3e;
 }
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-html,body{margin:0;padding:0;background:#8a8f96}
-body{font-family:var(--sans);color:var(--ink);font-size:9.2pt;line-height:1.75;letter-spacing:.02em}
-.page{width:210mm;height:297mm;background:var(--paper);position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:11mm 12mm 0;display:flex;flex-direction:column}
-.page:last-child{page-break-after:auto;break-after:auto}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);font-size:8.2pt;line-height:1.7;word-break:auto-phrase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block}
+.num{font-family:var(--num)}
+.page{width:210mm;height:297mm;padding:9mm 13mm 0;display:flex;flex-direction:column;overflow:hidden;break-after:page;position:relative}
 .page>*{flex-shrink:0}
-@media screen{body{padding:10mm 0}.page{margin:0 auto 10mm;box-shadow:0 2px 12px rgba(0,0,0,.25)}}
-img{display:block;max-width:100%}
-h1,h2,h3,.catch,.legend b,.town dt,.day b,.letter h2{word-break:auto-phrase;text-wrap:balance}
-p,dd,.legend span,.day span{text-wrap:pretty}
-.serif{font-family:var(--serif)}
-.num{font-feature-settings:"tnum" 1}
-p{margin:0}
 
-/* running header */
-.rh{display:flex;align-items:center;justify-content:space-between;padding-bottom:3mm;border-bottom:.3mm solid var(--ink);margin-bottom:5mm}
-.rh .l{font-size:8pt;font-weight:700;letter-spacing:.12em;color:var(--ink-2)}
-.rh .l b{color:var(--ink);font-family:var(--serif);font-size:10.5pt;letter-spacing:.06em;margin-right:3mm}
-.rh img{height:5.2mm;width:auto}
+/* 柱と section 見出し */
+.rh{display:flex;justify-content:space-between;align-items:center;font-size:6.8pt;color:var(--ink-3);letter-spacing:.06em}
+.rh b{color:var(--ink);font-weight:700;margin-right:3mm}
+.rh img{height:4mm}
+.sh{display:flex;align-items:baseline;gap:3mm;margin:6.5mm 0 3.5mm}
+.sh .n{font-family:var(--num);font-weight:700;font-size:10pt;color:var(--green);letter-spacing:.04em}
+.sh h2{font-size:15pt;font-weight:900;letter-spacing:.03em;font-feature-settings:"palt"}
+.sh small{font-size:7.6pt;color:var(--ink-3);font-weight:400;margin-left:auto}
+.note{font-size:6.4pt;color:var(--ink-3);line-height:1.6}
+.cap{font-size:6.5pt;color:var(--ink-3);margin-top:1mm;line-height:1.4}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:1.6mm}
 
-/* running footer */
-.rf{margin-top:auto;border-top:.3mm solid var(--ink);display:grid;grid-template-columns:auto 1fr auto;gap:5mm;align-items:center;padding:3.2mm 0 5.5mm}
-.rf .who{line-height:1.35}
-.rf .who span{display:block;font-size:6.8pt;color:var(--ink-2);white-space:nowrap}
-.rf .who b{font-size:10pt}
-.rf .tel{font-family:var(--serif);font-size:19pt;line-height:1;letter-spacing:.03em;font-weight:600;white-space:nowrap}
-.rf .tel small{display:block;font-family:var(--sans);font-size:6.5pt;letter-spacing:.04em;font-weight:400;color:var(--ink-2);margin-top:1.2mm}
-.rf .meta{font-size:6.6pt;line-height:1.55;color:var(--ink-2);text-align:right}
-.rf .pg{font-size:6.6pt;color:var(--ink-3)}
+/* 表紙 */
+.cover{display:grid;grid-template-columns:1fr 82mm;gap:8mm;margin-top:8mm}
+.chip{display:inline-block;border:.3mm solid var(--green);color:var(--green-ink);border-radius:5mm;padding:.5mm 3mm;font-size:7.4pt;font-weight:700;letter-spacing:.04em}
+.ward{display:block;font-size:13pt;font-weight:700;letter-spacing:.14em;margin-top:7mm}
+.town{display:block;font-size:54pt;font-weight:900;line-height:1.08;letter-spacing:.05em}
+.kana{display:block;font-size:7.4pt;letter-spacing:.55em;color:var(--ink-3);margin-top:1mm}
+.catch{font-size:21pt;font-weight:900;line-height:1.42;margin-top:9mm;font-feature-settings:"palt";letter-spacing:.02em}
+.catch em{font-style:normal;color:var(--green-ink)}
+.sub{font-size:8.4pt;color:var(--ink-2);margin-top:3mm;line-height:1.75}
+.cphoto .ph{height:98mm}
 
-/* ---------- page 1 ---------- */
-.cover-top{display:grid;grid-template-columns:1fr auto;align-items:end;gap:6mm;margin-bottom:4mm}
-.eyebrow{display:inline-block;font-size:8pt;font-weight:700;color:var(--moss);background:var(--moss-soft);border-radius:99px;padding:.4mm 3.2mm;margin-bottom:2.5mm;letter-spacing:.08em}
-h1{margin:0;font-family:var(--serif);font-weight:600;line-height:1.05;letter-spacing:.08em}
-h1 .ward{display:block;font-size:15pt;color:var(--ink-2);margin-bottom:1.5mm}
-h1 .town{display:block;font-size:50pt}
-h1 .kana{display:block;font-family:var(--sans);font-weight:400;font-size:7.5pt;letter-spacing:.35em;color:var(--ink-3);margin-top:2mm}
-.pricebox{text-align:right;padding-bottom:1mm}
-.pricebox .lb{display:block;font-size:8pt;color:var(--ink-2);letter-spacing:.1em}
-.pricebox b{font-family:var(--serif);font-size:40pt;line-height:1;font-weight:600}
-.pricebox .u{font-size:14pt;font-weight:700;margin-left:1mm}
-.pricebox small{display:block;font-size:7pt;color:var(--ink-3);margin-top:1mm}
-.catch{font-family:var(--serif);font-weight:600;font-size:21pt;line-height:1.35;letter-spacing:.05em;margin:0 0 1.5mm}
-.catch em{font-style:normal;color:var(--sakura)}
-.sub{font-size:9pt;color:var(--ink-2);margin-bottom:4mm}
-.photos{display:grid;grid-template-columns:112mm 1fr;gap:2.5mm;height:110mm;margin-bottom:3.5mm}
-.ph{position:relative;overflow:hidden;border-radius:2mm;background:#e8e2d7}
-.ph img{width:100%;height:100%;object-fit:cover}
-.ph .cap{position:absolute;left:1.6mm;bottom:1.6mm;background:rgba(29,39,51,.78);color:#fff;font-size:6.5pt;line-height:1.5;padding:.2mm 2.2mm;border-radius:99px}
-.photos>*{min-height:0}
-.photos .col{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2.5mm;min-height:0}
-.photos .ph{height:100%}
-.facts{display:grid;grid-template-columns:repeat(6,1fr);gap:1.8mm;margin:0 0 3.5mm;padding:0;list-style:none}
-.facts li{background:#fff;border:.25mm solid var(--line);border-radius:1.6mm;text-align:center;padding:1.6mm 1mm;line-height:1.3}
-.facts span{display:block;font-size:6.6pt;color:var(--ink-3)}
-.facts b{font-size:9.2pt}
-.letter{display:grid;grid-template-columns:40mm 1fr;gap:5mm;background:#fff;border:.25mm solid var(--line);border-radius:2mm;padding:4mm 5mm;margin-bottom:3mm}
-.letter h2{font-family:var(--serif);font-weight:600;font-size:12.5pt;line-height:1.5;margin:0}
-.letter p{font-size:8.6pt;line-height:1.75;margin-bottom:1.6mm}
-.letter p:last-child{margin:0;font-weight:700}
+.walk{margin-top:8mm}
+.walk-h{display:flex;align-items:baseline;justify-content:space-between;border-bottom:.3mm solid var(--ink);padding-bottom:1.6mm;margin-bottom:1.2mm}
+.walk-h h3{font-size:11pt;font-weight:900;letter-spacing:.04em}
+.wrow,.waxis{display:grid;grid-template-columns:13mm 52mm 14mm 1fr;align-items:center}
+.wrow{height:6.4mm;font-size:8pt}
+.wrow .tag{justify-self:start;font-size:6.4pt;font-weight:700;color:var(--green-ink);background:var(--green-soft);border-radius:1mm;padding:0 1.6mm;line-height:1.75}
+.wrow .nm{font-weight:700;white-space:nowrap}
+.wrow .mi{font-weight:700;font-size:7.6pt;white-space:nowrap}
+.bar{position:relative;height:100%;border-left:.3mm solid var(--ink-3);background-image:linear-gradient(to right,var(--line) .2mm,transparent .2mm);background-size:25% 100%;background-position:-.1mm 0}
+.bar i{position:absolute;left:0;top:50%;height:2.6mm;margin-top:-1.3mm;background:var(--green);border-radius:0 1mm 1mm 0}
+.bar b{position:absolute;top:50%;transform:translateY(-50%);margin-left:1.6mm;font-family:var(--num);font-weight:600;font-size:7.6pt;white-space:nowrap}
+.waxis .sc{grid-column:4;position:relative;height:4mm}
+.waxis .sc span{position:absolute;top:.6mm;transform:translateX(-50%);font-family:var(--num);font-size:6pt;color:var(--ink-3)}
+.waxis .sc span:first-child{transform:none}
+.waxis .sc span:last-child{transform:translateX(-100%)}
 
-/* ---------- headings ---------- */
-.sec{margin-bottom:4mm}
-.kicker{font-size:7pt;font-weight:700;letter-spacing:.22em;color:var(--sakura);margin:0 0 .6mm}
-h2.h{font-family:var(--serif);font-weight:600;font-size:16pt;line-height:1.4;letter-spacing:.05em;margin:0 0 3.5mm}
-h3{margin:0}
+.pp{display:grid;grid-template-columns:auto 1fr;gap:9mm;align-items:center;background:var(--sand);border-radius:2.4mm;padding:4.6mm 6mm;margin-top:5mm}
+.price .lb{display:block;font-size:8pt;font-weight:700;letter-spacing:.08em}
+.price b{font-family:var(--num);font-weight:600;font-size:40pt;line-height:1;letter-spacing:-.005em}
+.price .u{font-size:14pt;font-weight:700;margin-left:1mm}
+.price small{display:block;font-size:6.8pt;color:var(--ink-2);margin-top:.6mm}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4mm 0}
+.facts li{border-left:.25mm solid #d6cfc3;padding-left:3mm;line-height:1.35}
+.facts span{display:block;font-size:6.4pt;color:var(--ink-3)}
+.facts b{font-size:10pt;font-weight:700}
 
-/* ---------- page 2 : reasons ---------- */
-.reasons{display:grid;gap:2.4mm}
-.reason{display:grid;grid-template-columns:11mm 1fr 56mm;gap:0 5mm;background:#fff;border:.25mm solid var(--line);border-radius:2mm;padding:3.2mm 4mm;align-items:center}
-.reason.noimg{grid-template-columns:11mm 1fr 40mm}
-.reason .no{align-self:start}
-.reason .no{width:10mm;height:10mm;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--serif);font-size:13pt;display:grid;place-items:center}
-.reason h3{font-size:11.5pt;line-height:1.45;margin-bottom:1.2mm}
-.reason p{font-size:8.6pt;color:var(--ink-2);line-height:1.75}
-.reason .fig{margin-top:1.8mm;display:flex;align-items:baseline;gap:2mm}
-.reason .fig b{font-family:var(--serif);font-size:17pt;line-height:1.1;color:var(--sakura);font-weight:600}
-.reason .fig span{font-size:7pt;color:var(--ink-3)}
-.reason .rimg{height:30mm;border-radius:1.6mm;overflow:hidden}
-.reason .rimg img{width:100%;height:100%;object-fit:cover}
-.reason .rstat{height:21mm;display:grid;align-content:center;justify-items:center;border-radius:1.6mm;background:var(--sakura-soft);text-align:center;padding:2mm}
-.reason .rstat b{font-family:var(--serif);font-size:20pt;line-height:1.1;color:var(--sakura);font-weight:600}
-.reason .rstat span{font-size:7pt;color:var(--ink-2);margin-top:1mm}
-.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin-top:3mm}
-.strip .ph{height:31mm}
+.letter{display:grid;grid-template-columns:50mm 1fr;gap:7mm;margin-top:6mm}
+.letter h2{font-size:11.5pt;font-weight:900;line-height:1.55;font-feature-settings:"palt"}
+.letter p{font-size:7.9pt;line-height:1.8;margin-bottom:1.2mm}
+.letter p:last-child{font-weight:700;margin-bottom:0}
 
-/* ---------- page 3 : plans ---------- */
-.plans{display:grid;gap:2.4mm}
-.planrow{display:grid;grid-template-columns:106mm 1fr;gap:5mm;align-items:start;background:#fff;border:.25mm solid var(--line);border-radius:2mm;padding:2.8mm 4mm}
-.planrow .lbl{font-family:var(--serif);font-weight:600;font-size:11pt;margin-bottom:1.5mm}
-.planrow .lbl small{font-family:var(--sans);font-weight:400;font-size:7pt;color:var(--ink-3);margin-left:2mm}
-.in{position:relative}
-.in img{width:100%}
-.pin{position:absolute;transform:translate(-50%,-50%);width:4.6mm;height:4.6mm;border-radius:50%;background:var(--sakura);color:#fff;font-size:7pt;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 .55mm #fff;line-height:1}
-.legend{list-style:none;margin:6mm 0 0;padding:0;display:grid;gap:1.1mm}
-.legend li{display:grid;grid-template-columns:4.6mm 1fr;gap:2.2mm;align-items:start}
-.legend i{font-style:normal;width:4.6mm;height:4.6mm;border-radius:50%;background:var(--sakura);color:#fff;font-size:7pt;font-weight:700;display:grid;place-items:center;margin-top:.5mm}
-.legend b{display:block;font-size:8.2pt;line-height:1.4}
-.legend span{display:block;font-size:7pt;color:var(--ink-2);line-height:1.45}
-.loftbox{width:52mm;margin-top:1.5mm}
-.loftbox .lbl{font-size:9pt;margin-bottom:.5mm}
-.note{font-size:6.6pt;color:var(--ink-3);line-height:1.6;margin-top:2mm}
-.day{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm}
-.day li{background:#fff;border:.25mm solid var(--line);border-radius:2mm;padding:2mm 3mm;line-height:1.4}
-.day time{display:block;font-weight:700;font-size:8pt;color:var(--moss)}
-.day b{display:block;font-size:9.2pt;margin:.4mm 0 .8mm}
-.day span{display:block;font-size:7.3pt;color:var(--ink-2);line-height:1.55}
+/* 理由 */
+.r1{display:grid;grid-template-columns:11mm 1fr 76mm;gap:5mm;align-items:center;background:var(--green-soft);border-radius:2.4mm;padding:5mm 6mm}
+.rno{font-family:var(--num);font-weight:700;font-size:19pt;color:var(--green);line-height:1}
+.rc h3,.r1 h3{font-size:11.5pt;font-weight:900;line-height:1.45;font-feature-settings:"palt";letter-spacing:.02em}
+.rc p,.r1 p{font-size:7.8pt;line-height:1.75;margin-top:1.2mm}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.stat b{display:block;font-family:var(--num);font-weight:700;font-size:21pt;color:var(--green-ink);line-height:1.1}
+.stat span{display:block;font-size:6.8pt;color:var(--ink-2);line-height:1.45}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:6.5mm 7mm;margin-top:6mm}
+.rc .imgs{display:grid;gap:1.5mm;grid-template-rows:52mm}
+.rc .imgs .ph{height:52mm;min-width:0}
+.rc .imgs.n2{grid-template-columns:1.25fr 1fr}
+.rc .hd{display:grid;grid-template-columns:9mm 1fr;gap:2mm;margin-top:3mm;align-items:start}
+.rc .rno{font-size:14pt;margin-top:.6mm}
+.fig{display:flex;align-items:baseline;gap:2mm;margin-top:1.6mm}
+.fig b{font-family:var(--num);font-weight:700;font-size:14pt;color:var(--green-ink);line-height:1}
+.fig span{font-size:6.8pt;color:var(--ink-2)}
+.statpanel{height:52mm;background:var(--sand);border-radius:1.6mm;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;padding:0 3mm}
+.statpanel .stat b{font-size:22pt}
+.statpanel .stat+.stat{border-left:.25mm solid #d6cfc3}
 
-/* ---------- page 4 : town / spec ---------- */
-.town{display:grid;grid-template-columns:66mm 1fr;gap:5mm}
-.town .ph{height:62mm}
-.town dl{margin:0;display:grid;gap:1.2mm}
-.town dt{font-weight:700;font-size:8.8pt;display:flex;align-items:center;gap:1.6mm;line-height:1.3}
-.town dt:before{content:"";width:1.6mm;height:1.6mm;border-radius:.4mm;background:var(--moss)}
-.town dd{margin:.2mm 0 0 3.2mm;font-size:7.5pt;color:var(--ink-2);line-height:1.45}
-.lead{font-size:8.8pt;color:var(--ink-2);margin:-2mm 0 2.5mm}
-.two{display:grid;grid-template-columns:1.25fr 1fr;gap:5mm}
-.list{list-style:none;margin:0;padding:0;background:#fff;border:.25mm solid var(--line);border-radius:2mm}
-.list li{display:grid;grid-template-columns:auto 1fr auto;gap:2.5mm;align-items:center;padding:.9mm 3mm;border-top:.25mm solid var(--line);font-size:8pt;line-height:1.45}
-.list li:first-child{border-top:0}
-.tag{font-size:6.4pt;font-weight:700;color:var(--moss);background:var(--moss-soft);border-radius:1mm;padding:0 1.6mm;white-space:nowrap}
-.list .d{text-align:right;white-space:nowrap;font-size:8pt}
-.list .d small{color:var(--ink-3);font-size:7pt;margin-left:1.2mm}
-h3.mini{font-size:9pt;margin:0 0 1.5mm}
-.spec{width:100%;border-collapse:collapse;background:#fff;border:.25mm solid var(--line);font-size:7.5pt;line-height:1.45}
-.spec th,.spec td{padding:.62mm 2.4mm;border:.25mm solid var(--line);text-align:left;vertical-align:top}
-.spec th{background:#f4f0e9;font-weight:700;color:var(--ink-2);white-space:nowrap;width:22mm}
-.spec td.pr{font-weight:700;font-size:9pt}
-.terms{font-size:6.4pt;color:var(--ink-3);line-height:1.55;margin-top:1.5mm}
-.co{font-size:6.8pt;color:var(--ink-2);line-height:1.6;margin-top:2.5mm}
+/* 間取り */
+.fl .lb{display:flex;align-items:baseline;gap:2.4mm;margin-bottom:1mm}
+.fl .lb b{font-size:9.5pt;font-weight:900;color:var(--green-ink)}
+.fl .lb small{font-size:6.8pt;color:var(--ink-3)}
+.fl-2f .fp{width:158mm}
+.fl-1f .fp{width:151mm}
+.loftrow{display:grid;grid-template-columns:84mm 1fr;gap:7mm;margin:2.5mm 0 1.5mm;align-items:start}
+.loftrow .fp{width:84mm}
+.memo{display:grid;gap:1.4mm;padding-top:5mm}
+.memo li{display:grid;grid-template-columns:26mm 1fr;gap:2mm;font-size:7.2pt;line-height:1.5;border-top:.25mm solid var(--line);padding-top:1.4mm}
+.memo b{font-weight:700}
+.memo span{color:var(--ink-2)}
+.day{display:grid;grid-template-columns:repeat(6,1fr);gap:3mm;position:relative;padding-top:4.5mm}
+.day::before{content:"";position:absolute;left:1.4mm;right:0;top:1.3mm;border-top:.45mm dotted var(--green)}
+.day li{position:relative}
+.day li::before{content:"";position:absolute;left:0;top:-4.5mm;width:2.6mm;height:2.6mm;border-radius:50%;background:#fff;border:.5mm solid var(--green)}
+.day time{display:block;font-family:var(--num);font-weight:700;font-size:9pt;color:var(--green-ink);line-height:1.3}
+.day b{display:block;font-size:7.5pt;font-weight:700;line-height:1.4;margin-top:.4mm}
+.day span{display:block;font-size:6.5pt;color:var(--ink-2);line-height:1.55;margin-top:.6mm}
+
+/* 街・概要 */
+.lead{font-size:8.6pt;color:var(--ink-2);margin:-1mm 0 4mm}
+.town-g{display:grid;grid-template-columns:80mm 1fr;gap:7mm;align-items:start}
+.town-g .ph{height:64mm}
+.town-g dl{display:grid;gap:2.2mm}
+.town-g dt{font-size:8.4pt;font-weight:700;display:flex;gap:2mm;align-items:center}
+.town-g dt::before{content:"";width:1.8mm;height:1.8mm;border-radius:50%;background:var(--green);flex:none}
+.town-g dd{font-size:7.3pt;color:var(--ink-2);line-height:1.65;padding-left:3.8mm}
+.access{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:1mm}
+.access li{border-top:.3mm solid var(--ink);padding-top:1.6mm;line-height:1.4}
+.access small{display:block;font-size:6.6pt;color:var(--ink-3)}
+.access b{font-size:9.5pt;font-weight:700}
+.access span{font-weight:700;font-size:9pt;margin-left:1.5mm}
+h3.mini{font-size:10pt;font-weight:900;margin:6mm 0 2mm;letter-spacing:.04em}
+.spec{width:100%;border-collapse:collapse;font-size:7.3pt;line-height:1.5}
+.spec th,.spec td{padding:1.15mm 2.4mm;border-bottom:.25mm solid var(--line);text-align:left;vertical-align:top}
+.spec tr:first-child th,.spec tr:first-child td{border-top:.3mm solid var(--ink)}
+.spec th{font-weight:700;color:var(--ink-2);white-space:nowrap;width:24mm;background:var(--sand)}
+.spec td.pr{font-weight:700;font-size:8.6pt}
+.nw{white-space:nowrap}
+.terms{font-size:6.3pt;color:var(--ink-3);line-height:1.6;margin-top:1.6mm}
+.co{font-size:6.8pt;color:var(--ink-2);line-height:1.65;margin-top:3mm}
 .co b{color:var(--ink);font-size:7.6pt}
+
+/* 柱（下） */
+.rf{margin-top:auto;border-top:.3mm solid var(--ink);display:grid;grid-template-columns:auto 1fr auto;gap:6mm;align-items:center;padding:3.2mm 0 5.5mm}
+.rf .who{line-height:1.4}
+.rf .who span{display:block;font-size:6.6pt;color:var(--ink-3)}
+.rf .who b{font-size:9pt;font-weight:700}
+.rf .tel{font-family:var(--num);font-size:20pt;font-weight:600;line-height:1;letter-spacing:.02em;white-space:nowrap}
+.rf .tel small{display:block;font-family:var(--sans);font-size:6.4pt;font-weight:400;color:var(--ink-2);letter-spacing:.02em;margin-top:1.4mm}
+.rf .meta{font-size:6.4pt;line-height:1.6;color:var(--ink-3);text-align:right}
+.rf .pg{font-family:var(--num);font-weight:600;color:var(--ink)}
+{{ plan_style|safe }}
 </style>
 </head>
 <body>
 
 {% macro rh(label) -%}
-<div class="rh"><div class="l"><b>{{ hero.ward }}{{ hero.town }} 戸建</b>{{ label }}</div><img src="{{ img['landix-logo'] }}" alt="ランディックス"></div>
+<div class="rh"><div><b>{{ hero.ward }}{{ hero.town }}　中古一戸建て</b>{{ label }}</div><img src="{{ img['landix-logo'] }}" alt="ランディックス"></div>
 {%- endmacro %}
 {% macro rf(n) -%}
 <div class="rf">
   <div class="who"><span>ご見学・お問い合わせ</span><b>{{ company.name }}<br>{{ company.branch }}</b></div>
-  <div class="tel num">{{ company.tel }}<small>定休日 {{ company.holiday }}｜FAX {{ company.fax }}｜{{ company.url }}</small></div>
+  <div class="tel">{{ company.tel }}<small>定休日 {{ company.holiday }}｜FAX {{ company.fax }}｜{{ company.url }}</small></div>
   <div class="meta">取引態様：媒介（専任）<br>情報公開日 {{ dates.published }}<br>有効期限 {{ dates.valid_until }}<br><span class="pg">{{ n }} / 4</span></div>
 </div>
 {%- endmacro %}
@@ -161,23 +169,30 @@ h3.mini{font-size:9pt;margin:0 0 1.5mm}
 <!-- 1 表紙 -->
 <section class="page">
   {{ rh('紹介資料') }}
-  <div class="cover-top">
+  <div class="cover">
     <div>
-      <span class="eyebrow">{{ hero.eyebrow }}</span>
+      <span class="chip">{{ hero.eyebrow }}</span>
       <h1><span class="ward">{{ hero.ward }}</span><span class="town">{{ hero.town }}</span><span class="kana">{{ hero.town_kana }}</span></h1>
+      <p class="catch">{{ hero.catch[0] }}<br><em>{{ hero.catch[1] }}</em></p>
+      <p class="sub">{{ hero.sub }}</p>
     </div>
-    <div class="pricebox"><span class="lb">販売価格</span><b class="num">{{ price.amount }}</b><span class="u">{{ price.unit }}</span><small>（{{ price.note }}）</small></div>
+    <figure class="cphoto"><div class="ph"><img src="{{ img['exterior'] }}" alt="外観"></div><figcaption class="cap">外観</figcaption></figure>
   </div>
-  <p class="catch">{{ hero.catch[0] }}<em>{{ hero.catch[1] }}</em></p>
-  <p class="sub">{{ hero.sub }}</p>
-  <div class="photos">
-    <div class="ph"><img src="{{ img['exterior'] }}" alt="外観"><span class="cap">外観</span></div>
-    <div class="col">
-      <div class="ph"><img src="{{ img['ldk'] }}" alt="LDK"><span class="cap">LDK（約20.3帖）</span></div>
-      <div class="ph"><img src="{{ img['sakurazaka'] }}" alt="桜坂"><span class="cap">周辺環境：桜坂（田園調布本町）</span></div>
-    </div>
+
+  <div class="walk">
+    <div class="walk-h"><h3>家から歩いて</h3><p class="note">道路距離。徒歩分数は80m＝1分（端数切り上げ）。通学区域は住所により異なります。</p></div>
+    {% for r in walk %}
+    <div class="wrow"><span class="tag">{{ r.tag }}</span><span class="nm">{{ r.name }}</span><span class="mi">{{ r.walk }}</span>
+      <span class="bar"><i style="width:{{ r.w }}%"></i><b style="left:{{ r.w }}%">{{ r.dist }}</b></span></div>
+    {% endfor %}
+    <div class="waxis"><div class="sc"><span style="left:0">0</span><span style="left:25%">250</span><span style="left:50%">500</span><span style="left:75%">750</span><span style="left:100%">1,000m</span></div></div>
   </div>
-  <ul class="facts">{% for k,v in key_facts %}<li><span>{{ k }}</span><b>{{ v }}</b></li>{% endfor %}</ul>
+
+  <div class="pp">
+    <p class="price"><span class="lb">販売価格</span><b>{{ price.amount }}</b><span class="u">{{ price.unit }}</span><small>（{{ price.note }}）</small></p>
+    <ul class="facts">{% for k,v in key_facts %}<li><span>{{ k }}</span><b>{{ v }}</b></li>{% endfor %}</ul>
+  </div>
+
   <div class="letter">
     <h2>{{ letter.title }}</h2>
     <div>{% for p in letter.body %}<p>{{ p }}</p>{% endfor %}</div>
@@ -188,95 +203,71 @@ h3.mini{font-size:9pt;margin:0 0 1.5mm}
 <!-- 2 選ばれる理由 -->
 <section class="page">
   {{ rh('選ばれる理由') }}
-  <div class="sec">
-    <p class="kicker">POINT</p>
-    <h2 class="h">この住まいが選ばれる5つの理由</h2>
-    <div class="reasons">
-      {% for r in reasons %}
-      <article class="reason{% if not r.img %} noimg{% endif %}">
-        <div class="no">{{ loop.index }}</div>
-        <div>
-          <h3>{{ r.title }}</h3>
-          <p>{{ r.body }}</p>
-          {% if r.img %}<div class="fig"><b>{{ r.fig }}</b><span>{{ r.fig_label }}</span></div>{% endif %}
-        </div>
-        {% if r.img %}<div class="rimg"><img src="{{ img[r.img] }}" alt=""></div>
-        {% else %}<div class="rstat"><b>{{ r.fig }}</b><span>{{ r.fig_label }}</span></div>{% endif %}
-      </article>
-      {% endfor %}
-    </div>
-    <div class="strip">
-      {% for k in ['street-1','street-2','street-3','kitchen'] %}<div class="ph"><img src="{{ img[k] }}" alt=""><span class="cap">{{ photo_caption[k] }}</span></div>{% endfor %}
-    </div>
-    <p class="note">{{ disclaimer }}</p>
+  <div class="sh"><span class="n">02</span><h2>この家が選ばれる、5つの理由</h2></div>
+  {% set r = reasons[0] %}
+  <article class="r1">
+    <div class="rno">01</div>
+    <div><h3>{{ r.title }}</h3><p>{{ r.body }}</p></div>
+    <div class="stats">{% for b,l,m in r.stats %}<div class="stat"><b>{{ b }}</b><span>{{ l }}<br>{{ m }}</span></div>{% endfor %}</div>
+  </article>
+  <div class="rgrid">
+    {% for r in reasons[1:] %}
+    <article class="rc">
+      {% if r.imgs %}
+      <div class="imgs{% if r.imgs|length == 2 %} n2{% endif %}">{% for k in r.imgs %}<div class="ph"><img src="{{ img[k] }}" alt="{{ photo_caption[k] }}"></div>{% endfor %}</div>
+      <p class="cap">{% for k in r.imgs %}{{ photo_caption[k] }}{% if not loop.last %}／{% endif %}{% endfor %}</p>
+      {% else %}
+      <div class="statpanel">{% for b,l,m in r.stats %}<div class="stat"><b>{{ b }}</b><span>{{ l }}<br>{{ m }}</span></div>{% endfor %}</div>
+      <p class="cap">&nbsp;</p>
+      {% endif %}
+      <div class="hd"><div class="rno">{{ '%02d' % (loop.index + 1) }}</div>
+        <div><h3>{{ r.title }}</h3><p>{{ r.body }}</p>
+          {% if r.imgs and r.stats %}{% for b,l,m in r.stats %}<div class="fig"><b>{{ b }}</b><span>{{ l }}{% if m %}・{{ m }}{% endif %}</span></div>{% endfor %}{% endif %}
+        </div></div>
+    </article>
+    {% endfor %}
   </div>
+  <p class="note" style="margin-top:4mm">{{ disclaimer }}</p>
   {{ rf(2) }}
 </section>
 
 <!-- 3 間取り・暮らし -->
 <section class="page">
   {{ rh('間取り') }}
-  <div class="sec">
-    <p class="kicker">FLOOR PLAN</p>
-    <h2 class="h">間取り　3LDK＋ロフト</h2>
-    <div class="plans">
-      {% set loft = plans|selectattr('key','equalto','plan-loft')|first %}
-      {% for pl in plans if pl.key != 'plan-loft' %}
-      <div class="planrow">
-        <div>
-          <div class="lbl">{{ pl.label }}<small>{{ pl.area }}</small></div>
-          <div class="in"><img src="{{ img[pl.key] }}" alt="{{ pl.label }}の間取り図">{% for n,x,y,t,d in pl.points %}<span class="pin" style="left:{{ x }}%;top:{{ y }}%">{{ n }}</span>{% endfor %}</div>
-          {% if pl.key == 'plan-2f' %}
-          <div class="loftbox"><div class="lbl">ロフト<small>LDKの上部</small></div>
-            <div class="in"><img src="{{ img['plan-loft'] }}" alt="ロフトの間取り図">{% for n,x,y,t,d in loft.points %}<span class="pin" style="left:{{ x }}%;top:{{ y }}%">2</span>{% endfor %}</div></div>
-          {% endif %}
-        </div>
-        <ol class="legend">{% for n,x,y,t,d in pl.points %}<li><i>{{ n }}</i><div><b>{{ t }}</b>{% if d %}<span>{{ d }}</span>{% endif %}</div></li>{% endfor %}</ol>
-      </div>
-      {% endfor %}
-    </div>
-    <p class="note">{{ plan_note }}</p>
+  <div class="sh"><span class="n">03</span><h2>間取り　3LDK＋ロフト</h2><small>土地 101.03㎡（約30.56坪）／建物 100.38㎡（約30.36坪）</small></div>
+  {% set p2, pl, p1 = plans[0], plans[1], plans[2] %}
+  <div class="fl fl-2f"><div class="lb"><b>{{ p2.label }}</b><small>{{ p2.area }}</small></div>{{ plan_svg['2f']|safe }}</div>
+  <div class="loftrow">
+    <div class="fl"><div class="lb"><b>{{ pl.label }}</b><small>{{ pl.area }}</small></div>{{ plan_svg['loft']|safe }}</div>
+    <ul class="memo">{% for t,d in plan_memo %}<li><b>{{ t }}</b><span>{{ d }}</span></li>{% endfor %}</ul>
   </div>
-  <div class="sec">
-    <p class="kicker">LIFE</p>
-    <h2 class="h">西嶺町での、ある一日</h2>
-    <ol class="day">{% for t,h,d in day %}<li><time>{{ t }}</time><b>{{ h }}</b><span>{{ d }}</span></li>{% endfor %}</ol>
-  </div>
+  <div class="fl fl-1f"><div class="lb"><b>{{ p1.label }}</b><small>{{ p1.area }}</small></div>{{ plan_svg['1f']|safe }}</div>
+  <p class="note" style="margin-top:1mm">{{ plan_note }}</p>
+  <h3 class="mini" style="margin:4mm 0 2.4mm">西嶺町での、ある一日</h3>
+  <ol class="day">{% for t,h,d in day %}<li><time>{{ t }}</time><b>{{ h }}</b><span>{{ d }}</span></li>{% endfor %}</ol>
   {{ rf(3) }}
 </section>
 
-<!-- 4 街・周辺・概要 -->
+<!-- 4 街・概要 -->
 <section class="page">
   {{ rh('街と物件概要') }}
-  <div class="sec">
-    <p class="kicker">TOWN</p>
-    <h2 class="h">{{ town.title }}</h2>
-    <p class="lead">{{ town.lead }}</p>
-    <div class="town">
-      <div class="ph"><img src="{{ img['sakurazaka'] }}" alt="桜坂"><span class="cap">周辺環境：桜坂（田園調布本町）</span></div>
-      <dl>{% for t,d in town['items'] %}<div><dt>{{ t }}</dt><dd>{{ d }}</dd></div>{% endfor %}</dl>
-    </div>
-    <p class="note">{{ town.sources }}</p>
+  <div class="sh"><span class="n">04</span><h2>{{ town.title }}</h2></div>
+  <p class="lead">{{ town.lead }}</p>
+  <div class="town-g">
+    <figure><div class="ph"><img src="{{ img['sakurazaka-wide'] }}" alt="桜坂"></div><figcaption class="cap">周辺環境：桜坂（田園調布本町）。物件からの眺めではありません。</figcaption></figure>
+    <dl>{% for t,d in town['items'] %}<div><dt>{{ t }}</dt><dd>{{ d }}</dd></div>{% endfor %}</dl>
   </div>
-  <div class="sec two">
-    <div>
-      <h3 class="mini">周辺施設</h3>
-      <ul class="list">{% for tag,name,dist,walk in facilities %}<li><span class="tag">{{ tag }}</span><span>{{ name }}</span><span class="d num">{{ dist }}<small>{{ walk }}</small></span></li>{% endfor %}</ul>
-      <p class="note">{{ facilities_note }}</p>
-    </div>
-    <div>
-      <h3 class="mini">交通</h3>
-      <ul class="list">{% for line,st,walk in access %}<li><span class="tag">{{ line }}</span><span>「{{ st }}」駅</span><span class="d num">{{ walk }}</span></li>{% endfor %}</ul>
-    </div>
-  </div>
-  <div class="sec" style="margin-bottom:0">
-    <h3 class="mini">物件概要</h3>
-    <table class="spec"><tbody>
-      {% for row in spec_pairs %}<tr>{% for k,v in row %}<th>{{ k }}</th><td{% if k=='販売価格' %} class="pr"{% endif %}{% if row|length==1 %} colspan="3"{% endif %}>{{ v|safe }}</td>{% endfor %}</tr>{% endfor %}
-    </tbody></table>
-    <p class="terms">{% for t,d in spec_terms %}※{{ t }}：{{ d }}　{% endfor %}<br>{{ disclaimer }}　情報公開日：{{ dates.published }}　次回更新予定日：{{ dates.next_update }}　取引条件の有効期限：{{ dates.valid_until }}</p>
-    <p class="co"><b>{{ company.name }} {{ company.branch }}</b>　{{ company.zip }} {{ company.address }}　TEL {{ company.tel }}　FAX {{ company.fax }}　定休日：{{ company.holiday }}<br>{{ company.license }}　{{ company.groups }}</p>
-  </div>
+  <p class="note" style="margin-top:2mm">{{ town.sources }}</p>
+
+  <h3 class="mini">交通</h3>
+  <ul class="access">{% for line,st,walk in access %}<li><small>{{ line }}</small><b>「{{ st }}」駅</b><span>{{ walk }}</span></li>{% endfor %}</ul>
+
+  <h3 class="mini">物件概要</h3>
+  <table class="spec"><tbody>
+    {% for row in spec_pairs %}<tr>{% for k,v in row %}<th>{{ k }}</th><td{% if k=='販売価格' %} class="pr"{% endif %}{% if row|length==1 %} colspan="3"{% endif %}>{{ v|safe }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table>
+  <p class="terms">{% for t,d in spec_terms %}※{{ t }}：{{ d }}　{% endfor %}<br>{{ disclaimer }}　{{ facilities_note }}<br>情報公開日：{{ dates.published }}　次回更新予定日：{{ dates.next_update }}　取引条件の有効期限：{{ dates.valid_until }}</p>
+  <p class="co"><b>{{ company.name }} {{ company.branch }}</b>　{{ company.zip }} {{ company.address }}　TEL {{ company.tel }}　FAX {{ company.fax }}　定休日：{{ company.holiday }}<br>{{ company.license }}　{{ company.groups }}</p>
   {{ rf(4) }}
 </section>
 </body>

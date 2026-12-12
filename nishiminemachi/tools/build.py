@@ -7,7 +7,8 @@
   brochure/nishiminemachi-shokai.pdf  A4縦 4ページの紹介資料（メール添付用）
 
 写真を差し替えるときは assets/src/ の同名ファイルを置き換えて再実行する。
-フォント（Noto Sans JP / Shippori Mincho）は初回に .cache/fonts/ へ自動で取得する。
+フォント（Zen Kaku Gothic New / Outfit）は初回に .cache/fonts/ へ自動で取得する。
+間取り図は tools/plans.py で作図する（販売図面の画像は使わない）。
 """
 import base64
 import html
@@ -30,16 +31,20 @@ CACHE = ROOT / ".cache"
 sys.path.insert(0, str(TOOLS))
 import data as D  # noqa: E402
 
-FONTS = {
-    "NotoSansJP": ("NotoSansJP[wght].ttf", "notosansjp/NotoSansJP%5Bwght%5D.ttf", "100 900"),
-    "ShipporiMincho": ("ShipporiMincho-SemiBold.ttf", "shipporimincho/ShipporiMincho-SemiBold.ttf", "600"),
-}
+# (CSS上の名前, ウェイト, ファイル名, google/fonts 上のパス)。Outfit は可変フォント
+FONTS = [
+    ("ZenKaku", 400, "ZenKakuGothicNew-Regular.ttf", "zenkakugothicnew/ZenKakuGothicNew-Regular.ttf"),
+    ("ZenKaku", 500, "ZenKakuGothicNew-Medium.ttf", "zenkakugothicnew/ZenKakuGothicNew-Medium.ttf"),
+    ("ZenKaku", 700, "ZenKakuGothicNew-Bold.ttf", "zenkakugothicnew/ZenKakuGothicNew-Bold.ttf"),
+    ("ZenKaku", 900, "ZenKakuGothicNew-Black.ttf", "zenkakugothicnew/ZenKakuGothicNew-Black.ttf"),
+    ("Outfit", "500 700", "Outfit[wght].ttf", "outfit/Outfit%5Bwght%5D.ttf"),
+]
+WEB_FONTS = {("ZenKaku", 400), ("ZenKaku", 700), ("ZenKaku", 900), ("Outfit", "500 700")}
 
 # 画像ごとの拡大率（元写真が小さいため、ブラウザ任せより綺麗に拡大しておく）
 SCALE = {
-    "exterior": 1.5, "exterior-wide": 2, "sakurazaka": 2, "ldk": 2.4, "kitchen": 2.4,
-    "street-1": 2.4, "street-2": 2.4, "street-3": 2.4, "street-4": 2.4,
-    "plan-1f": 2, "plan-2f": 1.5, "plan-loft": 1.5, "landix-logo": 0.5,
+    "exterior": 1.5, "exterior-wide": 2, "sakurazaka-wide": 2, "ldk": 2.4, "kitchen": 2.4,
+    "street-1": 2.4, "street-2": 2.4, "street-3": 2.4, "street-4": 2.4, "landix-logo": 0.5,
 }
 
 
@@ -47,13 +52,13 @@ def fonts():
     d = CACHE / "fonts"
     d.mkdir(parents=True, exist_ok=True)
     paths = {}
-    for fam, (name, gh, _w) in FONTS.items():
+    for fam, w, name, gh in FONTS:
         p = d / name
         if not p.exists():
             url = "https://raw.githubusercontent.com/google/fonts/main/ofl/" + gh
             print("download", url)
             p.write_bytes(urllib.request.urlopen(url, timeout=180).read())
-        paths[fam] = p
+        paths[(fam, w)] = p
     return paths
 
 
@@ -66,9 +71,7 @@ def process_images():
         im = im.convert("RGBA" if key == "landix-logo" else "RGB")
         w, h = im.size
         im = im.resize((round(w * k), round(h * k)), Image.LANCZOS)
-        if key.startswith(("plan-", "landix")):
-            pass
-        else:
+        if key != "landix-logo":
             im = im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=45, threshold=2))
         b = io.BytesIO()
         if key == "landix-logo":
@@ -83,16 +86,22 @@ def process_images():
     return web, prn
 
 
+def walk_rows():
+    """「家から歩いて」の棒グラフ用。道路距離の短い順、目盛りは0〜1,000m"""
+    rows = []
+    for tag, name, dist, walk in D.FACILITIES:
+        m = int(re.sub(r"\D", "", dist))
+        rows.append({"tag": tag, "name": name, "dist": dist, "walk": walk, "m": m, "w": round(m / 10, 1)})
+    return sorted(rows, key=lambda r: r["m"])
+
+
 def context(img):
+    import plans as P
     captions = {p["key"]: p["caption"] for p in D.PHOTOS}
-    viewer = {}
-    for r in D.REASONS:
-        if r["img"]:
-            viewer.setdefault(r["img"], captions[r["img"]])
-    for p in D.PHOTOS:
-        viewer.setdefault(p["key"], p["caption"])
-    for pl in D.PLANS:
-        viewer[pl["key"]] = f"間取り図（{pl['label']}）"
+    viewer = {p["key"]: p["caption"] for p in D.PHOTOS}
+    svg = {pl["key"]: P.render(pl["key"], north=pl["key"] != "loft") for pl in D.PLANS}
+    svg_m = {pl["key"]: P.render(pl["key"], rotate=pl["key"] != "loft", text_scale=1.25, north=pl["key"] != "loft",
+                                 cls="fp fp-m") for pl in D.PLANS}
     spec = dict(D.SPEC)
     order = [("販売価格", "所在地"), ("交通",), ("土地面積", "建物面積"), ("私道負担", "間取り"),
              ("構造", "築年月"), ("土地権利", "地目"), ("用途地域", "防火指定"),
@@ -101,8 +110,9 @@ def context(img):
     spec_pairs = [[(k, spec[k].replace("<br>", "　／　")) for k in row] for row in order]
     return dict(
         title=D.TITLE, dates=D.DATES, price=D.PRICE, hero=D.HERO, key_facts=D.KEY_FACTS,
-        letter=D.LETTER, reasons=D.REASONS, photos=D.PHOTOS, plans=D.PLANS, plan_note=D.PLAN_NOTE,
-        day=D.DAY, town=D.TOWN, facilities=D.FACILITIES, facilities_note=D.FACILITIES_NOTE,
+        letter=D.LETTER, reasons=D.REASONS, photos=D.PHOTOS, plans=D.PLANS, plan_memo=D.PLAN_MEMO,
+        plan_note=D.PLAN_NOTE, plan_svg=svg, plan_svg_m=svg_m, plan_style=P.STYLE,
+        day=D.DAY, town=D.TOWN, walk=walk_rows(), facilities_note=D.FACILITIES_NOTE,
         access=D.ACCESS, spec=D.SPEC, spec_pairs=spec_pairs, spec_terms=D.SPEC_TERMS,
         company=D.COMPANY, disclaimer=D.DISCLAIMER, img=img,
         photo_caption=captions, viewer_json=json.dumps(viewer, ensure_ascii=False),
@@ -134,15 +144,17 @@ def subset_woff2(path, text):
 
 def fontface_web(paths, text):
     css = []
-    for fam, (name, _gh, weight) in FONTS.items():
-        data = subset_woff2(paths[fam], text)
-        print(f"font {fam}: {len(data)//1024} KB")
+    for fam, w, name, _gh in FONTS:
+        if (fam, w) not in WEB_FONTS:
+            continue
+        data = subset_woff2(paths[(fam, w)], text)
+        print(f"font {fam} {w}: {len(data)//1024} KB")
         css.append("@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s) format('woff2');"
-                   "font-weight:%s;font-display:swap}" % (fam, base64.b64encode(data).decode(), weight))
+                   "font-weight:%s;font-display:swap}" % (fam, base64.b64encode(data).decode(), w))
     return "\n".join(css)
 
 
-def static_instances(path, weights=(400, 700)):
+def static_instances(path, weights):
     """可変フォントを固定ウェイトに展開（PDFに Type 3 ではなく通常のフォントとして埋め込むため）"""
     from fontTools.ttLib import TTFont
     from fontTools.varLib import instancer
@@ -158,9 +170,12 @@ def static_instances(path, weights=(400, 700)):
 
 def fontface_print(paths):
     css = []
-    for w, p in static_instances(paths["NotoSansJP"]).items():
-        css.append("@font-face{font-family:'NotoSansJP';src:url('%s');font-weight:%d}" % (p.as_uri(), w))
-    css.append("@font-face{font-family:'ShipporiMincho';src:url('%s');font-weight:600}" % paths["ShipporiMincho"].as_uri())
+    for fam, w, name, _gh in FONTS:
+        if fam == "Outfit":
+            for ww, p in static_instances(paths[(fam, w)], (500, 600, 700)).items():
+                css.append("@font-face{font-family:'Outfit';src:url('%s');font-weight:%d}" % (p.as_uri(), ww))
+        else:
+            css.append("@font-face{font-family:'%s';src:url('%s');font-weight:%d}" % (fam, paths[(fam, w)].as_uri(), w))
     return "\n".join(css)
 
 
@@ -171,7 +186,16 @@ def main():
     web_img, prn_img = process_images()
     env = Environment(loader=FileSystemLoader(str(TOOLS)), autoescape=True, trim_blocks=False)
 
+    only = sys.argv[1] if len(sys.argv) > 1 else ""  # "web" / "print" で片方だけ作る
+
     # Web：一度描画して使う文字を集め、その文字だけのフォントを埋め込む
+    if only != "print":
+        build_web(env, paths, web_img)
+    if only != "web":
+        build_print(env, paths, prn_img)
+
+
+def build_web(env, paths, web_img):
     tpl = env.get_template("web.html")
     ctx = context(web_img)
     draft = tpl.render(fontface="", **ctx)
@@ -179,7 +203,10 @@ def main():
     (OUT / "index.html").write_text(page, encoding="utf-8")
     print(f"brochure/index.html {len(page.encode())//1024} KB")
 
-    # 印刷用：HTML を書き出し、Chromium で A4 PDF に
+
+
+def build_print(env, paths, prn_img):
+    """印刷用：HTML を書き出し、Chromium で A4 PDF に"""
     tpl = env.get_template("print.html")
     doc = tpl.render(fontface=fontface_print(paths), **context(prn_img))
     src = CACHE / "build" / "print.html"
