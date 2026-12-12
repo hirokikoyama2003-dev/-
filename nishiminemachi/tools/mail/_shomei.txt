@@ -1,0 +1,13 @@
+{{ rule }}
+{{ company.name }} {{ company.branch }}
+{{ company.zip }} {{ company.address }}
+TEL {{ company.tel }}／FAX {{ company.fax }}
+定休日：{{ company.holiday }}
+{{ company.url }}
+{{ company.license }}
+{% for g in groups %}{{ g }}
+{% endfor %}
+今後このようなご案内がご不要の方は、
+「配信不要」とご返信ください。
+（受付：〔送信元のメールアドレス〕）
+{{ rule }}

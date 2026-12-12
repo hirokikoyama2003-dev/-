@@ -8,9 +8,9 @@
 | `strategy.md` | 販売戦略メモ：ペルソナ、背景、訴求の優先順位、西嶺町の魅力と出典、デザインの作法、表示規約・特定電子メール法のチェック、要確認事項 |
 | `brochure/nishiminemachi-shokai.pdf` | A4縦4ページの紹介資料（メール添付用・約1.2MB） |
 | `brochure/index.html` | スマホ向けの紹介ページ（1ファイル完結。写真・フォント込み。公開はまだしていない） |
-| `email/customer-email.txt` | お客様向けメール（件名3案・本文・既存客向けの差し替え文・フォローメール・送信前チェック） |
+| `email/` | ご案内メール一式（初回・2通目・3通目・見学後のお礼・返信用）。送る順番と使い方は `email/README.md` |
 | `assets/src/` | 元の写真（いただいたPDFから取り出したもの）。`plan-*.jpg` は作図のトレース元で、資料には使っていない |
-| `tools/` | 資料の生成スクリプト（`data.py` が文言と数字、`plans.py` が間取り図の作図、`web.html`・`print.html` がデザイン） |
+| `tools/` | 資料とメールの生成スクリプト（`data.py` が文言と数字、`plans.py` が間取り図の作図、`web.html`・`print.html` がデザイン、`mail/` がメールのひな形） |
 
 ## 資料のページ構成（PDF）
 
@@ -27,6 +27,8 @@
    （初回だけフォントを `.cache/fonts/` に取得します。Node と Playwright が必要）
 
 `node tools/render.js check .cache/build/print.html` で、各ページの余白（はみ出していないか）を確認できます。
+
+メールは `python3 tools/build_email.py` で `email/` に書き出します。価格・日付・物件概要は `data.py` から入るので、資料と数字が必ずそろいます（文面は `tools/mail/`）。
 
 ## 方針の要点
 
