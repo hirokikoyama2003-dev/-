@@ -193,7 +193,8 @@ img{display:block}
 /* 14 裏表紙 */
 .back{background:var(--deep);color:var(--on-deep)}
 .back .tex{position:absolute;inset:0;width:100%;height:100%}
-.back .blogo{position:absolute;right:14mm;top:86mm;height:20mm;filter:brightness(0) invert(1);opacity:.92}
+.back .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,37,28,.93) 0%,rgba(18,37,28,.88) 46%,rgba(18,37,28,.55) 76%,rgba(18,37,28,.45) 100%)}
+.back .blogo{position:absolute;right:14mm;bottom:15mm;height:16mm;filter:brightness(0) invert(1);opacity:.92}
 .back .tel{font-family:var(--num);font-weight:500;font-size:40pt;letter-spacing:.03em;line-height:1;color:#f3ecdc}
 .back .k{font-size:7pt;letter-spacing:.22em;color:var(--gold);font-weight:700}
 .back p{font-size:8.4pt;line-height:1.95;color:#d3ddd6}
@@ -449,7 +450,8 @@ img{display:block}
 
 <!-- 14 裏表紙 -->
 <section class="pg back on-deep">
-  <img class="tex" src="{{ texture }}" alt="">
+  <img class="tex" src="{{ pic('office', 297, 210) }}" alt="">
+  <div class="shade"></div>
   <img class="blogo" src="{{ img['landix-logo'] }}" alt="ランディックス">
   <div class="abs" style="left:22mm;top:34mm;width:170mm">
     <p class="k">{{ name }}</p>

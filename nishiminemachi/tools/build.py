@@ -257,7 +257,7 @@ def pic(key, wmm, hmm, focus=None, zoom=None):
     """写真を枠（mm）の比率に切り出して data URI に。focus・zoom でページごとに寄せ方を変えられる"""
     k = (key, wmm, hmm, focus, zoom)
     if k not in _pic_cache:
-        p = next(p for p in D.PHOTOS if p["key"] == key)
+        p = next((p for p in D.PHOTOS if p["key"] == key), {"focus": (.5, .5)})  # 裏表紙の店内写真など、物件写真以外
         im = Image.open(SRC / f"{key}.jpg").convert("RGB")
         c = crop_to(im, wmm / hmm, focus or p["focus"], zoom or p.get("zoom", 1.0))
         pw = round(wmm / 25.4 * TEASER_DPI)
