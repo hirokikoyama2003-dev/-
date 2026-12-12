@@ -28,9 +28,7 @@ img{display:block}
 .chip{position:absolute;left:0;bottom:0;background:rgba(255,255,255,.94);font-size:6.6pt;line-height:1;padding:1.6mm 3mm 1.5mm;color:var(--ink);letter-spacing:.04em}
 
 /* 柱 */
-.orn{position:absolute;left:-17mm;top:-17mm;width:44mm;height:44mm;opacity:.55}
 .wm{position:absolute;right:11mm;top:8.5mm;display:flex;align-items:center;gap:2mm;font-size:7pt;letter-spacing:.32em;color:var(--green-ink);font-weight:500}
-.wm svg{width:6.4mm;height:6.4mm}
 .wm.bg{background:rgba(255,255,255,.92);padding:1.4mm 1.2mm 1.4mm 2.4mm;border-radius:.6mm}
 .ft{position:absolute;left:12mm;bottom:6.6mm;font-size:5.8pt;color:var(--ink-3);letter-spacing:.04em;display:flex;gap:2.4mm;align-items:center}
 .ft b{font-family:var(--num);font-weight:600;color:var(--ink);font-size:6.6pt}
@@ -58,12 +56,12 @@ img{display:block}
 .cover .tex{position:absolute;inset:0;width:100%;height:100%}
 .card{position:absolute;left:100.5mm;top:38mm;width:96mm;height:116mm;border:.35mm solid rgba(201,184,142,.8);border-radius:3.2mm;
   display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:15mm}
-.card .em{width:25mm;height:25mm}
+.card .em{height:25mm;display:flex;align-items:center;justify-content:center}
+.card .em img{height:10.5mm;filter:brightness(0) invert(1);opacity:.92}
 .card h1{font-weight:300;font-size:27pt;letter-spacing:.34em;margin:8mm 0 0 .34em;color:#f3ecdc;line-height:1.2}
 .card .rule{width:16mm;border-top:.3mm solid var(--gold);margin:6.5mm 0 5.4mm;opacity:.8}
 .card .ad{font-size:8.6pt;letter-spacing:.26em;color:#e6dfcd;margin-left:.26em}
 .card .ty{font-size:6.8pt;letter-spacing:.22em;color:var(--gold);margin-top:2.2mm;margin-left:.22em}
-.cover .clg{position:absolute;left:50%;bottom:17mm;height:6.2mm;transform:translateX(-50%);filter:brightness(0) invert(1);opacity:.92}
 .cover .cdate{position:absolute;left:12mm;bottom:9mm;font-size:6pt;letter-spacing:.2em;color:var(--on-deep-2)}
 
 /* 2 はじめに */
@@ -195,7 +193,7 @@ img{display:block}
 /* 14 裏表紙 */
 .back{background:var(--deep);color:var(--on-deep)}
 .back .tex{position:absolute;inset:0;width:100%;height:100%}
-.back .rings{position:absolute;right:-40mm;top:30mm;width:150mm;height:150mm;opacity:.5}
+.back .blogo{position:absolute;right:14mm;top:86mm;height:20mm;filter:brightness(0) invert(1);opacity:.92}
 .back .tel{font-family:var(--num);font-weight:500;font-size:40pt;letter-spacing:.03em;line-height:1;color:#f3ecdc}
 .back .k{font-size:7pt;letter-spacing:.22em;color:var(--gold);font-weight:700}
 .back p{font-size:8.4pt;line-height:1.95;color:#d3ddd6}
@@ -206,16 +204,7 @@ img{display:block}
 <body>
 
 {# ---------- 部品 ---------- #}
-{% macro emblem(stroke, sw=1.6) -%}
-<svg viewBox="0 0 100 100" fill="none" stroke="{{ stroke }}" stroke-width="{{ sw }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <circle cx="50" cy="50" r="46"/>
-  <circle cx="33" cy="35" r="7.5"/>
-  <path d="M13 70 L35 47 L46 58 L63 38 L87 70"/>
-  <path d="M22 79 L35 66 L44 74 L63 55 L79 79" opacity=".55"/>
-</svg>
-{%- endmacro %}
-{% macro orn(stroke='#d6cdb8') -%}<div class="orn">{{ emblem(stroke, 1.1) }}</div>{%- endmacro %}
-{% macro wm(bg=False, color='#1d5a3e') -%}<div class="wm{% if bg %} bg{% endif %}" style="color:{{ color }}">{{ emblem(color, 3.2) }}{{ name }}</div>{%- endmacro %}
+{% macro wm(bg=False, color='#1d5a3e') -%}<div class="wm{% if bg %} bg{% endif %}" style="color:{{ color }}">{{ name }}</div>{%- endmacro %}
 {% macro ft(n, white=False, logo=True, chip=False) -%}
 <div class="ft"><b>{{ n }}</b><i>｜</i>{{ name }}<i>｜</i>{{ company.name }} {{ company.branch }}　TEL {{ company.tel }}</div>
 {% if logo %}<img class="lg{% if white %} white{% endif %}{% if chip %} lgchip{% endif %}" src="{{ img['landix-logo'] }}" alt="ランディックス">{% endif %}
@@ -229,20 +218,18 @@ img{display:block}
 <section class="pg cover">
   <img class="tex" src="{{ texture }}" alt="">
   <div class="card">
-    <div class="em">{{ emblem('#c9b88e', 1.5) }}</div>
+    <div class="em"><img src="{{ img['landix-logo'] }}" alt="ランディックス"></div>
     <h1>{{ name }}</h1>
     <div class="rule"></div>
     <p class="ad">東京都{{ hero.ward }}{{ hero.town }}</p>
     <p class="ty">中古一戸建て｜3LDK＋ロフト</p>
   </div>
   <p class="cdate">紹介資料｜{{ dates.published }}</p>
-  <img class="clg" src="{{ img['landix-logo'] }}" alt="ランディックス">
 </section>
 
 <!-- 2 はじめに -->
 <section class="pg">
   <div class="panel deep on-deep" style="width:150mm">
-    {{ orn('#c9b88e') }}
     <div class="abs" style="left:18mm;top:27mm;width:118mm">
       {{ label('', summary.label) }}
       <h2 class="tt">{{ summary.title[0] }}<br>{{ summary.title[1] }}</h2>
@@ -262,7 +249,6 @@ img{display:block}
 
 <!-- 3 物件の位置 -->
 <section class="pg">
-  {{ orn() }}
   <div class="abs" style="left:16mm;top:24mm;width:118mm">
     {{ label('01', '物件の位置') }}
     <h2 class="tt">物件概要</h2>
@@ -284,7 +270,6 @@ img{display:block}
 <!-- 4 街 -->
 <section class="pg">
   <div class="panel sand" style="width:146mm">
-    {{ orn() }}
     <div class="abs" style="left:16mm;top:24mm;width:118mm">
       {{ label('02', '街') }}
       <h2 class="tt">{{ town_page.title }}</h2>
@@ -303,7 +288,6 @@ img{display:block}
 
 <!-- 5 学校 -->
 <section class="pg">
-  {{ orn() }}
   <div class="abs" style="left:16mm;top:24mm;width:170mm">
     {{ label('03', school_page.label) }}
     <h2 class="tt">{{ school_page.title }}</h2>
@@ -335,7 +319,6 @@ img{display:block}
 
 <!-- 6 暮らし -->
 <section class="pg">
-  {{ orn() }}
   <div class="abs" style="left:16mm;top:24mm;width:160mm">
     {{ label('04', life_page.label) }}
     <h2 class="tt">{{ life_page.title }}</h2>
@@ -361,7 +344,6 @@ img{display:block}
 
 <!-- 7 緑 -->
 <section class="pg">
-  {{ orn() }}
   <div class="abs" style="left:16mm;top:24mm;width:150mm">
     {{ label('05', green_page.label) }}
     <h2 class="tt">{{ green_page.title }}</h2>
@@ -382,7 +364,6 @@ img{display:block}
 
 <!-- 8 交通 -->
 <section class="pg">
-  {{ orn() }}
   <div class="abs" style="left:16mm;top:24mm;width:84mm">
     {{ label('06', access_page.label) }}
     <h2 class="tt s">{{ access_page.title[0] }}<br>{{ access_page.title[1] }}</h2>
@@ -400,7 +381,6 @@ img{display:block}
 <!-- 9 住まいのポイント -->
 <section class="pg">
   <div class="panel stone" style="width:150mm">
-    {{ orn('#c4baa5') }}
     <div class="abs" style="left:18mm;top:24mm;width:118mm">
       {{ label('07', points.label) }}
       <h2 class="tt">{{ points.title }}</h2>
@@ -414,7 +394,6 @@ img{display:block}
 
 <!-- 10 写真 -->
 <section class="pg" style="background:var(--sand)">
-  {{ orn('#d0c6b1') }}
   <div class="abs" style="left:16mm;top:20mm;width:200mm">
     {{ label('08', gallery.label) }}
     <h2 class="tt s">{{ gallery.title }}</h2>
@@ -430,7 +409,6 @@ img{display:block}
 <!-- 11・12 間取り -->
 {% for pp in plan_pages %}
 <section class="pg">
-  {{ orn() }}
   <div class="abs" style="left:16mm;top:20mm;width:200mm">
     {{ label('09', '間取り') }}
     <h2 class="tt s">{{ pp.title }}<span style="font-size:9pt;color:var(--ink-3);margin-left:4mm;letter-spacing:.04em">3LDK＋ロフト｜建物 100.38㎡（約30.36坪）</span></h2>
@@ -451,7 +429,6 @@ img{display:block}
 
 <!-- 13 物件概要 -->
 <section class="pg">
-  {{ orn() }}
   <div class="abs" style="left:16mm;top:20mm;width:200mm">
     {{ label('10', '物件概要') }}
     <h2 class="tt s">物件概要</h2>
@@ -473,7 +450,7 @@ img{display:block}
 <!-- 14 裏表紙 -->
 <section class="pg back on-deep">
   <img class="tex" src="{{ texture }}" alt="">
-  <div class="rings">{{ emblem('#c9b88e', 0.6) }}</div>
+  <img class="blogo" src="{{ img['landix-logo'] }}" alt="ランディックス">
   <div class="abs" style="left:22mm;top:34mm;width:170mm">
     <p class="k">{{ name }}</p>
     <h2 class="tt" style="margin-top:3mm">{{ closing.title }}</h2>
@@ -487,7 +464,6 @@ img{display:block}
   <div class="abs" style="left:22mm;top:152mm;width:240mm">
     <p class="meta"><b style="color:#f3ecdc;font-size:8.6pt;font-weight:500">{{ company.name }} {{ company.branch }}</b><br>{{ company.zip }} {{ company.address }}<br>{{ company.license }}　取引態様：媒介（専任）<br>{{ company.groups }}</p>
   </div>
-  <img class="lg white" style="right:14mm;bottom:12mm;height:7mm" src="{{ img['landix-logo'] }}" alt="ランディックス">
 </section>
 </body>
 </html>
