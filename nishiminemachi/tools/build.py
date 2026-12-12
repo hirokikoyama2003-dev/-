@@ -41,11 +41,14 @@ FONTS = [
 ]
 WEB_FONTS = {("ZenKaku", 400), ("ZenKaku", 700), ("ZenKaku", 900), ("Outfit", "500 700")}
 
-# 画像ごとの拡大率（元写真が小さいため、ブラウザ任せより綺麗に拡大しておく）
-SCALE = {
-    "exterior": 1.5, "exterior-wide": 2, "sakurazaka-wide": 2, "ldk": 2.4, "kitchen": 2.4,
-    "street-1": 2.4, "street-2": 2.4, "street-3": 2.4, "street-4": 2.4, "landix-logo": 0.5,
+# 印刷での写真の枠（print.html の実寸 mm）。この比率で切り出し、300dpi 相当に縮小する
+PRINT_BOX = {
+    "exterior": (82, 98), "exterior-front": (48.3, 52), "street-1": (38.7, 52),
+    "ldk": (48.3, 52), "kitchen": (38.7, 52), "washroom": (48.3, 52), "bath": (38.7, 52),
+    "street-4": (88.5, 52), "sakurazaka-wide": (80, 64),
 }
+PRINT_DPI = 300
+WEB_MAX = 1400  # Web は切り出さずに全体を持つ（拡大表示で写真全体を見せる）。長辺の上限 px
 
 
 def fonts():
@@ -62,27 +65,49 @@ def fonts():
     return paths
 
 
+def fit(im, w, h):
+    """w×h にする。縮小は LANCZOS、小さい元写真（販売図面から取ったもの）は拡大して軽くシャープに"""
+    if w <= im.width:
+        return im.resize((w, h), Image.LANCZOS)
+    return im.resize((w, h), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.2, percent=45, threshold=2))
+
+
+def crop_to(im, aspect, focus, zoom=1.0):
+    """aspect（幅/高さ）で、focus（0〜1）を中心に切り出す。zoom=1 で入る限り大きく、1.25 なら一回り寄る"""
+    w, h = im.size
+    if w / h > aspect:
+        cw, ch = round(h * aspect / zoom), round(h / zoom)
+    else:
+        cw, ch = round(w / zoom), round(w / aspect / zoom)
+    x = min(max(round(focus[0] * w - cw / 2), 0), w - cw)
+    y = min(max(round(focus[1] * h - ch / 2), 0), h - ch)
+    return im.crop((x, y, x + cw, y + ch))
+
+
+def data_uri(im, fmt, **kw):
+    b = io.BytesIO()
+    im.save(b, fmt, **kw)
+    mime = {"WEBP": "image/webp", "JPEG": "image/jpeg", "PNG": "image/png"}[fmt]
+    return f"data:{mime};base64," + base64.b64encode(b.getvalue()).decode()
+
+
 def process_images():
-    """拡大・軽いシャープ処理をして、web用(WebP)と印刷用(JPEG)のバイト列を返す"""
+    """web用(WebP・全体)と印刷用(JPEG・枠の比率に切り出し)の data URI を返す"""
     web, prn = {}, {}
-    for key, k in SCALE.items():
-        ext = ".png" if key == "landix-logo" else ".jpg"
-        im = Image.open(SRC / (key + ext))
-        im = im.convert("RGBA" if key == "landix-logo" else "RGB")
-        w, h = im.size
-        im = im.resize((round(w * k), round(h * k)), Image.LANCZOS)
-        if key != "landix-logo":
-            im = im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=45, threshold=2))
-        b = io.BytesIO()
-        if key == "landix-logo":
-            im.save(b, "PNG", optimize=True)
-            web[key] = prn[key] = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
-            continue
-        im.save(b, "WEBP", quality=80, method=6)
-        web[key] = "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
-        b = io.BytesIO()
-        im.save(b, "JPEG", quality=84, optimize=True, progressive=True)
-        prn[key] = "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+    logo = Image.open(SRC / "landix-logo.png").convert("RGBA")
+    logo = logo.resize((logo.width // 2, logo.height // 2), Image.LANCZOS)
+    web["landix-logo"] = prn["landix-logo"] = data_uri(logo, "PNG", optimize=True)
+    for p in D.PHOTOS:
+        key = p["key"]
+        im = Image.open(SRC / f"{key}.jpg").convert("RGB")
+        # Web：長辺 WEB_MAX まで。小さい写真は2倍に拡大
+        k = WEB_MAX / max(im.size) if max(im.size) > WEB_MAX else (2 if max(im.size) < 1000 else 1)
+        web[key] = data_uri(fit(im, round(im.width * k), round(im.height * k)), "WEBP", quality=78, method=6)
+        if key in PRINT_BOX:
+            wmm, hmm = PRINT_BOX[key]
+            c = crop_to(im, wmm / hmm, p["focus"], p.get("zoom", 1.0))
+            pw = round(wmm / 25.4 * PRINT_DPI)
+            prn[key] = data_uri(fit(c, pw, round(pw * hmm / wmm)), "JPEG", quality=84, optimize=True, progressive=True)
     return web, prn
 
 
@@ -98,6 +123,7 @@ def walk_rows():
 def context(img):
     import plans as P
     captions = {p["key"]: p["caption"] for p in D.PHOTOS}
+    pos = {p["key"]: f'{p["focus"][0]*100:.0f}% {p["focus"][1]*100:.0f}%' for p in D.PHOTOS}
     viewer = {p["key"]: p["caption"] for p in D.PHOTOS}
     svg = {pl["key"]: P.render(pl["key"], north=pl["key"] != "loft") for pl in D.PLANS}
     svg_m = {pl["key"]: P.render(pl["key"], rotate=pl["key"] != "loft", text_scale=1.25, north=pl["key"] != "loft",
@@ -115,7 +141,7 @@ def context(img):
         day=D.DAY, town=D.TOWN, walk=walk_rows(), facilities_note=D.FACILITIES_NOTE,
         access=D.ACCESS, spec=D.SPEC, spec_pairs=spec_pairs, spec_terms=D.SPEC_TERMS,
         company=D.COMPANY, disclaimer=D.DISCLAIMER, img=img,
-        photo_caption=captions, viewer_json=json.dumps(viewer, ensure_ascii=False),
+        photo_caption=captions, pos=pos, viewer_json=json.dumps(viewer, ensure_ascii=False),
     )
 
 

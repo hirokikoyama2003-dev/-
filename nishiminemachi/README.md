@@ -6,10 +6,10 @@
 | ファイル | 中身 |
 | --- | --- |
 | `strategy.md` | 販売戦略メモ：ペルソナ、背景、訴求の優先順位、西嶺町の魅力と出典、デザインの作法、表示規約・特定電子メール法のチェック、要確認事項 |
-| `brochure/nishiminemachi-shokai.pdf` | A4縦4ページの紹介資料（メール添付用・約1.2MB） |
+| `brochure/nishiminemachi-shokai.pdf` | A4縦4ページの紹介資料（メール添付用・約1.3MB） |
 | `brochure/index.html` | スマホ向けの紹介ページ（1ファイル完結。写真・フォント込み。公開はまだしていない） |
 | `email/` | ご案内メール一式（初回・2通目・3通目・見学後のお礼・返信用）。送る順番と使い方は `email/README.md` |
-| `assets/src/` | 元の写真（いただいたPDFから取り出したもの）。`plan-*.jpg` は作図のトレース元で、資料には使っていない |
+| `assets/src/` | 写真。外観・室内・前面道路は撮影データの原本から取り込み、隣家の表札と車のナンバーをぼかし、撮影情報（EXIF）を消したもの。桜坂だけは販売図面から取ったもの。`plan-*.jpg` は作図のトレース元で、資料には使っていない |
 | `tools/` | 資料とメールの生成スクリプト（`data.py` が文言と数字、`plans.py` が間取り図の作図、`web.html`・`print.html` がデザイン、`mail/` がメールのひな形） |
 
 ## 資料のページ構成（PDF）
@@ -22,7 +22,7 @@
 ## 直し方
 
 1. 文言・数字・日付を変える → `tools/data.py`
-2. 写真を差し替える → `assets/src/` の同じ名前のファイルを置き換える（`exterior.jpg` `ldk.jpg` など）
+2. 写真を差し替える → `python3 tools/import_photos.py ldk=/path/IMG_xxxx.jpeg` で取り込む（表札・ナンバーのぼかしと撮影情報の削除をしてから `assets/src/` に保存する。ぼかす場所は同じファイルの `MASKS`）。原本はリポジトリに入れない。印刷では枠の比率に切り出して300dpi相当に縮小、Webは長辺1400pxで写真全体を持つ。切り出す中心は `data.py` の `PHOTOS` の `focus`（寄せるときは `zoom`）
 3. `python3 tools/build.py` を実行すると、`brochure/` の PDF と HTML が作り直される（`print` / `web` を付けると片方だけ）
    （初回だけフォントを `.cache/fonts/` に取得します。Node と Playwright が必要）
 

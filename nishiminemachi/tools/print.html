@@ -90,6 +90,7 @@ img{display:block}
 .rc .imgs.n2{grid-template-columns:1.25fr 1fr}
 .rc .hd{display:grid;grid-template-columns:9mm 1fr;gap:2mm;margin-top:3mm;align-items:start}
 .rc .rno{font-size:14pt;margin-top:.6mm}
+.figs{display:flex;flex-wrap:wrap;gap:0 5mm}
 .fig{display:flex;align-items:baseline;gap:2mm;margin-top:1.6mm}
 .fig b{font-family:var(--num);font-weight:700;font-size:14pt;color:var(--green-ink);line-height:1}
 .fig span{font-size:6.8pt;color:var(--ink-2)}
@@ -222,7 +223,7 @@ h3.mini{font-size:10pt;font-weight:900;margin:6mm 0 2mm;letter-spacing:.04em}
       {% endif %}
       <div class="hd"><div class="rno">{{ '%02d' % (loop.index + 1) }}</div>
         <div><h3>{{ r.title }}</h3><p>{{ r.body }}</p>
-          {% if r.imgs and r.stats %}{% for b,l,m in r.stats %}<div class="fig"><b>{{ b }}</b><span>{{ l }}{% if m %}・{{ m }}{% endif %}</span></div>{% endfor %}{% endif %}
+          {% if r.imgs and r.stats %}<div class="figs">{% for b,l,m in r.stats %}<div class="fig"><b>{{ b }}</b><span>{{ l }}{% if m %}・{{ m }}{% endif %}</span></div>{% endfor %}</div>{% endif %}
         </div></div>
     </article>
     {% endfor %}

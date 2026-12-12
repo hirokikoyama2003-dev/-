@@ -58,7 +58,7 @@ REASONS = [
         "title": "南側 約6.5mの公道",
         "body": "前面が開けた明るい立地。車の出し入れもしやすい道幅で、駐車スペースは1台分。私道負担はありません。",
         "stats": [("約6.5m", "南側の公道", "")],
-        "imgs": ["exterior-wide", "street-1"],
+        "imgs": ["exterior-front", "street-1"],
     },
     {
         "title": "2階LDK 約20.3帖・床暖房・ロフト",
@@ -68,11 +68,11 @@ REASONS = [
         "imgs": ["ldk", "kitchen"],
     },
     {
-        "title": "約12.3帖の主寝室とトイレ2か所",
-        "body": "1階の主寝室は、小さいうちは家族で並んで眠れる広さ。洋室は約5.6帖と約6.0帖の2室。"
-                "トイレは1階と2階にあり、朝の支度が重なっても安心です。",
-        "stats": [("約12.3帖", "1階の洋室", "主寝室に"), ("2か所", "トイレ", "1階・2階")],
-        "imgs": [],
+        "title": "1階に主寝室と水まわり",
+        "body": "1階には、約12.3帖の主寝室と浴室・洗面室。主寝室は、小さいうちは家族で並んで眠れる広さです。"
+                "トイレは1階と2階の2か所。朝の支度が重なっても安心です。",
+        "stats": [("約12.3帖", "1階の主寝室", ""), ("2か所", "トイレ", "")],
+        "imgs": ["washroom", "bath"],
     },
     {
         "title": "低層住宅が中心の西嶺町",
@@ -83,17 +83,19 @@ REASONS = [
     },
 ]
 
-# 写真（ファイル名は assets/src/ のもの。差し替えは同名で置き換え）
+# 写真（assets/src/{key}.jpg。原本の取り込みは tools/import_photos.py で、表札・ナンバーをぼかしてから）
+# focus は切り出すときの中心（幅・高さに対する割合）。印刷は枠の比率に切り出し、Web は表示位置に使う
 PHOTOS = [
-    {"key": "exterior", "caption": "外観", "note": ""},
-    {"key": "exterior-wide", "caption": "外観と前面道路", "note": "駐車スペース1台"},
-    {"key": "ldk", "caption": "LDK（約20.3帖）", "note": "床暖房付き"},
-    {"key": "kitchen", "caption": "キッチン", "note": ""},
-    {"key": "street-2", "caption": "外観", "note": ""},
-    {"key": "street-3", "caption": "外観", "note": ""},
-    {"key": "street-1", "caption": "前面道路（南側 約6.5m公道）", "note": ""},
-    {"key": "street-4", "caption": "前面道路（南側 約6.5m公道）", "note": ""},
-    {"key": "sakurazaka-wide", "caption": "周辺環境：桜坂（田園調布本町）", "note": "春の桜並木"},
+    {"key": "exterior", "caption": "外観", "note": "", "focus": (0.52, 0.5)},
+    {"key": "exterior-front", "caption": "外観と前面道路", "note": "駐車スペース1台", "focus": (0.55, 0.62), "zoom": 1.3},
+    {"key": "exterior-side", "caption": "外観", "note": "", "focus": (0.62, 0.5)},
+    {"key": "ldk", "caption": "LDK（約20.3帖）", "note": "床暖房付き", "focus": (0.45, 0.5)},
+    {"key": "kitchen", "caption": "キッチン", "note": "床下収納あり", "focus": (0.49, 0.5)},
+    {"key": "washroom", "caption": "洗面室（1階）", "note": "", "focus": (0.55, 0.5)},
+    {"key": "bath", "caption": "浴室（1階）", "note": "", "focus": (0.48, 0.5)},
+    {"key": "street-1", "caption": "前面道路（南側 約6.5m公道）", "note": "", "focus": (0.5, 0.5)},
+    {"key": "street-4", "caption": "前面道路（南側 約6.5m公道）", "note": "", "focus": (0.5, 0.5)},
+    {"key": "sakurazaka-wide", "caption": "周辺環境：桜坂（田園調布本町）", "note": "春の桜並木", "focus": (0.5, 0.5)},
 ]
 
 # 間取り図は tools/plans.py で作図（販売図面の画像は使わない）。memo は図の横に添える一言
@@ -200,4 +202,4 @@ COMPANY = {
     "groups": "(公社)全日本不動産協会会員／(公財)東日本不動産流通機構会員／(一社)不動産流通経営協会(FRK)／(公社)首都圏不動産公正取引協議会加盟",
     "url": "https://landix.jp/",
 }
-DISCLAIMER = "※図面と現況が異なる場合は現況を優先します。※写真は撮影時のもので、現況と異なる場合があります。周辺環境の写真（桜坂）は物件からの眺めではありません。"
+DISCLAIMER = "※図面と現況が異なる場合は現況を優先します。※写真は撮影時のもので、現況と異なる場合があります。写真の家具・車は価格に含まれません。周辺環境の写真（桜坂）は物件からの眺めではありません。"

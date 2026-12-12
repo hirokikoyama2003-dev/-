@@ -127,6 +127,7 @@ h1 .kana{display:block;font-size:.75rem;letter-spacing:.5em;color:var(--ink-3);m
 .rc .imgs.n2 .ph{aspect-ratio:auto;height:clamp(150px,42vw,260px)}
 .rc .hd{display:grid;grid-template-columns:44px 1fr;gap:4px;margin-top:14px}
 .rc .rno{font-size:1.375rem;margin-top:4px}
+.figs{display:flex;flex-wrap:wrap;gap:0 20px}
 .fig{display:flex;align-items:baseline;gap:8px;margin-top:10px}
 .fig b{font-family:var(--num);font-weight:700;font-size:1.5rem;color:var(--green-ink);line-height:1}
 .fig span{font-size:.8125rem;color:var(--ink-2)}
@@ -142,6 +143,7 @@ h1 .kana{display:block;font-size:.75rem;letter-spacing:.5em;color:var(--ink-3);m
 /* photos */
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gallery .ph{aspect-ratio:4/3}
+@media (max-width:859px){.gallery figure:first-child{grid-column:1/-1}.gallery figure:first-child .ph{aspect-ratio:3/2}}
 @media (min-width:860px){.gallery{grid-template-columns:repeat(3,1fr);gap:16px}}
 
 /* plans */
@@ -248,7 +250,7 @@ dialog::backdrop{background:rgba(12,16,14,.92)}
 <main>
 <section class="hero">
   <div class="wrap grid">
-    <figure><button class="ph" type="button" data-view="exterior" aria-label="外観の写真を拡大"><img src="{{ img['exterior'] }}" alt="外観。白い外壁の2階建て。前面に駐車スペース" width="1000" height="976"></button><figcaption class="cap">外観</figcaption></figure>
+    <figure><button class="ph" type="button" data-view="exterior" aria-label="外観の写真を拡大"><img src="{{ img['exterior'] }}" alt="外観。白い外壁の2階建て。前面に駐車スペース" width="1400" height="1050" style="object-position:{{ pos['exterior'] }}"></button><figcaption class="cap">外観</figcaption></figure>
     <div>
       <span class="chip">{{ hero.eyebrow }}</span>
       <h1><span class="ward">{{ hero.ward }}</span><span class="town">{{ hero.town }}</span><span class="kana">{{ hero.town_kana }}</span></h1>
@@ -298,14 +300,14 @@ dialog::backdrop{background:rgba(12,16,14,.92)}
       {% for r in reasons[1:] %}
       <article class="rc">
         {% if r.imgs %}
-        <div class="imgs{% if r.imgs|length == 2 %} n2{% endif %}">{% for k in r.imgs %}<button class="ph" type="button" data-view="{{ k }}" aria-label="{{ photo_caption[k] }}の写真を拡大"><img src="{{ img[k] }}" alt="{{ photo_caption[k] }}"></button>{% endfor %}</div>
+        <div class="imgs{% if r.imgs|length == 2 %} n2{% endif %}">{% for k in r.imgs %}<button class="ph" type="button" data-view="{{ k }}" aria-label="{{ photo_caption[k] }}の写真を拡大"><img src="{{ img[k] }}" alt="{{ photo_caption[k] }}" style="object-position:{{ pos[k] }}"></button>{% endfor %}</div>
         <p class="cap">{% for k in r.imgs %}{{ photo_caption[k] }}{% if not loop.last %}／{% endif %}{% endfor %}</p>
         {% else %}
         <div class="statpanel">{% for b,l,m in r.stats %}<div class="stat"><b>{{ b }}</b><span>{{ l }}<br>{{ m }}</span></div>{% endfor %}</div>
         {% endif %}
         <div class="hd"><div class="rno">{{ '%02d' % (loop.index + 1) }}</div>
           <div><h3>{{ r.title }}</h3><p>{{ r.body }}</p>
-            {% if r.imgs and r.stats %}{% for b,l,m in r.stats %}<div class="fig"><b>{{ b }}</b><span>{{ l }}{% if m %}・{{ m }}{% endif %}</span></div>{% endfor %}{% endif %}
+            {% if r.imgs and r.stats %}<div class="figs">{% for b,l,m in r.stats %}<div class="fig"><b>{{ b }}</b><span>{{ l }}{% if m %}・{{ m }}{% endif %}</span></div>{% endfor %}</div>{% endif %}
           </div></div>
       </article>
       {% endfor %}
@@ -317,7 +319,8 @@ dialog::backdrop{background:rgba(12,16,14,.92)}
   <div class="wrap">
     <div class="sh"><span class="n">02</span><h2 id="h-photos">写真</h2></div>
     <div class="gallery">
-      {% for p in photos %}<figure><button class="ph" type="button" data-view="{{ p.key }}" aria-label="{{ p.caption }}の写真を拡大"><img src="{{ img[p.key] }}" alt="{{ p.caption }}"></button><figcaption class="cap">{{ p.caption }}{% if p.note %}｜{{ p.note }}{% endif %}</figcaption></figure>{% endfor %}
+      {% set shown = ['exterior'] + reasons|map(attribute='imgs')|sum(start=[]) %}
+      {% for p in photos if p.key != 'sakurazaka-wide' %}<figure><button class="ph" type="button" data-view="{{ p.key }}" aria-label="{{ p.caption }}の写真を拡大">{% if p.key in shown %}<img data-same="{{ p.key }}" alt="{{ p.caption }}" style="object-position:{{ pos[p.key] }}">{% else %}<img src="{{ img[p.key] }}" alt="{{ p.caption }}" style="object-position:{{ pos[p.key] }}">{% endif %}</button><figcaption class="cap">{{ p.caption }}{% if p.note %}｜{{ p.note }}{% endif %}</figcaption></figure>{% endfor %}
     </div>
     <p class="note" style="margin-top:12px">{{ disclaimer }}</p>
   </div>
@@ -419,6 +422,8 @@ dialog::backdrop{background:rgba(12,16,14,.92)}
 
 <script>
 (()=>{
+/* ギャラリーは、上に出ている同じ写真のデータを使う（ページを軽くするため） */
+document.querySelectorAll('img[data-same]').forEach(g=>{const o=document.querySelector('[data-view="'+g.dataset.same+'"] img[src]');if(o)g.src=o.src;});
 const V={{ viewer_json|safe }};
 const keys=Object.keys(V);
 const dlg=document.getElementById('viewer'),im=dlg.querySelector('img'),cap=dlg.querySelector('.c');
