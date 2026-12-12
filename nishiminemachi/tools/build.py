@@ -93,11 +93,6 @@ def context(img):
         viewer.setdefault(p["key"], p["caption"])
     for pl in D.PLANS:
         viewer[pl["key"]] = f"間取り図（{pl['label']}）"
-    mailto = "mailto:{}?subject={}&body={}".format(
-        D.AGENT["mail"],
-        urllib.request.quote(D.MAIL_SUBJECT),
-        urllib.request.quote(D.MAIL_BODY),
-    )
     spec = dict(D.SPEC)
     order = [("販売価格", "所在地"), ("交通",), ("土地面積", "建物面積"), ("私道負担", "間取り"),
              ("構造", "築年月"), ("土地権利", "地目"), ("用途地域", "防火指定"),
@@ -109,8 +104,8 @@ def context(img):
         letter=D.LETTER, reasons=D.REASONS, photos=D.PHOTOS, plans=D.PLANS, plan_note=D.PLAN_NOTE,
         day=D.DAY, town=D.TOWN, facilities=D.FACILITIES, facilities_note=D.FACILITIES_NOTE,
         access=D.ACCESS, spec=D.SPEC, spec_pairs=spec_pairs, spec_terms=D.SPEC_TERMS,
-        company=D.COMPANY, agent=D.AGENT, disclaimer=D.DISCLAIMER, img=img,
-        photo_caption=captions, viewer_json=json.dumps(viewer, ensure_ascii=False), mailto=mailto,
+        company=D.COMPANY, disclaimer=D.DISCLAIMER, img=img,
+        photo_caption=captions, viewer_json=json.dumps(viewer, ensure_ascii=False),
     )
 
 

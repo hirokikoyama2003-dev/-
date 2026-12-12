@@ -67,6 +67,8 @@ h1 .kana{display:block;font-family:var(--sans);font-size:.75rem;font-weight:400;
 .btn.primary{background:var(--cta);border-color:var(--cta);color:var(--cta-ink);box-shadow:0 4px 14px rgba(194,60,39,.25)}
 .btn svg{width:20px;height:20px}
 .btn small{font-weight:400;font-size:.75rem;opacity:.85}
+.btns.one{grid-template-columns:1fr!important}
+.hours{margin:0;font-size:.8125rem;color:var(--ink-3);text-align:center}
 @media (min-width:840px){
   .hero{padding:32px 0 16px}
   .hero .grid{grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
@@ -175,10 +177,8 @@ h3.mini{font-size:1rem;margin:0 0 10px}
 .contact{background:var(--ink);color:#fff;border-radius:var(--r);padding:28px 22px;display:grid;gap:18px}
 .contact h2{color:#fff;margin:0}
 .contact p{margin:0;color:#d5dae1}
-.agent{display:flex;align-items:center;gap:14px}
-.agent .av{width:52px;height:52px;border-radius:50%;background:#2c3a4b;display:grid;place-items:center;font-family:var(--serif);font-size:1.375rem}
-.agent b{font-size:1.125rem;display:block}
-.agent span{font-size:.8125rem;color:#c3cad3}
+.contact .shop{margin-top:18px;font-size:.875rem;color:#c3cad3;line-height:1.7}
+.contact .shop b{display:block;color:#fff;font-size:1.0625rem}
 .contact .btn{border-color:#3a4859;background:#26323f;color:#fff}
 .contact .btn.primary{background:var(--cta);border-color:var(--cta)}
 .contact .big{font-family:var(--serif);font-size:1.75rem;letter-spacing:.04em}
@@ -190,7 +190,7 @@ footer .co{font-size:.8125rem;color:var(--ink-2);font-weight:700}
 footer p{margin:0 0 8px}
 
 /* sticky cta */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.4fr;gap:8px;transform:translateY(110%);transition:transform .25s ease}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:grid;gap:8px;transform:translateY(110%);transition:transform .25s ease}
 .dock.on{transform:none}
 .dock .btn{min-height:48px;font-size:.9375rem}
 @media (min-width:840px){.dock{left:auto;right:20px;bottom:20px;width:420px;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);transform:translateY(calc(100% + 40px))}}
@@ -215,7 +215,7 @@ dialog::backdrop{background:rgba(10,14,20,.92)}
   <div class="wrap">
     <img src="{{ img['landix-logo'] }}" alt="ランディックス" width="88" height="22">
     <div class="ttl">{{ hero.ward }}{{ hero.town }}｜中古一戸建て</div>
-    <a class="tel" href="tel:{{ agent.mobile_tel }}" aria-label="担当者に電話する {{ agent.mobile }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>電話</a>
+    <a class="tel" href="tel:{{ company.tel_link }}" aria-label="{{ company.branch }}に電話する {{ company.tel }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>電話</a>
   </div>
 </header>
 
@@ -230,9 +230,9 @@ dialog::backdrop{background:rgba(10,14,20,.92)}
       <p class="sub">{{ hero.sub }}</p>
       <p class="price"><span class="lb">販売価格</span><b class="num">{{ price.amount }}</b><span class="u">{{ price.unit }}</span><small>（{{ price.note }}）</small></p>
       <ul class="facts">{% for k,v in key_facts %}<li><span>{{ k }}</span><b>{{ v }}</b></li>{% endfor %}</ul>
-      <div class="btns" id="cta">
-        <a class="btn primary" href="{{ mailto }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>見学を予約する</a>
-        <a class="btn" href="tel:{{ agent.mobile_tel }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>電話する <small class="num">{{ agent.mobile }}</small></a>
+      <div class="btns one" id="cta">
+        <a class="btn primary" href="tel:{{ company.tel_link }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>電話で見学を予約する <small class="num">{{ company.tel }}</small></a>
+        <p class="hours"><span class="nw">{{ company.name }} {{ company.branch }}</span>｜<span class="nw">定休日 {{ company.holiday }}</span></p>
       </div>
     </div>
   </div>
@@ -368,13 +368,12 @@ dialog::backdrop{background:rgba(10,14,20,.92)}
     <div class="contact">
       <div>
         <h2 id="h-contact">ご見学・お問い合わせ</h2>
-        <p style="margin-top:10px">空室のため、ご希望の日時でご案内できます。年内・年始のご見学も承ります。メールなら、ご希望日時を書いて送るだけです。</p>
-        <div class="agent" style="margin-top:18px"><div class="av" aria-hidden="true">古</div><div><span>担当</span><b>{{ agent.name }}</b><span>{{ company.name }} {{ company.branch }}</span></div></div>
+        <p style="margin-top:10px">空室のため、ご希望の日時でご案内できます。年内・年始のご見学も承ります。お電話で「西嶺町の戸建を見たい」とお伝えください。</p>
+        <p class="shop"><b>{{ company.name }} {{ company.branch }}</b>{{ company.zip }} {{ company.address }}</p>
       </div>
-      <div class="btns" style="grid-template-columns:1fr">
-        <a class="btn primary" href="{{ mailto }}">見学を予約する（メール）</a>
-        <a class="btn" href="tel:{{ agent.mobile_tel }}"><span class="big num">{{ agent.mobile }}</span></a>
-        <small>担当者直通（携帯）。店舗 {{ company.tel }}／定休日 {{ company.holiday }}</small>
+      <div class="btns one">
+        <a class="btn primary" href="tel:{{ company.tel_link }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span class="big num">{{ company.tel }}</span></a>
+        <small>受付：定休日（{{ company.holiday }}）以外。ご案内のメールをお受け取りの方は、そのメールへのご返信でもご予約いただけます。</small>
       </div>
     </div>
   </div>
@@ -391,8 +390,7 @@ dialog::backdrop{background:rgba(10,14,20,.92)}
 </footer>
 
 <nav class="dock" aria-label="お問い合わせ">
-  <a class="btn" href="tel:{{ agent.mobile_tel }}">電話する</a>
-  <a class="btn primary" href="{{ mailto }}">見学を予約する</a>
+  <a class="btn primary" href="tel:{{ company.tel_link }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>電話で見学を予約する <small class="num">{{ company.tel }}</small></a>
 </nav>
 
 <dialog id="viewer" aria-label="写真を拡大表示">

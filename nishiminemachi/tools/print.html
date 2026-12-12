@@ -152,8 +152,8 @@ h3.mini{font-size:9pt;margin:0 0 1.5mm}
 {%- endmacro %}
 {% macro rf(n) -%}
 <div class="rf">
-  <div class="who"><span>担当　{{ company.name }} {{ company.branch }}</span><b>{{ agent.name }}</b></div>
-  <div class="tel num">{{ agent.mobile }}<small>担当者直通（携帯）｜{{ agent.mail }}｜店舗 {{ company.tel }}｜定休日 {{ company.holiday }}</small></div>
+  <div class="who"><span>ご見学・お問い合わせ</span><b>{{ company.name }}<br>{{ company.branch }}</b></div>
+  <div class="tel num">{{ company.tel }}<small>定休日 {{ company.holiday }}｜FAX {{ company.fax }}｜{{ company.url }}</small></div>
   <div class="meta">取引態様：媒介（専任）<br>情報公開日 {{ dates.published }}<br>有効期限 {{ dates.valid_until }}<br><span class="pg">{{ n }} / 4</span></div>
 </div>
 {%- endmacro %}
