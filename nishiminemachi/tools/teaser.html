@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>{{ name }}｜{{ title }}｜紹介資料</title>
+<style>
+{{ fontface|safe }}
+:root{
+  --ink:#23292b; --ink-2:#465049; --ink-3:#6c736f; --line:#dcd5c8;
+  --deep:#1e3a2d; --deep-2:#2a4a3c; --green:#2a7d55; --green-ink:#1d5a3e; --green-soft:#e7efe9;
+  --sand:#f2ede3; --stone:#e3dccd; --gold:#c9b88e; --gold-ink:#8a7347; --on-deep:#e9eee9; --on-deep-2:#b9c7bd;
+  --sans:"ZenKaku",sans-serif; --num:"Outfit","ZenKaku",sans-serif;
+  --fp-accent:#1d5a3e;
+}
+@page{size:297mm 210mm;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);font-size:8.4pt;line-height:1.85;word-break:auto-phrase;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;font-feature-settings:"palt" 0}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block}
+.num{font-family:var(--num)}
+.pg{width:297mm;height:210mm;position:relative;overflow:hidden;break-after:page;background:#fff}
+.abs{position:absolute}
+.ph{position:absolute;overflow:hidden;background:#e9e5dc}
+.ph img{width:100%;height:100%;object-fit:cover}
+.chip{position:absolute;left:0;bottom:0;background:rgba(255,255,255,.94);font-size:6.6pt;line-height:1;padding:1.6mm 3mm 1.5mm;color:var(--ink);letter-spacing:.04em}
+
+/* 柱 */
+.orn{position:absolute;left:-17mm;top:-17mm;width:44mm;height:44mm;opacity:.55}
+.wm{position:absolute;right:11mm;top:8.5mm;display:flex;align-items:center;gap:2mm;font-size:7pt;letter-spacing:.32em;color:var(--green-ink);font-weight:500}
+.wm svg{width:6.4mm;height:6.4mm}
+.wm.bg{background:rgba(255,255,255,.92);padding:1.4mm 1.2mm 1.4mm 2.4mm;border-radius:.6mm}
+.ft{position:absolute;left:12mm;bottom:6.6mm;font-size:5.8pt;color:var(--ink-3);letter-spacing:.04em;display:flex;gap:2.4mm;align-items:center}
+.ft b{font-family:var(--num);font-weight:600;color:var(--ink);font-size:6.6pt}
+.ft i{font-style:normal;color:var(--line)}
+.on-deep .ft{color:var(--on-deep-2)} .on-deep .ft b{color:var(--on-deep)}
+.lg{position:absolute;right:11mm;bottom:5.6mm;height:4.8mm}
+.lg.white{filter:brightness(0) invert(1);opacity:.9}
+
+/* 見出し */
+.lb{font-size:6.8pt;font-weight:700;color:var(--green);letter-spacing:.24em;display:flex;align-items:center;gap:2.4mm}
+.lb .n{font-family:var(--num);font-weight:600;font-size:7.6pt;letter-spacing:.06em}
+.lb::after{content:"";width:9mm;border-top:.3mm solid currentColor;opacity:.6}
+.tt{font-weight:300;font-size:25pt;line-height:1.38;letter-spacing:.05em;margin-top:2.4mm;color:var(--ink);font-feature-settings:"palt"}
+.tt.s{font-size:22pt}
+.lead{font-size:8.8pt;line-height:1.9;color:var(--ink-2);margin-top:3.6mm}
+.note{font-size:6pt;line-height:1.65;color:var(--ink-3)}
+.attr.l{right:auto;left:44mm}
+.lg.lgchip{background:#fff;padding:1.2mm 1.6mm;height:7.2mm;right:9.4mm;bottom:4.4mm;border-radius:.6mm}
+.attr{position:absolute;right:1.6mm;bottom:1.4mm;font-size:4.8pt;color:#6c736f;background:rgba(255,255,255,.85);padding:.5mm 1.4mm;border-radius:.4mm}
+.mapbox{position:absolute;overflow:hidden}
+.mapbox svg{display:block;width:100%;height:auto}
+
+/* 1 表紙 */
+.cover{background:var(--deep);color:var(--on-deep)}
+.cover .tex{position:absolute;inset:0;width:100%;height:100%}
+.card{position:absolute;left:100.5mm;top:38mm;width:96mm;height:116mm;border:.35mm solid rgba(201,184,142,.8);border-radius:3.2mm;
+  display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:15mm}
+.card .em{width:25mm;height:25mm}
+.card h1{font-weight:300;font-size:27pt;letter-spacing:.34em;margin:8mm 0 0 .34em;color:#f3ecdc;line-height:1.2}
+.card .rule{width:16mm;border-top:.3mm solid var(--gold);margin:6.5mm 0 5.4mm;opacity:.8}
+.card .ad{font-size:8.6pt;letter-spacing:.26em;color:#e6dfcd;margin-left:.26em}
+.card .ty{font-size:6.8pt;letter-spacing:.22em;color:var(--gold);margin-top:2.2mm;margin-left:.22em}
+.cover .clg{position:absolute;left:50%;bottom:17mm;height:6.2mm;transform:translateX(-50%);filter:brightness(0) invert(1);opacity:.92}
+.cover .cdate{position:absolute;left:12mm;bottom:9mm;font-size:6pt;letter-spacing:.2em;color:var(--on-deep-2)}
+
+/* 2 はじめに */
+.panel{position:absolute;top:0;bottom:0;left:0}
+.panel.deep{background:var(--deep);color:var(--on-deep)}
+.panel.sand{background:var(--sand)}
+.panel.stone{background:var(--stone)}
+.on-deep .lb{color:var(--gold)}
+.on-deep .tt{color:#f3ecdc}
+.sum-body{column-count:2;column-gap:9mm;font-size:8.1pt;line-height:1.95;color:#d3ddd6}
+.sum-body p{break-inside:avoid;margin-bottom:2.4mm}
+.price{display:flex;align-items:baseline;gap:1.4mm;color:#f3ecdc}
+.price .k{font-size:7pt;letter-spacing:.2em;color:var(--gold);margin-right:3mm;font-weight:700}
+.price b{font-family:var(--num);font-weight:500;font-size:31pt;letter-spacing:.01em;line-height:1}
+.price .u{font-size:12pt;font-weight:500}
+.price small{font-size:7pt;color:var(--on-deep-2);margin-left:1mm}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4mm 0;margin-top:5mm;border-top:.25mm solid rgba(201,184,142,.4);padding-top:4mm}
+.facts li{line-height:1.4;border-left:.25mm solid rgba(201,184,142,.4);padding-left:3mm}
+.facts span{display:block;font-size:6.2pt;color:var(--on-deep-2);letter-spacing:.1em}
+.facts b{font-size:9.6pt;font-weight:500;color:#f3ecdc}
+.cap{font-size:6.2pt;color:var(--ink-3);margin-top:1.4mm;letter-spacing:.03em}
+
+/* 3 物件の位置 */
+.addr{font-size:12.5pt;font-weight:500;letter-spacing:.14em;padding-bottom:2.6mm;border-bottom:.3mm solid var(--gold-ink)}
+.dt{width:100%;border-collapse:collapse;font-size:7.8pt;line-height:1.55}
+.dt th,.dt td{text-align:left;vertical-align:top;padding:1.55mm 0;border-bottom:.2mm solid var(--line)}
+.dt th{width:29mm;font-weight:500;color:var(--ink-3);letter-spacing:.06em;padding-left:1mm}
+.dt td.pr{font-weight:700;font-size:9pt}
+.nw{white-space:nowrap}
+
+/* 4 街 */
+.titems{display:grid;gap:3.4mm}
+.titems dt{font-size:8.9pt;font-weight:700;letter-spacing:.04em;color:var(--green-ink);display:flex;gap:2mm;align-items:center}
+.titems dt::before{content:"";width:1.6mm;height:1.6mm;border-radius:50%;background:var(--green);flex:none}
+.titems dd{font-size:7.8pt;line-height:1.85;color:var(--ink-2);margin-top:.6mm;padding-left:3.6mm}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.tile{background:var(--green-soft);border-radius:1.4mm;padding:3.2mm 3.6mm 3mm;line-height:1.4}
+.tile span{display:block;font-size:6.4pt;color:var(--ink-3);letter-spacing:.08em}
+.tile b{display:block;font-family:var(--num);font-weight:600;font-size:15pt;color:var(--green-ink);margin-top:1.2mm;letter-spacing:.02em}
+.tile small{display:block;font-size:6.4pt;color:var(--ink-2);margin-top:.8mm}
+
+/* 5 学校 */
+.sch{position:absolute;color:#fff;border-radius:1.2mm;padding:7mm 7mm 6mm;overflow:hidden}
+.sch.a{background:var(--deep)}
+.sch.b{background:#5a4a33}
+.sch .kind{font-size:6.8pt;letter-spacing:.2em;color:var(--gold);font-weight:700}
+.sch h3{font-size:15pt;font-weight:500;letter-spacing:.06em;margin-top:1.6mm;line-height:1.3}
+.sch .big{display:flex;align-items:baseline;gap:3mm;margin-top:5mm}
+.sch .big b{font-family:var(--num);font-weight:500;font-size:34pt;line-height:1;letter-spacing:.01em}
+.sch .big span{font-size:11pt;font-weight:500}
+.sch .yr{display:inline-block;margin-top:3.6mm;font-size:7pt;border:.3mm solid rgba(255,255,255,.55);border-radius:4mm;padding:.4mm 3mm;letter-spacing:.1em}
+.sch p{font-size:7.7pt;line-height:1.85;color:rgba(255,255,255,.86);margin-top:3.6mm}
+.sch .ico{position:absolute;right:6mm;top:6mm;width:15mm;height:15mm;opacity:.5}
+.nine{display:grid;grid-template-columns:6fr 3fr;gap:1mm;height:8.4mm}
+.nine div{display:flex;align-items:center;justify-content:center;font-size:7.2pt;font-weight:700;color:#fff;letter-spacing:.08em}
+.nine .e{background:var(--deep);border-radius:1mm 0 0 1mm}
+.nine .j{background:#5a4a33;border-radius:0 1mm 1mm 0}
+.ticks{display:grid;grid-template-columns:repeat(9,1fr);font-family:var(--num);font-size:6pt;color:var(--ink-3);text-align:center;margin-top:1mm}
+.nur{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.nur li{border-top:.3mm solid var(--ink);padding-top:1.8mm;line-height:1.45}
+.nur small{display:block;font-size:6.2pt;color:var(--ink-3)}
+.nur b{font-size:8.2pt;font-weight:700}
+.nur span{display:block;font-family:var(--num);font-size:9pt;font-weight:600;color:var(--green-ink);margin-top:.6mm}
+.mini-h{font-size:8.6pt;font-weight:700;letter-spacing:.08em;margin-bottom:2.4mm}
+
+/* 6 暮らし */
+.walk .row{display:grid;grid-template-columns:15mm 52mm 15mm 1fr;align-items:center;height:9.4mm;font-size:8.2pt;border-bottom:.2mm solid var(--line)}
+.walk .tag{justify-self:start;font-size:6.4pt;font-weight:700;color:var(--green-ink);background:var(--green-soft);border-radius:1mm;padding:0 1.8mm;line-height:1.8}
+.walk .nm{font-weight:700;white-space:nowrap}
+.walk .mi{font-weight:700;white-space:nowrap;font-size:7.8pt}
+.bar{position:relative;height:100%;background-image:linear-gradient(to right,var(--line) .2mm,transparent .2mm);background-size:25% 100%;background-position:-.1mm 0;border-left:.3mm solid var(--ink-3)}
+.bar i{position:absolute;left:0;top:50%;height:3.2mm;margin-top:-1.6mm;background:var(--green);border-radius:0 1mm 1mm 0}
+.bar b{position:absolute;top:50%;transform:translateY(-50%);margin-left:1.8mm;font-family:var(--num);font-weight:600;font-size:8.4pt;white-space:nowrap}
+.axis{display:grid;grid-template-columns:15mm 52mm 15mm 1fr}
+.axis .sc{grid-column:4;position:relative;height:4.6mm}
+.axis .sc span{position:absolute;top:.8mm;transform:translateX(-50%);font-family:var(--num);font-size:6pt;color:var(--ink-3)}
+.axis .sc span:first-child{transform:none}
+.axis .sc span:last-child{transform:translateX(-100%)}
+.day{position:relative;padding-left:7mm}
+.day::before{content:"";position:absolute;left:1.5mm;top:2mm;bottom:3mm;border-left:.45mm dotted var(--green)}
+.day li{position:relative;margin-bottom:3.4mm;line-height:1.5}
+.day li::before{content:"";position:absolute;left:-7mm;top:1mm;width:2.8mm;height:2.8mm;border-radius:50%;background:#fff;border:.5mm solid var(--green)}
+.day time{font-family:var(--num);font-weight:700;font-size:9pt;color:var(--green-ink);margin-right:2.4mm}
+.day b{font-size:8.2pt;font-weight:700}
+.day span{display:block;font-size:7.2pt;color:var(--ink-2);margin-top:.4mm}
+.box{background:var(--sand);border-radius:1.4mm;padding:4.6mm 5.4mm}
+.box h3{font-size:9pt;font-weight:700;color:var(--green-ink);letter-spacing:.05em}
+.box p{font-size:7.8pt;line-height:1.85;color:var(--ink-2);margin-top:1.4mm}
+
+/* 7 緑 */
+.gitems{display:grid;gap:3.6mm}
+.gitems h3{font-size:9.6pt;font-weight:700;color:var(--green-ink);letter-spacing:.05em}
+.gitems p{font-size:7.9pt;line-height:1.9;color:var(--ink-2);margin-top:.8mm}
+
+/* 8 交通 */
+.stations{display:grid;gap:0}
+.stations li{display:grid;grid-template-columns:1fr auto;align-items:baseline;border-bottom:.2mm solid var(--line);padding:2mm 0 1.6mm}
+.stations small{display:block;font-size:6.2pt;color:var(--ink-3)}
+.stations b{font-size:9.6pt;font-weight:700}
+.stations span{font-size:9.4pt;font-weight:700}
+.stations li.sub b,.stations li.sub span{font-size:8.4pt;font-weight:500;color:var(--ink-2)}
+.route{display:block}
+.car{position:absolute;left:4mm;top:4mm;background:rgba(255,255,255,.94);border-radius:1mm;padding:3.6mm 4.4mm;width:60mm}
+.car h3{font-size:9.4pt;font-weight:700;color:var(--green-ink);letter-spacing:.08em}
+.car p{font-size:7.2pt;line-height:1.75;color:var(--ink-2);margin-top:1mm}
+
+/* 9 ポイント */
+.checks li{display:grid;grid-template-columns:6mm 1fr;font-size:9pt;line-height:1.7;padding:2.6mm 0;border-bottom:.2mm solid rgba(35,41,43,.14)}
+.checks li::before{content:"";width:3.2mm;height:1.7mm;border-left:.5mm solid var(--green-ink);border-bottom:.5mm solid var(--green-ink);transform:rotate(-45deg);margin-top:1.4mm}
+
+/* 11 間取り */
+.memo2{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm 8mm}
+.memo2 li{border-top:.25mm solid var(--line);padding-top:1.8mm;line-height:1.55}
+.memo2 b{display:block;font-size:8.4pt;font-weight:700;color:var(--green-ink)}
+.memo2 span{font-size:7.4pt;color:var(--ink-2)}
+.flb{font-size:9.6pt;font-weight:700;color:var(--green-ink);letter-spacing:.1em}
+.flb small{font-size:6.8pt;font-weight:400;color:var(--ink-3);margin-left:2.4mm;letter-spacing:.02em}
+
+/* 13 物件概要 */
+.spec{width:100%;border-collapse:collapse;font-size:8pt;line-height:1.55}
+.spec th,.spec td{text-align:left;vertical-align:top;padding:1.9mm 2.6mm;border-bottom:.2mm solid var(--line)}
+.spec tr:first-child th,.spec tr:first-child td{border-top:.3mm solid var(--ink)}
+.spec th{width:30mm;font-weight:500;color:var(--ink-2);background:var(--sand);white-space:nowrap}
+.spec td.pr{font-weight:700;font-size:9.4pt}
+.terms{font-size:6.4pt;line-height:1.75;color:var(--ink-3)}
+.co{font-size:7pt;line-height:1.75;color:var(--ink-2)}
+.co b{font-size:7.6pt;color:var(--ink)}
+
+/* 14 裏表紙 */
+.back{background:var(--deep);color:var(--on-deep)}
+.back .tex{position:absolute;inset:0;width:100%;height:100%}
+.back .rings{position:absolute;right:-40mm;top:30mm;width:150mm;height:150mm;opacity:.5}
+.back .tel{font-family:var(--num);font-weight:500;font-size:40pt;letter-spacing:.03em;line-height:1;color:#f3ecdc}
+.back .k{font-size:7pt;letter-spacing:.22em;color:var(--gold);font-weight:700}
+.back p{font-size:8.4pt;line-height:1.95;color:#d3ddd6}
+.back .meta{font-size:6.6pt;line-height:1.8;color:var(--on-deep-2)}
+{{ plan_style|safe }}
+</style>
+</head>
+<body>
+
+{# ---------- 部品 ---------- #}
+{% macro emblem(stroke, sw=1.6) -%}
+<svg viewBox="0 0 100 100" fill="none" stroke="{{ stroke }}" stroke-width="{{ sw }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="50" cy="50" r="46"/>
+  <circle cx="33" cy="35" r="7.5"/>
+  <path d="M13 70 L35 47 L46 58 L63 38 L87 70"/>
+  <path d="M22 79 L35 66 L44 74 L63 55 L79 79" opacity=".55"/>
+</svg>
+{%- endmacro %}
+{% macro orn(stroke='#d6cdb8') -%}<div class="orn">{{ emblem(stroke, 1.1) }}</div>{%- endmacro %}
+{% macro wm(bg=False, color='#1d5a3e') -%}<div class="wm{% if bg %} bg{% endif %}" style="color:{{ color }}">{{ emblem(color, 3.2) }}{{ name }}</div>{%- endmacro %}
+{% macro ft(n, white=False, logo=True, chip=False) -%}
+<div class="ft"><b>{{ n }}</b><i>｜</i>{{ name }}<i>｜</i>{{ company.name }} {{ company.branch }}　TEL {{ company.tel }}</div>
+{% if logo %}<img class="lg{% if white %} white{% endif %}{% if chip %} lgchip{% endif %}" src="{{ img['landix-logo'] }}" alt="ランディックス">{% endif %}
+{%- endmacro %}
+{% macro photo(key, x, y, w, h, chip=True, label=None, focus=None, zoom=None) -%}
+<figure class="ph" style="left:{{ x }}mm;top:{{ y }}mm;width:{{ w }}mm;height:{{ h }}mm"><img src="{{ pic(key, w, h, focus, zoom) }}" alt="{{ label or photo_caption[key] }}">{% if chip %}<figcaption class="chip">{{ label or photo_caption[key] }}</figcaption>{% endif %}</figure>
+{%- endmacro %}
+{% macro label(n, t) -%}<p class="lb"><span class="n">{{ n }}</span>{{ t }}</p>{%- endmacro %}
+
+<!-- 1 表紙 -->
+<section class="pg cover">
+  <img class="tex" src="{{ texture }}" alt="">
+  <div class="card">
+    <div class="em">{{ emblem('#c9b88e', 1.5) }}</div>
+    <h1>{{ name }}</h1>
+    <div class="rule"></div>
+    <p class="ad">東京都{{ hero.ward }}{{ hero.town }}</p>
+    <p class="ty">中古一戸建て｜3LDK＋ロフト</p>
+  </div>
+  <p class="cdate">紹介資料｜{{ dates.published }}</p>
+  <img class="clg" src="{{ img['landix-logo'] }}" alt="ランディックス">
+</section>
+
+<!-- 2 はじめに -->
+<section class="pg">
+  <div class="panel deep on-deep" style="width:150mm">
+    {{ orn('#c9b88e') }}
+    <div class="abs" style="left:18mm;top:27mm;width:118mm">
+      {{ label('', summary.label) }}
+      <h2 class="tt">{{ summary.title[0] }}<br>{{ summary.title[1] }}</h2>
+      <div class="sum-body" style="margin-top:7mm">{% for p in summary.body %}<p>{{ p }}</p>{% endfor %}</div>
+    </div>
+    <div class="abs" style="left:18mm;top:148mm;width:118mm">
+      <p class="price"><span class="k">販売価格</span><b>{{ price.amount }}</b><span class="u">{{ price.unit }}</span><small>（{{ price.note }}）</small></p>
+      <ul class="facts">{% for k,v in summary.facts %}<li><span>{{ k }}</span><b>{{ v }}</b></li>{% endfor %}</ul>
+    </div>
+    {{ ft(2, True, False) }}
+  </div>
+  {{ wm() }}
+  {{ photo('exterior', 163, 24, 122, 158, chip=False, focus=(0.5, 0.4), zoom=1.12) }}
+  <p class="cap abs" style="left:163mm;top:183.2mm">外観</p>
+  <img class="lg" src="{{ img['landix-logo'] }}" alt="ランディックス">
+</section>
+
+<!-- 3 物件の位置 -->
+<section class="pg">
+  {{ orn() }}
+  <div class="abs" style="left:16mm;top:24mm;width:118mm">
+    {{ label('01', '物件の位置') }}
+    <h2 class="tt">物件概要</h2>
+  </div>
+  <div class="abs" style="left:16mm;top:56mm;width:132.5mm">
+    <p class="addr">東京都{{ hero.ward }}{{ hero.town }}</p>
+  </div>
+  <div class="abs" style="left:16mm;top:65mm;width:118mm">
+    <table class="dt"><tbody>
+      {% for k,v in detail %}<tr><th>{{ k }}</th><td{% if k=='販売価格' %} class="pr"{% endif %}>{{ v|safe }}</td></tr>{% endfor %}
+    </tbody></table>
+    <p class="note" style="margin-top:3mm">右の地図の円の中は、西嶺町まわりの拡大図です。緑の塗りは西嶺町の町域で、物件の位置を示すものではありません。</p>
+  </div>
+  <div class="mapbox" style="left:148.5mm;top:0;width:148.5mm;height:210mm">{{ maps.wide|safe }}<span class="attr l">{{ attr }}</span></div>
+  {{ wm(True) }}
+  {{ ft(3, chip=True) }}
+</section>
+
+<!-- 4 街 -->
+<section class="pg">
+  <div class="panel sand" style="width:146mm">
+    {{ orn() }}
+    <div class="abs" style="left:16mm;top:24mm;width:118mm">
+      {{ label('02', '街') }}
+      <h2 class="tt">{{ town_page.title }}</h2>
+      <p class="lead">{{ town_page.lead }}</p>
+      <dl class="titems" style="margin-top:5mm">{% for t,d in town_page['items'] %}<div><dt>{{ t }}</dt><dd>{{ d }}</dd></div>{% endfor %}</dl>
+    </div>
+    {{ photo('street-4', 0, 151, 146, 38, label='西嶺町の街並み（本物件の前面道路）') }}
+  </div>
+  <div class="mapbox" style="left:155mm;top:24mm;width:130mm;height:112mm;border-radius:1mm">{{ maps.town|safe }}<span class="attr">{{ attr }}</span></div>
+  <p class="note abs" style="left:155mm;top:137.4mm;width:130mm">緑の塗りは西嶺町の町域で、物件の位置を示すものではありません。</p>
+  <div class="tiles abs" style="left:155mm;top:146mm;width:130mm">{% for a,b,c in town_page.tiles %}<div class="tile"><span>{{ a }}</span><b>{{ b }}</b><small>{{ c }}</small></div>{% endfor %}</div>
+  <p class="note abs" style="left:155mm;top:175mm;width:130mm">{{ town_page.sources }}</p>
+  {{ wm() }}
+  {{ ft(4) }}
+</section>
+
+<!-- 5 学校 -->
+<section class="pg">
+  {{ orn() }}
+  <div class="abs" style="left:16mm;top:24mm;width:170mm">
+    {{ label('03', school_page.label) }}
+    <h2 class="tt">{{ school_page.title }}</h2>
+    <p class="lead">{{ school_page.lead }}</p>
+  </div>
+  {% for s in school_page.schools %}
+  <article class="sch {{ 'a' if loop.first else 'b' }}" style="left:{{ 16 if loop.first else 103.5 }}mm;top:70mm;width:83.5mm;height:82mm">
+    <svg class="ico" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"><path d="M4 36V17l16-9 16 9v19"/><path d="M15 36v-9h10v9"/><circle cx="20" cy="17" r="3.4"/><path d="M2 36h36"/></svg>
+    <p class="kind">{{ s.kind }}</p>
+    <h3>{{ s.name }}</h3>
+    <p class="big"><b>{{ s.dist }}</b><span>{{ s.walk }}</span></p>
+    <span class="yr">{{ s.years }}</span>
+    <p>{{ s.body }}</p>
+  </article>
+  {% endfor %}
+  <div class="abs" style="left:16mm;top:157mm;width:171mm">
+    <div class="nine"><div class="e">小学校　6年間</div><div class="j">中学校　3年間</div></div>
+    <div class="ticks">{% for i in range(1,7) %}<span>小{{ i }}</span>{% endfor %}{% for i in range(1,4) %}<span>中{{ i }}</span>{% endfor %}</div>
+  </div>
+  <div class="abs" style="left:16mm;top:176mm;width:171mm;display:grid;grid-template-columns:40mm 1fr;align-items:start">
+    <p class="mini-h" style="margin-top:2mm">{{ school_page.nursery_title }}</p>
+    <ul class="nur">{% for tag,n,d,w in nurseries %}<li><b>{{ n }}</b><span>{{ d }}・{{ w }}</span></li>{% endfor %}</ul>
+  </div>
+  <div class="mapbox" style="left:196mm;top:24mm;width:89mm;height:150mm;border-radius:1mm">{{ maps.school|safe }}<span class="attr">{{ attr }}</span></div>
+  <p class="note abs" style="left:196mm;top:175.6mm;width:89mm">{{ school_page.note }}</p>
+  {{ wm() }}
+  {{ ft(5) }}
+</section>
+
+<!-- 6 暮らし -->
+<section class="pg">
+  {{ orn() }}
+  <div class="abs" style="left:16mm;top:24mm;width:160mm">
+    {{ label('04', life_page.label) }}
+    <h2 class="tt">{{ life_page.title }}</h2>
+    <p class="lead">{{ life_page.lead }}</p>
+  </div>
+  <div class="walk abs" style="left:16mm;top:66mm;width:168mm">
+    <p class="mini-h">家から歩いて</p>
+    {% for r in walk %}
+    <div class="row"><span class="tag">{{ r.tag }}</span><span class="nm">{{ r.name }}</span><span class="mi">{{ r.walk }}</span>
+      <span class="bar"><i style="width:{{ r.w }}%"></i><b style="left:{{ r.w }}%">{{ r.dist }}</b></span></div>
+    {% endfor %}
+    <div class="axis"><div class="sc"><span style="left:0">0</span><span style="left:25%">250</span><span style="left:50%">500</span><span style="left:75%">750</span><span style="left:100%">1,000m</span></div></div>
+    <p class="note" style="margin-top:1.6mm">道路距離。徒歩分数は80m＝1分で算出（端数切り上げ）。小・中学校は本物件の通学区域です（2026年12月現在）。</p>
+  </div>
+  <div class="box abs" style="left:16mm;top:152mm;width:168mm"><h3>{{ life_page.ekimae[0] }}</h3><p>{{ life_page.ekimae[1] }}</p></div>
+  <div class="abs" style="left:198mm;top:66mm;width:87mm">
+    <p class="mini-h">西嶺町での、ある一日</p>
+    <ol class="day">{% for t,h,d in day %}<li><time>{{ t }}</time><b>{{ h }}</b><span>{{ d }}</span></li>{% endfor %}</ol>
+  </div>
+  {{ wm() }}
+  {{ ft(6) }}
+</section>
+
+<!-- 7 緑 -->
+<section class="pg">
+  {{ orn() }}
+  <div class="abs" style="left:16mm;top:24mm;width:150mm">
+    {{ label('05', green_page.label) }}
+    <h2 class="tt">{{ green_page.title }}</h2>
+  </div>
+  <div class="gitems abs" style="left:16mm;top:52mm;width:140mm">
+    {% for t,d in green_page['items'][:2] %}<div><h3>{{ t }}</h3><p>{{ d }}</p></div>{% endfor %}
+  </div>
+  {{ photo('sakurazaka-wide', 168, 24, 117, 77, label='周辺環境：桜坂（田園調布本町）') }}
+  <p class="note abs" style="left:168mm;top:102.4mm;width:117mm">{{ green_page.photo_note }}</p>
+  <div class="mapbox" style="left:16mm;top:104mm;width:140mm;height:82mm;border-radius:1mm">{{ maps.green|safe }}<span class="attr">{{ attr }}</span></div>
+  <div class="gitems abs" style="left:168mm;top:112mm;width:117mm">
+    {% for t,d in green_page['items'][2:] %}<div><h3>{{ t }}</h3><p>{{ d }}</p></div>{% endfor %}
+    <p class="note">地図の桃色の線は桜坂、青い線は六郷用水の流れ（地図データによる）。緑の塗りは西嶺町の町域です。<br>{{ green_page.sources }}</p>
+  </div>
+  {{ wm() }}
+  {{ ft(7) }}
+</section>
+
+<!-- 8 交通 -->
+<section class="pg">
+  {{ orn() }}
+  <div class="abs" style="left:16mm;top:24mm;width:84mm">
+    {{ label('06', access_page.label) }}
+    <h2 class="tt s">{{ access_page.title[0] }}<br>{{ access_page.title[1] }}</h2>
+    <p class="lead" style="font-size:8.2pt">{{ access_page.lead }}</p>
+    <p class="mini-h" style="margin-top:6mm">駅まで（徒歩）</p>
+    <ul class="stations">{% for line,st,walk in access %}<li class="{{ '' if loop.index < 3 else 'sub' }}"><div><small>{{ line }}</small><b>「{{ st }}」駅</b></div><span>{{ walk }}</span></li>{% endfor %}</ul>
+    <p class="note" style="margin-top:3mm">{{ access_page.note }}</p>
+  </div>
+  <div class="abs" style="left:104mm;top:22mm;width:80mm">{{ maps.route|safe }}</div>
+  <div class="mapbox" style="left:190mm;top:0;width:107mm;height:210mm">{{ maps.roads|safe }}
+    <div class="car"><h3>{{ access_page.car[0] }}</h3><p>{{ access_page.car[1] }}</p></div><span class="attr l">{{ attr }}</span></div>
+  {{ ft(8, chip=True) }}
+</section>
+
+<!-- 9 住まいのポイント -->
+<section class="pg">
+  <div class="panel stone" style="width:150mm">
+    {{ orn('#c4baa5') }}
+    <div class="abs" style="left:18mm;top:24mm;width:118mm">
+      {{ label('07', points.label) }}
+      <h2 class="tt">{{ points.title }}</h2>
+      <ul class="checks" style="margin-top:6mm">{% for t in points['items'] %}<li>{{ t }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+  {% for k in points.photos %}{{ photo(k, 168, 18 + loop.index0 * 57, 110, 52) }}{% endfor %}
+  {{ wm(True) }}
+  {{ ft(9) }}
+</section>
+
+<!-- 10 写真 -->
+<section class="pg" style="background:var(--sand)">
+  {{ orn('#d0c6b1') }}
+  <div class="abs" style="left:16mm;top:20mm;width:200mm">
+    {{ label('08', gallery.label) }}
+    <h2 class="tt s">{{ gallery.title }}</h2>
+  </div>
+  {% for k in gallery.photos %}
+  {{ photo(k, 16 + (loop.index0 % 3) * 89, 50 + (loop.index0 // 3) * 64, 83, 59) }}
+  {% endfor %}
+  <p class="note abs" style="left:16mm;top:180mm;width:265mm">{{ disclaimer }}</p>
+  {{ wm() }}
+  {{ ft(10) }}
+</section>
+
+<!-- 11・12 間取り -->
+{% for pp in plan_pages %}
+<section class="pg">
+  {{ orn() }}
+  <div class="abs" style="left:16mm;top:20mm;width:200mm">
+    {{ label('09', '間取り') }}
+    <h2 class="tt s">{{ pp.title }}<span style="font-size:9pt;color:var(--ink-3);margin-left:4mm;letter-spacing:.04em">3LDK＋ロフト｜建物 100.38㎡（約30.36坪）</span></h2>
+  </div>
+  {% if pp['keys'][0] == '2f' %}
+  <div class="abs" style="left:16mm;top:48mm;width:214mm"><p class="flb">2階<small>LDK・洋室・トイレ・バルコニー</small></p>{{ plan_svg['2f']|safe }}</div>
+  <div class="abs" style="left:16mm;top:139mm;width:84mm"><p class="flb">ロフト<small>LDKの上部</small></p>{{ plan_svg['loft']|safe }}</div>
+  <ul class="memo2 abs" style="left:112mm;top:143mm;width:160mm">{% for t,d in pp.memo %}<li><b>{{ t }}</b><span>{{ d }}</span></li>{% endfor %}</ul>
+  {% else %}
+  <div class="abs" style="left:16mm;top:50mm;width:214mm"><p class="flb">1階<small>洋室2室・浴室・洗面室・トイレ</small></p>{{ plan_svg['1f']|safe }}</div>
+  <ul class="memo2 abs" style="left:238mm;top:56mm;width:47mm;grid-template-columns:1fr">{% for t,d in pp.memo %}<li><b>{{ t }}</b><span>{{ d }}</span></li>{% endfor %}</ul>
+  {% endif %}
+  <p class="note abs" style="left:16mm;top:186mm;width:250mm">{{ plan_note }}</p>
+  {{ wm() }}
+  {{ ft(11 + loop.index0) }}
+</section>
+{% endfor %}
+
+<!-- 13 物件概要 -->
+<section class="pg">
+  {{ orn() }}
+  <div class="abs" style="left:16mm;top:20mm;width:200mm">
+    {{ label('10', '物件概要') }}
+    <h2 class="tt s">物件概要</h2>
+  </div>
+  <div class="abs" style="left:16mm;top:48mm;width:128mm">
+    <table class="spec"><tbody>{% for k,v in spec[:10] %}<tr><th>{{ k }}</th><td{% if k=='販売価格' %} class="pr"{% endif %}>{{ v|safe }}</td></tr>{% endfor %}</tbody></table>
+  </div>
+  <div class="abs" style="left:153mm;top:48mm;width:128mm">
+    <table class="spec"><tbody>{% for k,v in spec[10:] %}<tr><th>{{ k }}</th><td>{{ v|safe }}</td></tr>{% endfor %}</tbody></table>
+  </div>
+  <div class="abs" style="left:16mm;top:153mm;width:265mm">
+    <p class="terms">{% for t,d in spec_terms %}※{{ t }}：{{ d }}　{% endfor %}<br>{{ disclaimer }}<br>{{ facilities_note }}　地図は Overture Maps Foundation が公開する地図データ（OpenStreetMap 由来、ODbL）をもとに作図。<br>情報公開日：{{ dates.published }}　次回更新予定日：{{ dates.next_update }}　取引条件の有効期限：{{ dates.valid_until }}</p>
+    <p class="co" style="margin-top:3mm"><b>{{ company.name }} {{ company.branch }}</b>　{{ company.zip }} {{ company.address }}　TEL {{ company.tel }}　FAX {{ company.fax }}　定休日：{{ company.holiday }}<br>{{ company.license }}　{{ company.groups }}</p>
+  </div>
+  {{ wm() }}
+  {{ ft(13) }}
+</section>
+
+<!-- 14 裏表紙 -->
+<section class="pg back on-deep">
+  <img class="tex" src="{{ texture }}" alt="">
+  <div class="rings">{{ emblem('#c9b88e', 0.6) }}</div>
+  <div class="abs" style="left:22mm;top:34mm;width:170mm">
+    <p class="k">{{ name }}</p>
+    <h2 class="tt" style="margin-top:3mm">{{ closing.title }}</h2>
+    <p style="margin-top:6mm;width:150mm">{{ closing.body }}</p>
+  </div>
+  <div class="abs" style="left:22mm;top:112mm;width:200mm">
+    <p class="k">お電話</p>
+    <p class="tel" style="margin-top:2.4mm">{{ company.tel }}</p>
+    <p class="meta" style="margin-top:3mm">定休日：{{ company.holiday }}　FAX {{ company.fax }}　{{ company.url }}</p>
+  </div>
+  <div class="abs" style="left:22mm;top:152mm;width:240mm">
+    <p class="meta"><b style="color:#f3ecdc;font-size:8.6pt;font-weight:500">{{ company.name }} {{ company.branch }}</b><br>{{ company.zip }} {{ company.address }}<br>{{ company.license }}　取引態様：媒介（専任）<br>{{ company.groups }}</p>
+  </div>
+  <img class="lg white" style="right:14mm;bottom:12mm;height:7mm" src="{{ img['landix-logo'] }}" alt="ランディックス">
+</section>
+</body>
+</html>

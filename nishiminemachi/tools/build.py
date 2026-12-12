@@ -3,12 +3,15 @@
   python3 tools/build.py
 
 出力
+  brochure/nishiminemachi-shokai.pdf  詳細版：A4横 14ページの紹介資料（メール添付用）
+  brochure/nishiminemachi-gaiyou.pdf  概要版：A4縦 4ページ（印刷・手渡し用）
   brochure/index.html                 スマホ向けの紹介ページ（1ファイル完結：写真・フォントを埋め込み）
-  brochure/nishiminemachi-shokai.pdf  A4縦 4ページの紹介資料（メール添付用）
+
+  python3 tools/build.py [teaser|print|web]   # 片方だけ作るとき
 
 写真を差し替えるときは assets/src/ の同名ファイルを置き換えて再実行する。
 フォント（Zen Kaku Gothic New / Outfit）は初回に .cache/fonts/ へ自動で取得する。
-間取り図は tools/plans.py で作図する（販売図面の画像は使わない）。
+間取り図は tools/plans.py、地図と路線図は tools/maps.py で作図する（販売図面の画像は使わない）。
 """
 import base64
 import html
@@ -33,6 +36,7 @@ import data as D  # noqa: E402
 
 # (CSS上の名前, ウェイト, ファイル名, google/fonts 上のパス)。Outfit は可変フォント
 FONTS = [
+    ("ZenKaku", 300, "ZenKakuGothicNew-Light.ttf", "zenkakugothicnew/ZenKakuGothicNew-Light.ttf"),
     ("ZenKaku", 400, "ZenKakuGothicNew-Regular.ttf", "zenkakugothicnew/ZenKakuGothicNew-Regular.ttf"),
     ("ZenKaku", 500, "ZenKakuGothicNew-Medium.ttf", "zenkakugothicnew/ZenKakuGothicNew-Medium.ttf"),
     ("ZenKaku", 700, "ZenKakuGothicNew-Bold.ttf", "zenkakugothicnew/ZenKakuGothicNew-Bold.ttf"),
@@ -198,7 +202,7 @@ def fontface_print(paths):
     css = []
     for fam, w, name, _gh in FONTS:
         if fam == "Outfit":
-            for ww, p in static_instances(paths[(fam, w)], (500, 600, 700)).items():
+            for ww, p in static_instances(paths[(fam, w)], (300, 500, 600, 700)).items():
                 css.append("@font-face{font-family:'Outfit';src:url('%s');font-weight:%d}" % (p.as_uri(), ww))
         else:
             css.append("@font-face{font-family:'%s';src:url('%s');font-weight:%d}" % (fam, paths[(fam, w)].as_uri(), w))
@@ -212,13 +216,15 @@ def main():
     web_img, prn_img = process_images()
     env = Environment(loader=FileSystemLoader(str(TOOLS)), autoescape=True, trim_blocks=False)
 
-    only = sys.argv[1] if len(sys.argv) > 1 else ""  # "web" / "print" で片方だけ作る
+    only = sys.argv[1] if len(sys.argv) > 1 else ""  # "teaser" / "print" / "web" で一つだけ作る
 
     # Web：一度描画して使う文字を集め、その文字だけのフォントを埋め込む
-    if only != "print":
+    if only in ("", "web"):
         build_web(env, paths, web_img)
-    if only != "web":
+    if only in ("", "print"):
         build_print(env, paths, prn_img)
+    if only in ("", "teaser"):
+        build_teaser(env, paths, prn_img)
 
 
 def build_web(env, paths, web_img):
@@ -236,6 +242,79 @@ def build_print(env, paths, prn_img):
     tpl = env.get_template("print.html")
     doc = tpl.render(fontface=fontface_print(paths), **context(prn_img))
     src = CACHE / "build" / "print.html"
+    src.write_text(doc, encoding="utf-8")
+    pdf = OUT / "nishiminemachi-gaiyou.pdf"
+    subprocess.run(["node", str(TOOLS / "render.js"), "pdf", str(src), str(pdf)], check=True)
+    print(f"{pdf.relative_to(ROOT)} {pdf.stat().st_size//1024} KB")
+
+
+# ---------------------------------------------------------------- 詳細版（A4横）
+TEASER_DPI = 220
+_pic_cache = {}
+
+
+def pic(key, wmm, hmm, focus=None, zoom=None):
+    """写真を枠（mm）の比率に切り出して data URI に。focus・zoom でページごとに寄せ方を変えられる"""
+    k = (key, wmm, hmm, focus, zoom)
+    if k not in _pic_cache:
+        p = next(p for p in D.PHOTOS if p["key"] == key)
+        im = Image.open(SRC / f"{key}.jpg").convert("RGB")
+        c = crop_to(im, wmm / hmm, focus or p["focus"], zoom or p.get("zoom", 1.0))
+        pw = round(wmm / 25.4 * TEASER_DPI)
+        pw = min(pw, max(c.width, round(pw * .75)))  # 元の画素より大きくしすぎない
+        _pic_cache[k] = data_uri(fit(c, pw, round(pw * hmm / wmm)), "JPEG", quality=82, optimize=True, progressive=True)
+    return _pic_cache[k]
+
+
+def texture():
+    """表紙・裏表紙の地：深緑に石のような淡いむら（毎回同じ模様）"""
+    import random
+    w, h = 1754, 1240  # 150dpi
+    rnd = random.Random(31)
+    base = Image.new("L", (w, h), 128)
+    for scale, amp in ((6, 26), (24, 14), (90, 8)):
+        sw, sh = max(2, w // (w // scale)), max(2, h // (h // scale))
+        small = Image.new("L", (w // scale + 2, h // scale + 2))
+        small.putdata([max(0, min(255, int(128 + rnd.gauss(0, amp)))) for _ in range(small.width * small.height)])
+        layer = small.resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(scale / 2))
+        base = Image.blend(base, layer, .45)
+    grain = Image.effect_noise((w, h), 10).filter(ImageFilter.GaussianBlur(.6))
+    base = Image.blend(base, grain, .18)
+    # 色づけ：暗い深緑〜少し明るい深緑
+    lo, hi = (18, 37, 28), (52, 84, 68)
+    lut = [tuple(round(lo[i] + (hi[i] - lo[i]) * min(1, max(0, (v - 88) / 80))) for i in range(3)) for v in range(256)]
+    rgb = Image.merge("RGB", [base.point([lut[v][i] for v in range(256)]) for i in range(3)])
+    # 周辺を少し落とす
+    vig = Image.new("L", (w, h), 0)
+    from PIL import ImageDraw
+    ImageDraw.Draw(vig).ellipse((-w * .15, -h * .25, w * 1.15, h * 1.25), fill=255)
+    vig = vig.filter(ImageFilter.GaussianBlur(160))
+    rgb = Image.composite(rgb, Image.new("RGB", (w, h), (16, 32, 25)), vig)
+    return data_uri(rgb, "JPEG", quality=80, optimize=True, progressive=True)
+
+
+def teaser_context(img):
+    import plans as P
+    ctx = context(img)
+    maps_dir = ROOT / "assets" / "maps"
+    maps = {k: (maps_dir / f"{k}.svg").read_text(encoding="utf-8") for k in ("wide", "town", "school", "green", "roads", "route")}
+    spec = dict(D.SPEC)
+    ctx.update(
+        name=D.NAME, summary=D.SUMMARY, town_page=D.TOWN_PAGE, school_page=D.SCHOOL_PAGE, life_page=D.LIFE_PAGE,
+        green_page=D.GREEN_PAGE, access_page=D.ACCESS_PAGE, points=D.POINTS, gallery=D.GALLERY,
+        plan_pages=D.PLAN_PAGES, closing=D.CLOSING, maps=maps, texture=texture(),
+        detail=[(k, spec[k]) for k in D.DETAIL_KEYS], nurseries=[f for f in D.FACILITIES if f[0] == "保育園"],
+        attr="地図データ © OpenStreetMap contributors, Overture Maps Foundation",
+        plan_svg={pl["key"]: P.render(pl["key"], north=pl["key"] != "loft") for pl in D.PLANS},
+    )
+    return ctx
+
+
+def build_teaser(env, paths, img):
+    env.globals["pic"] = pic
+    tpl = env.get_template("teaser.html")
+    doc = tpl.render(fontface=fontface_print(paths), **teaser_context(img))
+    src = CACHE / "build" / "teaser.html"
     src.write_text(doc, encoding="utf-8")
     pdf = OUT / "nishiminemachi-shokai.pdf"
     subprocess.run(["node", str(TOOLS / "render.js"), "pdf", str(src), str(pdf)], check=True)
