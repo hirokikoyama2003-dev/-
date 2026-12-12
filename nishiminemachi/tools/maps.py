@@ -25,11 +25,11 @@ OUT = ROOT / "assets" / "maps"
 
 ATTR = "地図データ：© OpenStreetMap contributors（ODbL）／Overture Maps Foundation"
 
-C = {  # ランディックスのオレンジ・黒。地図の地は無彩色にして、町域のオレンジを際立たせる
+C = {  # 黒が主役、ランディックスのオレンジは町域の線などの差し色だけ
     "bg": "#f1f1ef", "park": "#d7e8cd", "park2": "#c8e1bb", "school": "#e9e6e1", "water": "#cfe3ec",
     "waterline": "#9cc3d6", "bld": "#e0dfdc", "road": "#ffffff", "case": "#d3d3d3",
     "major": "#ffffff", "major_case": "#b9b9b9", "mw": "#e6e6e6", "mw_case": "#9a9a9a",
-    "rail": "#3c3c3c", "text": "#555555", "text2": "#808080", "green": "#e73c17", "deep": "#141414",
+    "rail": "#3c3c3c", "text": "#555555", "text2": "#808080", "accent": "#e73c17", "deep": "#141414",
     "gold": "#8a8a8a",
 }
 FONT = "'ZenKaku',sans-serif"
@@ -188,7 +188,7 @@ def local_layers(bbox, width_mm, opts=None):
             schools.append((r, d))
     pk = C["park2"] if mode == "green" else C["park"]
     g.append(f'<path d="{"".join(d for _, d in parks)}" fill="{pk}"/>')
-    sc_fill = "#f5ad93" if mode == "school" else C["school"]
+    sc_fill = "#f4bba6" if mode == "school" else C["school"]
     g.append(f'<path d="{"".join(d for _, d in schools)}" fill="{sc_fill}"/>')
 
     # 水域
@@ -243,7 +243,7 @@ def local_layers(bbox, width_mm, opts=None):
     towns = town_polys()
     nish = towns[("neighborhood", "西嶺町")].intersection(clip)
     nd = d_of(P.geom(nish))
-    g.append(f'<path d="{nd}" fill="{C["green"]}" fill-opacity="{.13 if mode != "green" else .09}" stroke="{C["green"]}" '
+    g.append(f'<path d="{nd}" fill="{C["deep"]}" fill-opacity="{.07 if mode != "green" else .05}" stroke="{C["accent"]}" '
              f'stroke-width="{_f(.55*scale_k)}" stroke-dasharray="{_f(1.4*scale_k)} {_f(.8*scale_k)}" stroke-linejoin="round"/>')
 
     labels = []
@@ -454,7 +454,7 @@ def wide_map(width_mm=148.5, height_mm=210, mag=True):
                  f'<stop offset="0" stop-color="{C["deep"]}" stop-opacity=".16"/><stop offset="1" stop-color="{C["deep"]}" stop-opacity=".03"/></linearGradient>'
                  f'<clipPath id="magc"><circle cx="{_f(mx)}" cy="{_f(my)}" r="{_f(R)}"/></clipPath></defs>'
                  f'<path d="M{_f(p1[0])} {_f(p1[1])}L{_f(p2[0])} {_f(p2[1])}A{_f(R)} {_f(R)} 0 0 0 {_f(p3[0])} {_f(p3[1])}L{_f(p4[0])} {_f(p4[1])}Z" fill="url(#cone)"/>'
-                 f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r0)}" fill="{C["green"]}" fill-opacity=".18" stroke="{C["deep"]}" stroke-width=".5"/>'
+                 f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r0)}" fill="{C["deep"]}" fill-opacity=".12" stroke="{C["deep"]}" stroke-width=".5"/>'
                  f'<g clip-path="url(#magc)"><svg x="{_f(mx-R)}" y="{_f(my-R)}" width="{_f(2*R)}" height="{_f(2*R)}" '
                  f'viewBox="0 {_f((IP.h-2*R)/2)} {_f(IP.w)} {_f(2*R)}" preserveAspectRatio="xMidYMid slice">{inner}</svg></g>'
                  f'<circle cx="{_f(mx)}" cy="{_f(my)}" r="{_f(R)}" fill="none" stroke="#fff" stroke-width="1.6"/>'
@@ -471,9 +471,9 @@ def roads_map(width_mm=172, height_mm=210):
     cx, cy = P.pt(*NISHIMINE)
     for km, ang in ((2, -62), (5, -62), (8, 112)):
         r = P.mm(km * 1000)
-        lab.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}" fill="none" stroke="{C["green"]}" stroke-width=".35" stroke-dasharray="1.4 1"/>')
+        lab.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}" fill="none" stroke="{C["text"]}" stroke-width=".35" stroke-dasharray="1.4 1"/>')
         lab.append(text(cx + r * math.cos(math.radians(ang)), cy + r * math.sin(math.radians(ang)), f"直線{km}km",
-                        size=2.2, fill=C["green"], weight=700))
+                        size=2.2, fill=C["deep"], weight=700))
     for n, lon, lat in WARDS:
         x, y = P.pt(lon, lat)
         lab.append(text(x, y, n, size=2.9, fill="#a3a3a3", weight=500, ls=.3))
@@ -509,14 +509,14 @@ def route_svg(width=80.0, height=150.0):
     x = 25.0
     i0 = IKEGAMI.index("御嶽山")
     Y = lambda i: top + step * i
-    out = [f'<line x1="{x}" y1="{_f(Y(0))}" x2="{x}" y2="{_f(Y(i0))}" stroke="{C["green"]}" stroke-width="2.4" stroke-linecap="round"/>',
-           f'<line x1="{x}" y1="{_f(Y(i0))}" x2="{x}" y2="{_f(Y(n-1))}" stroke="#f39a7f" stroke-width="2.4" stroke-linecap="round"/>']
+    out = [f'<line x1="{x}" y1="{_f(Y(0))}" x2="{x}" y2="{_f(Y(i0))}" stroke="{C["deep"]}" stroke-width="2.4" stroke-linecap="round"/>',
+           f'<line x1="{x}" y1="{_f(Y(i0))}" x2="{x}" y2="{_f(Y(n-1))}" stroke="#a8a8a8" stroke-width="2.4" stroke-linecap="round"/>']
     for i, s in enumerate(IKEGAMI):
         y = Y(i)
         em, tr, sub = s == "御嶽山", s in TRANSFER, s == "久が原"
         r = 3.1 if em else (2.2 if tr or sub else 1.5)
         stroke = C["deep"] if (em or tr or sub) else "#a0a0a0"
-        out.append(f'<circle cx="{x}" cy="{_f(y)}" r="{r}" fill="{C["deep"] if em else "#fff"}" stroke="{stroke}" stroke-width="{.7 if (tr or sub) else .5}"/>')
+        out.append(f'<circle cx="{x}" cy="{_f(y)}" r="{r}" fill="{C["accent"] if em else "#fff"}" stroke="{stroke}" stroke-width="{.7 if (tr or sub) else .5}"/>')
         size = 4.0 if em else (3.2 if tr or sub else 2.8)
         weight = 900 if em else (700 if tr or sub else 400)
         out.append(f'<text x="{x-5.4}" y="{_f(y+size*.36)}" font-size="{size}" font-weight="{weight}" '
@@ -524,17 +524,17 @@ def route_svg(width=80.0, height=150.0):
         if tr:
             out.append(f'<text x="{x+5}" y="{_f(y+.9)}" font-size="2.35" fill="{C["text"]}">乗換 {TRANSFER[s]}</text>')
     ax = x + 7.5
-    out.append(f'<path d="M{ax} {_f(Y(i0)-3.2)}V{_f(Y(0)+4.5)}" stroke="{C["green"]}" stroke-width=".4" fill="none" marker-end="url(#ar)"/>')
-    out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0/2+.3))}" font-size="3.1" font-weight="700" fill="{C["green-ink"] if "green-ink" in C else C["green"]}">五反田まで</text>')
-    out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0/2+.3)+4.4)}" font-size="3.1" font-weight="700" fill="{C["green"]}">9駅・乗換なし</text>')
-    out.append(f'<path d="M{ax} {_f(Y(i0)+3.2)}V{_f(Y(n-1)-4.5)}" stroke="#c93210" stroke-width=".4" fill="none" marker-end="url(#ar2)"/>')
-    out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0+2.3))}" font-size="3.1" font-weight="700" fill="#c93210">蒲田まで</text>')
-    out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0+2.3)+4.4)}" font-size="3.1" font-weight="700" fill="#c93210">5駅・乗換なし</text>')
+    out.append(f'<path d="M{ax} {_f(Y(i0)-3.2)}V{_f(Y(0)+4.5)}" stroke="{C["deep"]}" stroke-width=".4" fill="none" marker-end="url(#ar)"/>')
+    out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0/2+.3))}" font-size="3.1" font-weight="700" fill="{C["deep"]}">五反田まで</text>')
+    out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0/2+.3)+4.4)}" font-size="3.1" font-weight="700" fill="{C["deep"]}">9駅・乗換なし</text>')
+    out.append(f'<path d="M{ax} {_f(Y(i0)+3.2)}V{_f(Y(n-1)-4.5)}" stroke="{C["deep"]}" stroke-width=".4" fill="none" marker-end="url(#ar2)"/>')
+    out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0+2.3))}" font-size="3.1" font-weight="700" fill="{C["deep"]}">蒲田まで</text>')
+    out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0+2.3)+4.4)}" font-size="3.1" font-weight="700" fill="{C["deep"]}">5駅・乗換なし</text>')
     out.append(f'<text x="{x+5}" y="{_f(Y(i0)+1)}" font-size="2.5" fill="{C["deep"]}" font-weight="700">本物件から徒歩10分</text>')
     defs = (f'<defs><marker id="ar" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto">'
-            f'<path d="M0 0L6 3L0 6Z" fill="{C["green"]}"/></marker>'
+            f'<path d="M0 0L6 3L0 6Z" fill="{C["deep"]}"/></marker>'
             f'<marker id="ar2" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto">'
-            f'<path d="M0 0L6 3L0 6Z" fill="#c93210"/></marker></defs>')
+            f'<path d="M0 0L6 3L0 6Z" fill="{C["deep"]}"/></marker></defs>')
     return (f'<svg class="route" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_f(width)} {_f(height)}" width="{_f(width)}mm" height="{_f(height)}mm" '
             f'font-family="{FONT}" role="img" aria-label="東急池上線の路線図">{defs}{"".join(out)}</svg>')
 

@@ -266,6 +266,33 @@ def pic(key, wmm, hmm, focus=None, zoom=None):
     return _pic_cache[k]
 
 
+def texture():
+    """表紙の地：黒に石のような淡いむら（参考資料の石目の表紙にならう。毎回同じ模様）"""
+    import random
+    w, h = 1754, 1240  # 150dpi
+    rnd = random.Random(31)
+    base = Image.new("L", (w, h), 128)
+    for scale, amp in ((6, 26), (24, 14), (90, 8)):
+        sw, sh = max(2, w // (w // scale)), max(2, h // (h // scale))
+        small = Image.new("L", (w // scale + 2, h // scale + 2))
+        small.putdata([max(0, min(255, int(128 + rnd.gauss(0, amp)))) for _ in range(small.width * small.height)])
+        layer = small.resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(scale / 2))
+        base = Image.blend(base, layer, .45)
+    grain = Image.effect_noise((w, h), 10).filter(ImageFilter.GaussianBlur(.6))
+    base = Image.blend(base, grain, .18)
+    # 色づけ：黒〜チャコール
+    lo, hi = (20, 20, 20), (54, 53, 51)
+    lut = [tuple(round(lo[i] + (hi[i] - lo[i]) * min(1, max(0, (v - 88) / 80))) for i in range(3)) for v in range(256)]
+    rgb = Image.merge("RGB", [base.point([lut[v][i] for v in range(256)]) for i in range(3)])
+    # 周辺を少し落とす
+    vig = Image.new("L", (w, h), 0)
+    from PIL import ImageDraw
+    ImageDraw.Draw(vig).ellipse((-w * .15, -h * .25, w * 1.15, h * 1.25), fill=255)
+    vig = vig.filter(ImageFilter.GaussianBlur(160))
+    rgb = Image.composite(rgb, Image.new("RGB", (w, h), (17, 17, 17)), vig)
+    return data_uri(rgb, "JPEG", quality=80, optimize=True, progressive=True)
+
+
 def teaser_context(img):
     import plans as P
     ctx = context(img)
@@ -275,7 +302,7 @@ def teaser_context(img):
     ctx.update(
         name=D.NAME, summary=D.SUMMARY, town_page=D.TOWN_PAGE, school_page=D.SCHOOL_PAGE, life_page=D.LIFE_PAGE,
         green_page=D.GREEN_PAGE, access_page=D.ACCESS_PAGE, points=D.POINTS, gallery=D.GALLERY,
-        plan_pages=D.PLAN_PAGES, closing=D.CLOSING, maps=maps,
+        plan_pages=D.PLAN_PAGES, closing=D.CLOSING, maps=maps, texture=texture(),
         detail=[(k, spec[k]) for k in D.DETAIL_KEYS], nurseries=[f for f in D.FACILITIES if f[0] == "保育園"],
         attr="地図データ © OpenStreetMap contributors, Overture Maps Foundation",
         plan_svg={pl["key"]: P.render(pl["key"], north=pl["key"] != "loft") for pl in D.PLANS},

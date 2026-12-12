@@ -273,7 +273,7 @@ def render(key, rotate=False, text_scale=1.0, north=True, cls="fp"):
 
 
 STYLE = """
-.fp{display:block;width:100%;height:auto;--fp-live:#fdeee7;--fp-bed:#f0f0ee;--fp-wet:#e8eef1;--fp-store:#e6e5e2;--fp-hall:#f8f8f7;--fp-void:#f4f4f3}
+.fp{display:block;width:100%;height:auto;--fp-live:#f1ede4;--fp-bed:#f4f3f0;--fp-wet:#e8eef1;--fp-store:#e4e1da;--fp-hall:#faf9f7;--fp-void:#f4f4f3}
 .fp .wall{fill:var(--fp-wall,#1a1a1a)}
 .fp .part{fill:var(--fp-wall,#1a1a1a)}
 .fp .thin{fill:#fff;stroke:var(--fp-wall,#1a1a1a);stroke-width:1.4}
@@ -286,11 +286,11 @@ STYLE = """
 .fp .fx-c{fill:#fff;stroke:#6e6e6e;stroke-width:1.3}
 .fp .fx-o{stroke:#6e6e6e;stroke-width:1.3}
 .fp .fx-d{fill:none;stroke:#8c8c8c;stroke-width:1.3;stroke-dasharray:6 4}
-.fp .fx-a{stroke:var(--fp-accent,#c93210);stroke-width:2}
-.fp .fx-ah{fill:var(--fp-accent,#c93210)}
+.fp .fx-a{stroke:var(--fp-accent,#1a1a1a);stroke-width:2}
+.fp .fx-ah{fill:var(--fp-accent,#1a1a1a)}
 .fp text{font-family:var(--sans);fill:#1a1a1a;font-weight:500}
 .fp .t-xl,.fp .t-l{font-weight:700}
-.fp .t-xl{fill:var(--fp-accent,#c93210);font-family:var(--num,var(--sans))}
+.fp .t-xl{fill:var(--fp-accent,#1a1a1a);font-family:var(--num,var(--sans))}
 .fp .t-xs{fill:#5e5e5e}
 .fp .n-c{fill:#fff;stroke:#8c8c8c;stroke-width:1.2}
 .fp .n-a{fill:#1a1a1a}
