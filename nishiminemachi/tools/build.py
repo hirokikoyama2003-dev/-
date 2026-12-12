@@ -103,7 +103,7 @@ def context(img):
     svg_m = {pl["key"]: P.render(pl["key"], rotate=pl["key"] != "loft", text_scale=1.25, north=pl["key"] != "loft",
                                  cls="fp fp-m") for pl in D.PLANS}
     spec = dict(D.SPEC)
-    order = [("販売価格", "所在地"), ("交通",), ("土地面積", "建物面積"), ("私道負担", "間取り"),
+    order = [("販売価格", "所在地"), ("交通",), ("通学区域",), ("土地面積", "建物面積"), ("私道負担", "間取り"),
              ("構造", "築年月"), ("土地権利", "地目"), ("用途地域", "防火指定"),
              ("建ぺい率／容積率", "接道"), ("駐車場", "現況"), ("引渡し", "取引態様")]
     assert sorted(sum(map(list, order), [])) == sorted(spec), "SPEC と印刷用の並びがずれている"
