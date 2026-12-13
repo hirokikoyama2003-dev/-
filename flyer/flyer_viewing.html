@@ -28,6 +28,8 @@ img{display:block}
 .hero img{width:100%;height:100%;object-fit:cover;object-position:52% 60%}
 .hero::before{content:"";position:absolute;inset:0 0 auto 0;height:70mm;background:linear-gradient(180deg,rgba(14,22,31,.78),rgba(14,22,31,.35) 55%,rgba(14,22,31,0));z-index:1}
 .hero .cg{right:10mm;bottom:3mm;z-index:2}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:22mm;background:linear-gradient(180deg,rgba(14,22,31,0),rgba(14,22,31,.55));z-index:1}
+.hero .hero-logo{position:absolute;left:12mm;bottom:4.5mm;width:30mm;height:auto;z-index:2}
 .hero-copy{position:absolute;left:12mm;top:12mm;right:12mm;z-index:2;color:#fff}
 .eyebrow{font-size:7.5pt;letter-spacing:.32em;color:var(--gold-l);font-weight:500}
 .eyebrow b{color:#fff;font-weight:500}
@@ -98,7 +100,7 @@ img{display:block}
 .cta .tel .ic{transform:none;font-size:6.6pt}
 .cta .tel .no{font-size:19pt}
 .cta .tel .co{margin:0 0 0 1mm;font-size:6.2pt;line-height:1.5;color:var(--mute)}
-.cta .tel .co b{display:block;font-size:8.6pt;margin:0}
+.cta .tel .co .cologo{display:block;height:4.4mm;width:auto;margin-bottom:.8mm}
 .qrbox{width:52mm!important;flex-direction:column;align-items:center;text-align:center;gap:1.2mm!important}
 .qrbox img{width:23mm!important;height:23mm!important}
 .qrbox p{padding-top:0!important;font-size:6.2pt!important;line-height:1.45!important}
@@ -172,7 +174,7 @@ img{display:block}
 .contact .q img{width:20mm;height:20mm;background:#fff;padding:1.6mm;box-sizing:content-box}
 .contact .q p{font-size:5.8pt;line-height:1.5;color:#d9dde1;margin-top:1.4mm}
 .contact .q p b{display:block;font-family:var(--serif);font-size:7.2pt;color:#fff}
-.contact .logo{font-family:var(--sans);font-weight:700;font-size:22pt;letter-spacing:.02em;color:#fff;line-height:1}
+.contact .logo{width:30mm;height:auto}
 .v-lead{font-family:var(--serif);font-weight:600;font-size:11.5pt;letter-spacing:.08em;color:var(--navy);border-top:.25mm solid var(--line);border-bottom:.25mm solid var(--line);padding:1mm 0;margin-top:1.6mm}
 </style>
 </head>
@@ -183,6 +185,7 @@ img{display:block}
   <div class="hero">
     <img src="img/ext-front-open.jpg" alt="外観 街並み完成CG">
     <span class="cg">街並み完成CG（車両・植栽は含まれません）</span>
+    <img class="hero-logo" src="img/logo-landix-white.png" alt="Landix">
   </div>
   <div class="hero-copy">
     <p class="eyebrow">SETAGAYA <b>FUKASAWA 6-CHOME</b> &nbsp;|&nbsp; NEW RESIDENCE</p>
@@ -218,7 +221,7 @@ img{display:block}
       <p class="oh-ttl"><small>VIEWING</small>ご見学のご予約 受付中<span>会場：深沢6丁目 現地</span></p>
       <p class="v-lead">完成済の建物を、ご都合のよい日時にご案内します。</p>
       <p class="slots"><b>予約制</b>火・水曜を除く毎日ご案内 ・ ご家族やご親族とのご来場も歓迎します</p>
-      <div class="tel"><span class="ic">ご予約</span><span class="no">080-5489-4552</span><span class="co"><b>ランディックス</b>取引態様：媒介 ／ 受付 9:30〜18:30（火・水曜定休）</span></div>
+      <div class="tel"><span class="ic">ご予約</span><span class="no">080-5489-4552</span><span class="co"><img class="cologo" src="img/logo-landix-navy.png" alt="Landix ランディックス">取引態様：媒介 ／ 受付 9:30〜18:30（火・水曜定休）</span></div>
     </div>
     <div class="qrbox">
       <img src="img/qr-mail-viewing.svg" alt="見学予約メールQR">
@@ -321,7 +324,7 @@ img{display:block}
       </div>
       <div class="r">
         <div class="q"><img src="img/qr-mail-viewing.svg" alt="メール問い合わせQR"><p><b>メールで予約</b>ご希望の日時をお書き添えください。</p></div>
-        <p class="logo">Landix</p>
+        <img class="logo" src="img/logo-landix-white.png" alt="Landix">
       </div>
     </div>
   </div>
