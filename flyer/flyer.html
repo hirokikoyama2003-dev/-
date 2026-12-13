@@ -119,32 +119,34 @@ img{display:block}
 .gd .v b{font-size:16pt;font-weight:600;margin-left:.6mm}
 .gd .v b.top{color:var(--gold)}
 
-.landix{position:absolute;left:0;right:12mm;top:195mm;display:grid;grid-template-columns:86mm 1fr;gap:5mm;align-items:center}
-.landix img{width:100%;height:32.5mm;object-fit:cover}
-.landix .eyebrow{color:var(--gold);font-size:6.5pt}
-.landix h3{font-family:var(--serif);font-weight:600;font-size:10.2pt;color:var(--navy);letter-spacing:.06em;margin-top:1.2mm;line-height:1.45}
-.landix p{font-size:6.9pt;line-height:1.7;color:#3a424b;margin-top:1.4mm}
-.landix .sell{margin-top:1.8mm;font-size:6.9pt;color:var(--navy);border-top:.25mm dashed var(--line);padding-top:1.4mm}
-.landix .sell b{font-family:var(--serif);font-weight:600}
 
-.gaiyo{position:absolute;left:12mm;right:12mm;top:227.5mm;font-size:5.9pt;line-height:1.6;color:#39414a}
+.gaiyo{position:absolute;left:12mm;right:12mm;top:196.5mm;font-size:5.9pt;line-height:1.6;color:#39414a}
 .gaiyo h4{font-family:var(--serif);font-size:7.2pt;color:var(--navy);letter-spacing:.15em;border-bottom:.25mm solid var(--navy);padding-bottom:.6mm;margin-bottom:1mm}
 .gaiyo dl{display:grid;grid-template-columns:repeat(2,1fr);column-gap:5mm}
 .gaiyo .row{display:grid;grid-template-columns:17mm 1fr;border-bottom:.2mm dotted #c9c2b3}
 .gaiyo dt{color:var(--mute)}
 .gaiyo .note{margin-top:1mm;color:var(--mute)}
 
-.b-foot{position:absolute;left:0;right:0;bottom:0;height:32.5mm;background:var(--navy);color:#fff;padding:3.5mm 12mm 0;display:flex;align-items:flex-start;gap:5mm}
-.b-foot .who{flex:1}
-.b-foot .who .tor{font-size:6.6pt;color:var(--gold-l);letter-spacing:.06em}
-.b-foot .who .tel2{font-family:var(--serif);font-size:19pt;font-weight:700;letter-spacing:.04em;line-height:1.15;margin-top:.4mm}
-.b-foot .who .tel2 small{font-family:var(--sans);font-size:7pt;font-weight:400;margin-right:1.6mm;color:var(--gold-l)}
-.b-foot .who .lic{font-size:5.6pt;color:#c9ced4;margin-top:.8mm;line-height:1.5}
-.b-foot .who .lic .todo{background:#ffd5df}
-.b-foot .q{display:flex;gap:2mm;align-items:flex-start}
-.b-foot .q img{width:18mm;height:18mm;background:#fff;padding:1.5mm;box-sizing:content-box}
-.b-foot .q p{font-size:6.4pt;line-height:1.5;color:#e7e9ec;width:27mm}
-.b-foot .q p b{display:block;color:var(--gold-l);font-family:var(--serif);font-size:7.6pt}
+
+.contact{position:absolute;left:0;right:0;bottom:0;height:62mm;overflow:hidden;color:#fff;background:#0e151c}
+.contact .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%}
+.contact::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(10,14,19,.9) 0%,rgba(10,14,19,.78) 55%,rgba(10,14,19,.55) 100%)}
+.contact .in{position:relative;z-index:2;display:flex;justify-content:space-between;gap:6mm;height:100%;padding:5.5mm 12mm 0}
+.contact .l{flex:1}
+.contact .kick{font-size:6.3pt;letter-spacing:.2em;color:#e0875a;font-weight:700}
+.contact h3{font-family:var(--serif);font-weight:500;font-size:14pt;letter-spacing:.12em;margin-top:1.2mm}
+.contact .lead{font-size:6.8pt;line-height:1.7;color:#d9dde1;margin:1.4mm 0 2mm}
+.contact .tel3{font-family:var(--serif);font-weight:700;font-size:24pt;letter-spacing:.04em;line-height:1.1}
+.contact .tel3 small{font-family:var(--sans);font-size:6.3pt;font-weight:700;letter-spacing:.2em;color:#e0875a;margin-right:2.5mm;vertical-align:middle}
+.contact .hours{font-size:6pt;color:#c3c8ce;margin-top:.6mm;letter-spacing:.03em}
+.contact .corp{font-size:5.7pt;line-height:1.55;color:#c3c8ce;margin-top:2mm}
+.contact .corp b{display:block;font-size:7.4pt;color:#fff;letter-spacing:.05em;margin-bottom:.3mm}
+.contact .r{width:34mm;flex:none;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:2mm 0 9mm}
+.contact .q{display:flex;flex-direction:column;align-items:center;text-align:center;width:30mm}
+.contact .q img{width:20mm;height:20mm;background:#fff;padding:1.6mm;box-sizing:content-box}
+.contact .q p{font-size:5.8pt;line-height:1.5;color:#d9dde1;margin-top:1.4mm}
+.contact .q p b{display:block;font-family:var(--serif);font-size:7.2pt;color:#fff}
+.contact .logo{font-family:var(--sans);font-weight:700;font-size:22pt;letter-spacing:.02em;color:#fff;line-height:1}
 </style>
 </head>
 <body>
@@ -251,16 +253,6 @@ img{display:block}
     </div>
   </div>
 
-  <div class="landix">
-    <img src="img/landix-office.jpg" alt="ランディックス">
-    <div>
-      <p class="eyebrow">ABOUT LANDIX</p>
-      <h3>城南エリアの土地・戸建てなら、地元密着のランディックスへ。</h3>
-      <p>世田谷区・目黒区・大田区・渋谷区・品川区・港区の土地・戸建てを中心にご紹介しています。一般に公開していない物件のご案内もできますので、住み替えのご相談もお気軽にどうぞ。</p>
-      <p class="sell"><b>このエリアでご所有の不動産について、</b>売却・査定のご相談も承ります。</p>
-    </div>
-  </div>
-
   <div class="gaiyo">
     <h4>物件概要</h4>
     <dl>
@@ -284,15 +276,26 @@ img{display:block}
     <p class="note">※徒歩分数は80mを1分として算出（端数切上げ）。外観は街並み完成CGで、実際とは異なる場合があります。住宅性能は設計図書に基づく評価で、劣化対策等級・維持管理対策等級は各1です。間取り図は参考図のため、現況を優先します。</p>
   </div>
 
-  <div class="b-foot">
-    <div class="who">
-      <p class="tor">ご見学・資料のご請求・ご質問は／受付 9:30〜18:30（火・水曜定休）</p>
-      <p class="tel2"><small>TEL</small>080-5489-4552</p>
-      <p class="lic">株式会社ランディックス ／ 宅地建物取引業 <span class="todo">免許番号 ○○○○ 第○○○○号</span> ／ <span class="todo">所属団体・所在地</span></p>
-    </div>
-    <div class="q">
-      <img src="img/qr-mail.svg" alt="メール問い合わせQR">
-      <p><b>メールはこちら</b>読み取ると宛先・件名入りのメールが開きます。</p>
+  <div class="contact">
+    <img class="bg" src="img/landix-office.jpg" alt="">
+    <div class="in">
+      <div class="l">
+        <p class="kick">世田谷区深沢6丁目 新築戸建</p>
+        <h3>ご見学のご予約・お問い合わせ</h3>
+        <p class="lead">完成済のため、ご都合に合わせて実際の建物をご案内できます。ご所有不動産の売却・査定のご相談も承ります。</p>
+        <p class="tel3"><small>お電話</small>080-5489-4552</p>
+        <p class="hours">受付 9:30〜18:30 ／ 定休日：火曜日・水曜日 ／ 桜新町本店 03-3427-7711 ／ https://landix.jp/</p>
+        <div class="corp">
+          <b>株式会社ランディックス 桜新町本店</b>
+          〒154-0014 東京都世田谷区新町3-22-2<br>
+          東京都知事免許(5)第81306号　取引態様：媒介<br>
+          (公社)全日本不動産協会会員／(公財)東日本不動産流通機構会員／(一社)不動産流通経営協会(FRK)／(公社)首都圏不動産公正取引協議会加盟
+        </div>
+      </div>
+      <div class="r">
+        <div class="q"><img src="img/qr-mail.svg" alt="メール問い合わせQR"><p><b>メールで問い合わせ</b>読み取ると宛先・件名入りのメールが開きます。</p></div>
+        <p class="logo">Landix</p>
+      </div>
     </div>
   </div>
 </section>
