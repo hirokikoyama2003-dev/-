@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>世田谷区深沢6丁目 新築戸建 ポスティングチラシ（A4両面）</title>
+<style>
+/* A4 両面 / 塗り足し3mm込み 216×303mm。文字は仕上がり線から5mm以上内側に置く */
+@page { size: 216mm 303mm; margin: 0; }
+:root{
+  --navy:#16212c; --navy2:#1f2d3a; --gold:#b8995f; --gold-l:#d8c39a;
+  --ink:#1d232a; --mute:#5d6670; --line:#d9d2c3; --paper:#f7f4ee;
+  --serif:"Noto Serif CJK JP","Noto Serif JP",serif;
+  --sans:"Noto Sans CJK JP","Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#888}
+body{font-family:var(--sans);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:216mm;height:303mm;position:relative;overflow:hidden;background:#fff;margin:0 auto 10mm;page-break-after:always;break-after:page}
+.page:last-child{margin-bottom:0}
+@media print{html,body{background:#fff}.page{margin:0}}
+img{display:block}
+.serif{font-family:var(--serif)}
+.cg{position:absolute;font-size:6.5pt;color:#fff;background:rgba(0,0,0,.45);padding:.6mm 1.6mm;letter-spacing:.05em}
+.todo{color:#d0003a;font-weight:700;background:#ffe3ea;padding:0 .8mm}
+
+/* ---------- 表面 ---------- */
+.hero{position:absolute;left:0;top:0;width:216mm;height:166mm;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:52% 60%}
+.hero::before{content:"";position:absolute;inset:0 0 auto 0;height:70mm;background:linear-gradient(180deg,rgba(14,22,31,.78),rgba(14,22,31,.35) 55%,rgba(14,22,31,0));z-index:1}
+.hero .cg{right:10mm;bottom:3mm;z-index:2}
+.hero-copy{position:absolute;left:12mm;top:12mm;right:12mm;z-index:2;color:#fff}
+.eyebrow{font-size:7.5pt;letter-spacing:.32em;color:var(--gold-l);font-weight:500}
+.eyebrow b{color:#fff;font-weight:500}
+.headline{font-family:var(--serif);font-weight:600;font-size:27pt;line-height:1.35;letter-spacing:.06em;margin-top:4mm;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.subline{font-family:var(--serif);font-size:10.5pt;letter-spacing:.12em;margin-top:2.5mm;opacity:.95}
+.tag-new{position:absolute;right:12mm;top:12mm;z-index:2;width:22mm;height:22mm;border:.35mm solid var(--gold-l);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:var(--serif);text-align:center;line-height:1.25;background:rgba(14,22,31,.35)}
+.tag-new small{font-size:6pt;letter-spacing:.15em;color:var(--gold-l)}
+.tag-new span{font-size:10pt;letter-spacing:.1em}
+
+.band{position:absolute;left:0;top:166mm;width:216mm;height:44mm;background:var(--navy);color:#fff;padding:5.5mm 12mm 0}
+.band .loc{font-size:8.5pt;letter-spacing:.14em;color:var(--gold-l)}
+.band .loc b{color:#fff;font-weight:500;font-size:11pt;letter-spacing:.1em;margin-right:2mm}
+.price-row{display:flex;align-items:flex-end;justify-content:space-between;margin-top:1mm}
+.price{font-family:var(--serif);color:#fff;line-height:1}
+.price .lbl{display:block;font-family:var(--sans);font-size:7pt;letter-spacing:.3em;color:var(--gold-l);margin-bottom:1.6mm}
+.price .num{font-size:34pt;font-weight:600;letter-spacing:.02em;color:var(--gold-l)}
+.price .unit{font-size:15pt;font-weight:600;margin-left:1mm;color:var(--gold-l)}
+.price .tax{font-family:var(--sans);font-size:7pt;color:#c9ced4;margin-left:1.5mm}
+.specs{display:grid;grid-template-columns:repeat(4,22.5mm);gap:2mm}
+.spec{border:.25mm solid rgba(216,195,154,.55);height:21mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.spec .k{font-size:6.2pt;letter-spacing:.15em;color:var(--gold-l);margin-bottom:1.2mm}
+.spec .v{font-family:var(--serif);font-size:13pt;font-weight:600}
+.spec .v small{font-size:7pt;font-weight:500}
+.spec .s{font-size:5.8pt;color:#c9ced4;margin-top:.8mm}
+.access{font-size:7.6pt;color:#d6dadf;margin-top:2.6mm;letter-spacing:.04em}
+.access span{color:var(--gold-l);margin-right:1.2mm}
+
+.trio{position:absolute;left:12mm;right:12mm;top:214mm;display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.trio figure{position:relative}
+.trio img{width:100%;height:30mm;object-fit:cover}
+.trio figcaption{font-size:7pt;letter-spacing:.06em;margin-top:1.3mm;color:var(--ink)}
+.trio figcaption b{font-family:var(--serif);font-weight:600;color:var(--navy);margin-right:1.2mm;font-size:7.8pt}
+
+.cta{position:absolute;left:0;right:0;bottom:0;height:48mm;background:var(--paper);border-top:.5mm solid var(--gold);padding:4.5mm 12mm 0 12mm;display:flex;gap:6mm}
+.cta-l{flex:1}
+.cta-ttl{font-family:var(--serif);font-size:12pt;font-weight:600;letter-spacing:.08em;color:var(--navy)}
+.cta-ttl small{display:block;font-family:var(--sans);font-size:7.2pt;font-weight:400;color:var(--mute);letter-spacing:.04em;margin-top:1mm}
+.tel{display:flex;align-items:baseline;gap:2mm;margin-top:1.6mm;color:var(--navy)}
+.tel .ic{font-size:7pt;letter-spacing:.1em;border:.25mm solid var(--navy);padding:.4mm 1.4mm;transform:translateY(-1.2mm)}
+.tel .no{font-family:var(--serif);font-size:24pt;font-weight:700;letter-spacing:.04em}
+.co{font-size:7.2pt;color:var(--mute);margin-top:.6mm;letter-spacing:.03em}
+.co b{font-family:var(--serif);font-size:10pt;color:var(--navy);letter-spacing:.12em;margin-right:2mm}
+.qrbox{width:60mm;display:flex;gap:2.5mm;align-items:flex-start}
+.qrbox img{width:24mm;height:24mm;background:#fff;padding:1.8mm;box-sizing:content-box}
+.qrbox p{font-size:6.8pt;line-height:1.55;color:var(--ink);padding-top:1mm}
+.qrbox p b{display:block;font-family:var(--serif);font-size:8.4pt;color:var(--navy);margin-bottom:.8mm}
+.front-note{position:absolute;left:12mm;right:12mm;bottom:8.5mm;font-size:5.6pt;color:var(--mute);letter-spacing:.02em}
+
+/* ---------- 裏面 ---------- */
+.b-head{position:absolute;left:0;top:0;width:216mm;height:27mm;background:var(--navy);color:#fff;padding:9mm 12mm 0}
+.b-head .eyebrow{font-size:7pt}
+.b-head h2{font-family:var(--serif);font-weight:600;font-size:15.5pt;letter-spacing:.08em;margin-top:1.4mm}
+.b-head .pr{position:absolute;right:12mm;top:10.5mm;text-align:right;font-family:var(--serif);color:var(--gold-l)}
+.b-head .pr small{display:block;font-family:var(--sans);font-size:6.5pt;color:#c9ced4;letter-spacing:.1em}
+.b-head .pr b{font-size:17pt;font-weight:600}
+.b-head .pr i{font-style:normal;font-size:9pt;margin-left:.6mm}
+
+.sec-ttl{display:flex;align-items:center;gap:2.5mm;font-family:var(--serif);font-weight:600;color:var(--navy);font-size:10pt;letter-spacing:.1em}
+.sec-ttl::before{content:"";width:5mm;height:.4mm;background:var(--gold)}
+.sec-ttl small{font-family:var(--sans);font-weight:400;font-size:6.5pt;color:var(--gold);letter-spacing:.25em}
+
+.plan{position:absolute;left:12mm;right:12mm;top:31mm}
+.plan .img{margin-top:2mm;position:relative;border:.25mm solid var(--line);padding:2mm 2mm 1mm}
+.plan .img img{width:100%}
+.plan .chips{position:absolute;right:0;top:-.4mm;display:flex;gap:1.5mm}
+.plan .chips span{font-size:6.5pt;background:var(--paper);border:.25mm solid var(--line);padding:.5mm 1.8mm;color:var(--navy)}
+
+.points{position:absolute;left:12mm;right:12mm;top:107mm;display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.pt img{width:100%;height:25mm;object-fit:cover}
+.pt .no{font-family:var(--serif);color:var(--gold);font-size:7pt;letter-spacing:.25em;margin-top:2mm}
+.pt h3{font-family:var(--serif);font-weight:600;font-size:9.6pt;color:var(--navy);letter-spacing:.04em;line-height:1.4;margin-top:.6mm}
+.pt p{font-size:6.8pt;line-height:1.65;color:#3a424b;margin-top:1mm;text-align:justify}
+
+.perf{position:absolute;left:12mm;right:12mm;top:163mm;display:grid;grid-template-columns:52mm 1fr;border:.3mm solid var(--gold);background:var(--paper)}
+.perf .l{background:var(--navy);color:#fff;padding:3.6mm 4mm}
+.perf .l small{font-size:6pt;letter-spacing:.22em;color:var(--gold-l)}
+.perf .l h3{font-family:var(--serif);font-weight:600;font-size:11pt;letter-spacing:.06em;margin-top:1mm}
+.perf .l p{font-size:6pt;line-height:1.55;color:#c9ced4;margin-top:1.4mm}
+.grades{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:0 2mm}
+.gd{text-align:center;border-left:.25mm solid var(--line);padding:2.6mm 0}
+.gd:first-child{border-left:0}
+.gd .k{font-size:6.3pt;line-height:1.35;color:var(--mute);height:6mm;display:flex;align-items:center;justify-content:center}
+.gd .v{font-family:var(--serif);color:var(--navy);font-size:7pt;margin-top:1mm}
+.gd .v b{font-size:19pt;font-weight:600;margin-left:.6mm}
+.gd .v b.top{color:var(--gold)}
+
+.landix{position:absolute;left:12mm;right:12mm;top:191.5mm;display:grid;grid-template-columns:62mm 1fr;gap:5mm;align-items:center}
+.landix img{width:100%;height:29mm;object-fit:cover}
+.landix .eyebrow{color:var(--gold);font-size:6.5pt}
+.landix h3{font-family:var(--serif);font-weight:600;font-size:11pt;color:var(--navy);letter-spacing:.06em;margin-top:1.2mm;line-height:1.45}
+.landix p{font-size:6.9pt;line-height:1.7;color:#3a424b;margin-top:1.4mm}
+.landix .sell{margin-top:1.8mm;font-size:6.9pt;color:var(--navy);border-top:.25mm dashed var(--line);padding-top:1.4mm}
+.landix .sell b{font-family:var(--serif);font-weight:600}
+
+.gaiyo{position:absolute;left:12mm;right:12mm;top:227.5mm;font-size:5.9pt;line-height:1.6;color:#39414a}
+.gaiyo h4{font-family:var(--serif);font-size:7.2pt;color:var(--navy);letter-spacing:.15em;border-bottom:.25mm solid var(--navy);padding-bottom:.6mm;margin-bottom:1mm}
+.gaiyo dl{display:grid;grid-template-columns:repeat(2,1fr);column-gap:5mm}
+.gaiyo .row{display:grid;grid-template-columns:17mm 1fr;border-bottom:.2mm dotted #c9c2b3}
+.gaiyo dt{color:var(--mute)}
+.gaiyo .note{margin-top:1mm;color:var(--mute)}
+
+.b-foot{position:absolute;left:0;right:0;bottom:0;height:32.5mm;background:var(--navy);color:#fff;padding:3.5mm 12mm 0;display:flex;align-items:flex-start;gap:5mm}
+.b-foot .who{flex:1}
+.b-foot .who .tor{font-size:6.6pt;color:var(--gold-l);letter-spacing:.06em}
+.b-foot .who .tel2{font-family:var(--serif);font-size:19pt;font-weight:700;letter-spacing:.04em;line-height:1.15;margin-top:.4mm}
+.b-foot .who .tel2 small{font-family:var(--sans);font-size:7pt;font-weight:400;margin-right:1.6mm;color:var(--gold-l)}
+.b-foot .who .lic{font-size:5.6pt;color:#c9ced4;margin-top:.8mm;line-height:1.5}
+.b-foot .who .lic .todo{background:#ffd5df}
+.b-foot .q{display:flex;gap:2mm;align-items:flex-start}
+.b-foot .q img{width:18mm;height:18mm;background:#fff;padding:1.5mm;box-sizing:content-box}
+.b-foot .q p{font-size:6.4pt;line-height:1.5;color:#e7e9ec;width:27mm}
+.b-foot .q p b{display:block;color:var(--gold-l);font-family:var(--serif);font-size:7.6pt}
+</style>
+</head>
+<body>
+
+<!-- ================= 表面：手に取らせる（写真・キャッチ・価格・行動） ================= -->
+<section class="page front">
+  <div class="hero">
+    <img src="img/ext-front-open.jpg" alt="外観 街並み完成CG">
+    <span class="cg">街並み完成CG</span>
+  </div>
+  <div class="hero-copy">
+    <p class="eyebrow">SETAGAYA <b>FUKASAWA 6-CHOME</b> &nbsp;|&nbsp; NEW RESIDENCE</p>
+    <h1 class="headline">愛車と、家族と。<br>深沢に、住まう。</h1>
+    <p class="subline">地下ガレージ2台・6LDK・延床約64坪の新築邸宅</p>
+  </div>
+  <div class="tag-new"><small>NEW</small><span>新築<br>戸建</span></div>
+
+  <div class="band">
+    <p class="loc"><b>世田谷区深沢6丁目</b>新築一戸建て ／ 完成済</p>
+    <div class="price-row">
+      <div class="price">
+        <span class="lbl">販売価格</span>
+        <span class="num">3億2,800</span><span class="unit">万円</span>
+      </div>
+      <div class="specs">
+        <div class="spec"><span class="k">土地</span><span class="v">50.84<small>坪</small></span><span class="s">168.07㎡</span></div>
+        <div class="spec"><span class="k">延床</span><span class="v">64.17<small>坪</small></span><span class="s">212.15㎡</span></div>
+        <div class="spec"><span class="k">間取り</span><span class="v">6LDK</span><span class="s">＋WIC</span></div>
+        <div class="spec"><span class="k">駐車</span><span class="v">2<small>台</small></span><span class="s">地下ガレージ</span></div>
+      </div>
+    </div>
+    <p class="access"><span>交通</span>東急田園都市線「桜新町」駅 徒歩19分 &nbsp;／&nbsp; <span>接道</span>西側 約5.8m公道 &nbsp;／&nbsp; <span>地域</span>第一種低層住居専用地域</p>
+  </div>
+
+  <div class="trio">
+    <figure><img src="img/approach.jpg" alt="玄関アプローチ" style="object-position:50% 70%"><figcaption><b>Approach</b>木目調の壁が導く玄関アプローチ</figcaption></figure>
+    <figure><img src="img/kitchen.jpg" alt="アイランドキッチン"><figcaption><b>Kitchen</b>石目調で仕上げたアイランドキッチン</figcaption></figure>
+    <figure><img src="img/terrace.jpg" alt="LDKとテラス"><figcaption><b>Terrace</b>LDKから続く、5連スリットのテラス</figcaption></figure>
+  </div>
+
+  <div class="cta">
+    <div class="cta-l">
+      <p class="cta-ttl">ご見学・資料のご請求はお気軽にどうぞ<small>完成済のため、実際の建物をご覧いただけます。ご希望の日時をお知らせください。</small></p>
+      <div class="tel"><span class="ic">TEL</span><span class="no">080-5489-4552</span></div>
+      <p class="co"><b>ランディックス</b>取引態様：媒介 ／ 受付 9:30〜18:30（火・水曜定休）</p>
+    </div>
+    <div class="qrbox">
+      <img src="img/qr-mail.svg" alt="メール問い合わせQR">
+      <p><b>メールで問い合わせ</b>スマホのカメラで読み取ると、宛先・件名入りのメールが開きます。</p>
+    </div>
+  </div>
+  <p class="front-note">※外観は街並み完成CGで、実際とは異なる場合があります。車両・植栽は含まれません。物件概要・会社情報は裏面をご覧ください。</p>
+</section>
+
+<!-- ================= 裏面：比較検討させて、行動を後押し（間取り・特長・性能・会社・概要） ================= -->
+<section class="page back">
+  <div class="b-head">
+    <p class="eyebrow">FLOOR PLAN &amp; DETAILS</p>
+    <h2>ガレージから始まる、ゆとりの3フロア。</h2>
+    <div class="pr"><small>世田谷区深沢6丁目 新築戸建</small><b>3億2,800</b><i>万円</i></div>
+  </div>
+
+  <div class="plan">
+    <p class="sec-ttl">間取り <small>B1F / 1F / 2F</small></p>
+    <div class="chips"><span>LDK 約29.0帖</span><span>主寝室 約14.0帖＋WIC</span><span>地下ガレージ 2台</span></div>
+    <div class="img"><img src="img/floorplan.png" alt="間取り図 B1F・1F・2F"></div>
+  </div>
+
+  <div class="points">
+    <div class="pt">
+      <img src="img/garage.jpg" alt="地下ガレージ" style="object-position:50% 55%">
+      <p class="no">POINT 01</p>
+      <h3>2台を納める<br>地下ビルトインガレージ</h3>
+      <p>RC造の地下に、2台分の駐車スペースを確保。2台お持ちのご家族や、車を大切にされる方に。</p>
+    </div>
+    <div class="pt">
+      <img src="img/bedroom.jpg" alt="洋室">
+      <p class="no">POINT 02</p>
+      <h3>約29帖のLDKと<br>6つの個室</h3>
+      <p>1階は約29帖のLDKにパントリーと収納を。2階には約14帖の主寝室とWIC。家族が増えても部屋数に余裕があります。</p>
+    </div>
+    <div class="pt">
+      <img src="img/ext-angle-shutter.jpg" alt="外観 街並み完成CG" style="object-position:45% 50%">
+      <p class="no">POINT 03</p>
+      <h3>閑静な第一種低層<br>住居専用地域</h3>
+      <p>建ぺい率50%・容積率100%の、低層住宅が並ぶ街並み。西側約5.8mの公道に面し、車の出し入れもしやすい立地です。</p>
+    </div>
+  </div>
+
+  <div class="perf">
+    <div class="l">
+      <small>THIRD-PARTY CERTIFIED</small>
+      <h3>設計住宅性能評価 取得</h3>
+      <p>第三者評価機関（ハウスプラス住宅保証）による設計段階の評価です。</p>
+    </div>
+    <div class="grades">
+      <div class="gd"><p class="k">耐震等級<br>（倒壊等防止）</p><p class="v">等級<b>2</b></p></div>
+      <div class="gd"><p class="k">耐震等級<br>（損傷防止）</p><p class="v">等級<b>2</b></p></div>
+      <div class="gd"><p class="k">耐風等級</p><p class="v">等級<b class="top">2</b></p></div>
+      <div class="gd"><p class="k">断熱等<br>性能等級</p><p class="v">等級<b>5</b></p></div>
+      <div class="gd"><p class="k">一次エネルギー<br>消費量等級</p><p class="v">等級<b>5</b></p></div>
+    </div>
+  </div>
+
+  <div class="landix">
+    <img src="img/landix-office.jpg" alt="ランディックス">
+    <div>
+      <p class="eyebrow">ABOUT LANDIX</p>
+      <h3>城南エリアの土地・戸建てなら、<br>地元密着のランディックスへ。</h3>
+      <p>世田谷区・目黒区・大田区・渋谷区・品川区・港区の土地・戸建てを中心にご紹介しています。一般に公開していない物件のご案内もできますので、住み替えのご相談もお気軽にどうぞ。</p>
+      <p class="sell"><b>このエリアでご所有の不動産について、</b>売却・査定のご相談も承ります。</p>
+    </div>
+  </div>
+
+  <div class="gaiyo">
+    <h4>物件概要</h4>
+    <dl>
+      <div class="row"><dt>所在地</dt><dd>東京都世田谷区深沢6丁目</dd></div>
+      <div class="row"><dt>交通</dt><dd>東急田園都市線「桜新町」駅 徒歩19分</dd></div>
+      <div class="row"><dt>販売価格</dt><dd>3億2,800万円</dd></div>
+      <div class="row"><dt>間取り</dt><dd>6LDK＋WIC</dd></div>
+      <div class="row"><dt>土地面積</dt><dd>168.07㎡（約50.84坪）</dd></div>
+      <div class="row"><dt>建物面積</dt><dd>212.15㎡（約64.17坪）</dd></div>
+      <div class="row"><dt>構造</dt><dd>木造2階建・地下1階RC造</dd></div>
+      <div class="row"><dt>駐車場</dt><dd>2台（地下ガレージ）</dd></div>
+      <div class="row"><dt>用途地域</dt><dd>第一種低層住居専用地域</dd></div>
+      <div class="row"><dt>建ぺい/容積</dt><dd>50% ／ 100%</dd></div>
+      <div class="row"><dt>接道</dt><dd>西側 約5.8m 公道</dd></div>
+      <div class="row"><dt>完成時期</dt><dd>完成済</dd></div>
+      <div class="row"><dt>引渡し</dt><dd>相談</dd></div>
+      <div class="row"><dt>取引態様</dt><dd>媒介</dd></div>
+      <div class="row"><dt>住宅性能</dt><dd>設計住宅性能評価書 取得（2026年1月交付）</dd></div>
+      <div class="row"><dt>情報有効期限</dt><dd><span class="todo">20XX年X月X日</span></dd></div>
+    </dl>
+    <p class="note">※徒歩分数は80mを1分として算出（端数切上げ）。外観は街並み完成CGで、実際とは異なる場合があります。住宅性能は設計図書に基づく評価で、劣化対策等級・維持管理対策等級は各1です。間取り図は参考図のため、現況を優先します。</p>
+  </div>
+
+  <div class="b-foot">
+    <div class="who">
+      <p class="tor">ご見学・資料のご請求・ご質問は／受付 9:30〜18:30（火・水曜定休）</p>
+      <p class="tel2"><small>TEL</small>080-5489-4552</p>
+      <p class="lic">株式会社ランディックス ／ 宅地建物取引業 <span class="todo">免許番号 ○○○○ 第○○○○号</span> ／ <span class="todo">所属団体・所在地</span></p>
+    </div>
+    <div class="q">
+      <img src="img/qr-mail.svg" alt="メール問い合わせQR">
+      <p><b>メールはこちら</b>読み取ると宛先・件名入りのメールが開きます。</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
