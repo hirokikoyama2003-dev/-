@@ -78,6 +78,32 @@ img{display:block}
 .qrbox p b{display:block;font-family:var(--serif);font-size:8.4pt;color:var(--navy);margin-bottom:.8mm}
 .front-note{position:absolute;left:12mm;right:12mm;bottom:8.5mm;font-size:5.6pt;color:var(--mute);letter-spacing:.02em}
 
+
+.tag-new{width:27mm;height:27mm;background:rgba(14,22,31,.55)}
+.tag-new small{font-size:5.4pt}
+.tag-new span{font-size:11pt;font-weight:600;margin:.6mm 0}
+.tag-new em{font-style:normal;font-size:7pt;color:var(--gold-l);letter-spacing:.04em}
+.cta{padding-top:2.8mm!important}
+.oh-ttl{font-family:var(--serif);font-weight:600;font-size:13pt;letter-spacing:.1em;color:var(--navy);display:flex;align-items:baseline;gap:2.4mm}
+.oh-ttl small{font-family:var(--sans);font-size:6.3pt;font-weight:700;letter-spacing:.25em;color:#fff;background:var(--gold);padding:.6mm 1.6mm;transform:translateY(-.6mm)}
+.oh-ttl span{font-family:var(--sans);font-weight:400;font-size:7pt;letter-spacing:.05em;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(9,1fr);gap:1mm;margin-top:2mm}
+.days .d{border:.25mm solid var(--navy);background:#fff;text-align:center;line-height:1.15;padding:.8mm 0;font-size:6.2pt;color:var(--navy)}
+.days .d b{display:block;font-family:var(--serif);font-size:9.4pt;font-weight:600}
+.days .d.we{background:var(--navy);color:var(--gold-l)}
+.days .d.we b{color:#fff}
+.slots{font-size:7pt;color:var(--ink);margin-top:1.6mm;letter-spacing:.02em}
+.slots b{font-family:var(--serif);color:#fff;background:var(--navy);padding:.3mm 1.6mm;margin-right:1.8mm;font-size:7.6pt}
+.cta .tel{margin-top:1.4mm;align-items:center}
+.cta .tel .ic{transform:none;font-size:6.6pt}
+.cta .tel .no{font-size:19pt}
+.cta .tel .co{margin:0 0 0 1mm;font-size:6.2pt;line-height:1.5;color:var(--mute)}
+.cta .tel .co b{display:block;font-size:8.6pt;margin:0}
+.qrbox{width:52mm!important;flex-direction:column;align-items:center;text-align:center;gap:1.2mm!important}
+.qrbox img{width:23mm!important;height:23mm!important}
+.qrbox p{padding-top:0!important;font-size:6.2pt!important;line-height:1.45!important}
+.qrbox p b{display:inline!important;margin-right:1mm}
+
 /* ---------- 裏面 ---------- */
 .b-head{position:absolute;left:0;top:0;width:216mm;height:24mm;background:var(--navy);color:#fff;padding:7.5mm 12mm 0}
 .b-head .eyebrow{font-size:7pt}
@@ -155,14 +181,14 @@ img{display:block}
 <section class="page front">
   <div class="hero">
     <img src="img/ext-front-open.jpg" alt="外観 街並み完成CG">
-    <span class="cg">街並み完成CG</span>
+    <span class="cg">街並み完成CG（車両・植栽は含まれません）</span>
   </div>
   <div class="hero-copy">
     <p class="eyebrow">SETAGAYA <b>FUKASAWA 6-CHOME</b> &nbsp;|&nbsp; NEW RESIDENCE</p>
     <h1 class="headline">愛車と、家族と。<br>深沢に、住まう。</h1>
     <p class="subline">地下ガレージ2台・6LDK・延床約64坪の新築邸宅</p>
   </div>
-  <div class="tag-new"><small>NEW</small><span>新築<br>戸建</span></div>
+  <div class="tag-new"><small>OPEN HOUSE</small><span>完成<br>内覧会</span><em>12/17〜27</em></div>
 
   <div class="band">
     <p class="loc"><b>世田谷区深沢6丁目</b>新築一戸建て ／ 完成済<i>東急田園都市線「桜新町」駅 徒歩19分</i></p>
@@ -188,16 +214,16 @@ img{display:block}
 
   <div class="cta">
     <div class="cta-l">
-      <p class="cta-ttl">ご見学・資料のご請求はお気軽にどうぞ<small>完成済のため、実際の建物をご覧いただけます。</small></p>
-      <div class="tel"><span class="ic">TEL</span><span class="no">080-5489-4552</span></div>
-      <p class="co"><b>ランディックス</b>取引態様：媒介 ／ 受付 9:30〜18:30（火・水曜定休）</p>
+      <p class="oh-ttl"><small>OPEN HOUSE</small>完成内覧会 開催<span>会場：深沢6丁目 現地</span></p>
+      <div class="days"><span class="d"><b>12/17</b>木</span><span class="d"><b>12/18</b>金</span><span class="d we"><b>12/19</b>土</span><span class="d we"><b>12/20</b>日</span><span class="d"><b>12/21</b>月</span><span class="d"><b>12/24</b>木</span><span class="d"><b>12/25</b>金</span><span class="d we"><b>12/26</b>土</span><span class="d we"><b>12/27</b>日</span></div>
+      <p class="slots"><b>各日4組限定</b>11:00／13:00／15:00／17:00 ・ ご予約優先（空きがあれば当日のご来場も可）</p>
+      <div class="tel"><span class="ic">ご予約</span><span class="no">080-5489-4552</span><span class="co"><b>ランディックス</b>取引態様：媒介 ／ 受付 9:30〜18:30（火・水曜定休）</span></div>
     </div>
     <div class="qrbox">
-      <img src="img/qr-mail.svg" alt="メール問い合わせQR">
-      <p><b>メールで問い合わせ</b>スマホのカメラで読み取ると、宛先・件名入りのメールが開きます。</p>
+      <img src="img/qr-mail.svg" alt="内覧会予約メールQR">
+      <p><b>メールで予約</b>件名入りで開きます</p>
     </div>
   </div>
-  <p class="front-note">※外観は街並み完成CGで、実際とは異なる場合があります。車両・植栽は含まれません。物件概要・会社情報は裏面をご覧ください。</p>
 </section>
 
 <!-- ================= 裏面：比較検討させて、行動を後押し（間取り・特長・性能・会社・概要） ================= -->
@@ -281,8 +307,8 @@ img{display:block}
     <div class="in">
       <div class="l">
         <p class="kick">世田谷区深沢6丁目 新築戸建</p>
-        <h3>ご見学のご予約・お問い合わせ</h3>
-        <p class="lead">完成済のため、ご都合に合わせて実際の建物をご案内できます。ご所有不動産の売却・査定のご相談も承ります。</p>
+        <h3>完成内覧会のご予約・お問い合わせ</h3>
+        <p class="lead">12/17（木）〜27（日）※22・23日を除く　各日4組限定・ご予約優先。日程外のご見学、売却・査定のご相談も承ります。</p>
         <p class="tel3"><small>お電話</small>080-5489-4552</p>
         <p class="hours">受付 9:30〜18:30 ／ 定休日：火曜日・水曜日 ／ 桜新町本店 03-3427-7711 ／ https://landix.jp/</p>
         <div class="corp">
@@ -293,7 +319,7 @@ img{display:block}
         </div>
       </div>
       <div class="r">
-        <div class="q"><img src="img/qr-mail.svg" alt="メール問い合わせQR"><p><b>メールで問い合わせ</b>読み取ると宛先・件名入りのメールが開きます。</p></div>
+        <div class="q"><img src="img/qr-mail.svg" alt="メール問い合わせQR"><p><b>メールで予約</b>ご希望の日時をお書き添えください。</p></div>
         <p class="logo">Landix</p>
       </div>
     </div>
