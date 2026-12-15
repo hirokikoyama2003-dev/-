@@ -267,9 +267,9 @@ def pic(key, wmm, hmm, focus=None, zoom=None):
 
 
 def texture():
-    """表紙の地：濃いグレーの粘板岩（スレート）の一枚板（tools/stone.py。写真は使わない）"""
-    from stone import slate
-    return data_uri(slate(), "JPEG", quality=84, optimize=True, progressive=True)
+    """表紙の地：暗い粘板岩の一枚板と、右側の大きな割れ目（tools/stone.py の slab。写真は使わない）"""
+    from stone import slab
+    return data_uri(slab(), "JPEG", quality=86, optimize=True, progressive=True)
 
 
 def teaser_context(img):

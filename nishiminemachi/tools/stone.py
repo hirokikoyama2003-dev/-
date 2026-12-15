@@ -1,5 +1,7 @@
-"""表紙の地を計算で描く：slate（濃いグレーの粘板岩の一枚板。いま表紙に使っている）と、
-ledgestone（割肌の石を横に積んだ壁。前の案）。
+"""表紙の地を計算で描く。
+- slab：暗い粘板岩の一枚板に、右側を縦に走る大きな割れ目（いま表紙に使っている。参考資料の表紙の雰囲気）
+- slate：濃いグレーの粘板岩の一枚板（割れ肌の段と白い筋。前の案）
+- ledgestone：割肌の石を横に積んだ壁（前の案）
 
 写真は使わず、毎回同じ模様を計算でつくる（numpy と Pillow だけ）。
 石積み（ledgestone）：
@@ -192,3 +194,71 @@ def slate(w=1754, h=1240, seed=11, mean_target=50.0, fine_std=17.0, angle=20, st
     v = v / v.mean() * mean_target
     rgb = v[..., None] * np.array(tint, np.float32)
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
+
+
+def slab(w=1754, h=1240, seed=8, mean_target=40.0, fine_std=7.5, crack=True):
+    """暗い粘板岩の一枚板（PIL.Image, RGB）。細かな砂目・かすかな細い筋・右側の大きな割れ目と下の小さな欠け"""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+
+    def norm(a):
+        return (a - a.mean()) / (a.std() + 1e-6)
+
+    def grid(W, H, cx, cy):
+        gw, gh = W // cx + 3, H // cy + 3
+        g = Image.fromarray((rng.random((gh, gw)) * 255).astype(np.uint8))
+        g = g.resize((gw * cx, gh * cy), Image.BICUBIC).filter(ImageFilter.GaussianBlur(min(cx, cy) / 2.5))
+        return np.asarray(g, np.float32)[:H, :W]
+
+    def noise(c, cy=None):
+        return norm(grid(w, h, c, cy or c))
+
+    def blur(a, s):
+        m, M = float(a.min()), float(a.max())
+        im = Image.fromarray(((a - m) / (M - m + 1e-6) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s))
+        return np.asarray(im, np.float32) / 255 * (M - m) + m
+
+    # 1) 細かな砂目（ごま塩のような粒）と、ごく弱い大きなむら
+    white = rng.standard_normal((h, w)).astype(np.float32)
+    g1 = norm(blur(white, .6))
+    g2 = noise(3)
+    fine = .5 * g1 + .55 * g2 + .3 * noise(8) + .15 * noise(20)
+    fine *= np.clip(1 + .25 * noise(180), .6, 1.4)          # 粒の強さも場所でゆらぐ
+    big = norm(noise(420) + .6 * noise(200) + .3 * noise(90))
+    v = 1 + .075 * big + (fine_std / mean_target) * norm(fine)
+    # 2) かすかな細い筋：斜めに長く流れ、途切れる
+    th = np.radians(32)
+    pv = (xx * np.sin(th) + yy * np.cos(th)) / h
+    for lvl, a, width, seedc in ((.0, .16, .003, 60), (.21, .12, .0024, 80), (.47, .15, .0028, 50),
+                                 (.66, .1, .0022, 70), (.93, .13, .0026, 65), (.34, .08, .002, 40)):
+        m = pv + .05 * noise(500) + .012 * noise(90) + .003 * noise(12)
+        line = np.exp(-((m - lvl) / width) ** 2)
+        v += a * line * np.clip(noise(seedc) * .9 + .2, 0, 1)
+    # 3) 大きな割れ目：右側を上から下へ、ぎざぎざに（右が一段高い層）
+    if crack:
+        ys = np.arange(h, dtype=np.float32)
+        base = np.interp(ys, [0, .18 * h, .45 * h, .62 * h, h], [.815 * w, .78 * w, .715 * w, .725 * w, .745 * w])
+        walk = np.cumsum(rng.normal(0, 1.6, h)).astype(np.float32)
+        walk -= np.linspace(walk[0], walk[-1], h)                       # 両端は元の線に戻す
+        jit = np.interp(ys, np.linspace(0, h, 34), rng.normal(0, 12, 34))
+        cx = base + walk + jit
+        d = xx - cx[:, None]                                            # 割れ目からの横の距離（右が正）
+        gapw = 2.6 + 2.4 * np.clip(noise(60)[:, :1].repeat(w, 1) * .5 + .5, 0, 1)
+        gap = np.exp(-(d / gapw) ** 2)
+        v -= .7 * gap                                                   # 割れ目の暗い溝
+        v -= .22 * np.exp(-(np.clip(-d, 0, None) / 22) ** 2) * (d < 0)  # 左側に落ちる影
+        v += .16 * np.exp(-(np.clip(d - 3, 0, None) / 6) ** 2) * (d > 2) # 右の層の縁が光る
+        v += .07 * (d > 0) * np.exp(-np.clip(d, 0, None) / 260) * (1 + .5 * noise(30))          # 右の層は少し明るい
+        # 下の小さな欠け
+        ys2 = ys[int(.8 * h):]
+        b2 = np.interp(ys2, [.8 * h, .9 * h, h], [.585 * w, .56 * w, .575 * w])
+        b2 = b2 + np.cumsum(rng.normal(0, 1.0, len(ys2))) * .6
+        d2 = xx[int(.8 * h):] - b2[:, None]
+        fade = np.clip((ys2 - .8 * h) / (.05 * h), 0, 1)[:, None]
+        v[int(.8 * h):] -= .35 * np.exp(-(d2 / 1.5) ** 2) * fade
+        v[int(.8 * h):] += .06 * np.exp(-(np.clip(d2 - 2, 0, None) / 4) ** 2) * (d2 > 1) * fade
+    # 4) 周辺をわずかに落とす
+    dd = ((xx / w - .5) / .7) ** 2 + ((yy / h - .5) / .75) ** 2
+    v *= 1 - .1 * np.clip(dd, 0, 1)
+    rgb = np.clip(v * mean_target, 0, 255)[..., None].repeat(3, 2)
+    return Image.fromarray(rgb.astype(np.uint8))
