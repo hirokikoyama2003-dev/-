@@ -267,47 +267,9 @@ def pic(key, wmm, hmm, focus=None, zoom=None):
 
 
 def texture():
-    """表紙の地：チャコールの石目（つや消しの石の肌。大小の鉱物の粒と、ゆるいむら。毎回同じ模様）
-
-    真っ黒の平らな地は重く沈んで見えるため、色は大きく変えずに、石の質感が見える程度に明るさと粒を足している。
-    """
-    import numpy as np
-    w, h = 1754, 1240  # 150dpi
-    rng = np.random.default_rng(5)
-
-    def norm(a):
-        return (a - a.mean()) / (a.std() + 1e-6)
-
-    def noise(c):
-        gw, gh = w // c + 3, h // c + 3
-        g = Image.fromarray((rng.random((gh, gw)) * 255).astype(np.uint8))
-        g = g.resize((gw * c, gh * c), Image.BICUBIC).filter(ImageFilter.GaussianBlur(c / 2.5))
-        return norm(np.asarray(g, np.float32)[:h, :w])
-
-    def fbm(cells, gain=.55):
-        out, amp = 0, 1.0
-        for c in cells:
-            out, amp = out + amp * noise(c), amp * gain
-        return norm(out)
-
-    def blobs(sigma):
-        g = Image.fromarray((rng.random((h, w)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(sigma))
-        return norm(np.asarray(g, np.float32))
-
-    t = .27 + .05 * fbm((480, 220, 100, 44))                      # ゆるいむら
-    dens = (fbm((260, 110)) * .25 + 1).clip(.7, 1.3)              # 粒の多いところ・少ないところ
-    for sig, thr, a in ((1.4, 1.55, .8), (2.4, 1.7, 1.0), (4.0, 1.9, .7)):
-        t += .10 * a * np.clip((blobs(sig) * dens - thr) / .35, 0, 1)    # 明るい粒
-        t -= .08 * a * np.clip((-blobs(sig) * dens - thr) / .35, 0, 1)   # 暗い粒
-    t = np.clip(t + .02 * rng.standard_normal((h, w)).astype(np.float32), 0, 1)
-    lo, hi = np.array((26, 26, 25), np.float32), np.array((100, 97, 91), np.float32)
-    rgb = lo + (hi - lo) * t[..., None]
-    # 周辺をごく少しだけ落とす
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    d = ((xx / w - .5) / .62) ** 2 + ((yy / h - .5) / .7) ** 2
-    rgb *= (1 - .06 * np.clip(d, 0, 1))[..., None]
-    img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
-    return data_uri(img, "JPEG", quality=84, optimize=True, progressive=True)
+    """表紙の地：濃いグレーの石積み（tools/stone.py。真っ黒の平らな地は重く沈んで見えるため）"""
+    from stone import ledgestone
+    return data_uri(ledgestone(), "JPEG", quality=84, optimize=True, progressive=True)
 
 
 def teaser_context(img):
