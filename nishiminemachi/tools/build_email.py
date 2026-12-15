@@ -69,7 +69,7 @@ def check(name, text):
         for w in BANNED:
             if w in body:
                 errors.append(f"使わない言葉「{w}」がある")
-        # 沼部は物件概要の交通欄だけ（表示規約で最寄駅は必ず書くが、訴求には使わない）
+        # メールでは、沼部はいまは物件概要の交通欄だけ（資料ではサブの駅として見せる。本文に入れるならここを外す）
         outside = body.split("物件概要")[0]
         if "沼部" in outside:
             errors.append("「沼部」が物件概要より前に出ている")

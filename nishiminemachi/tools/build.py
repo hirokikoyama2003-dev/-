@@ -143,7 +143,7 @@ def context(img):
         letter=D.LETTER, reasons=D.REASONS, photos=D.PHOTOS, plans=D.PLANS, plan_memo=D.PLAN_MEMO,
         plan_note=D.PLAN_NOTE, plan_svg=svg, plan_svg_m=svg_m, plan_style=P.STYLE,
         day=D.DAY, town=D.TOWN, walk=walk_rows(), facilities_note=D.FACILITIES_NOTE,
-        access=D.ACCESS, spec=D.SPEC, spec_pairs=spec_pairs, spec_terms=D.SPEC_TERMS,
+        access=D.ACCESS, access_note=D.ACCESS_NOTE, spec=D.SPEC, spec_pairs=spec_pairs, spec_terms=D.SPEC_TERMS,
         company=D.COMPANY, disclaimer=D.DISCLAIMER, img=img,
         photo_caption=captions, pos=pos, viewer_json=json.dumps(viewer, ensure_ascii=False),
     )

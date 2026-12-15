@@ -495,48 +495,87 @@ def roads_map(width_mm=172, height_mm=210):
     return svg_wrap(P, body, label="西嶺町周辺の主な道路")
 
 
-# ---------------------------------------------------------------- 路線図（池上線）
+# ---------------------------------------------------------------- 路線図（池上線＋多摩川線）
 IKEGAMI = ["五反田", "大崎広小路", "戸越銀座", "荏原中延", "旗の台", "長原", "洗足池", "石川台", "雪が谷大塚",
            "御嶽山", "久が原", "千鳥町", "池上", "蓮沼", "蒲田"]
-TRANSFER = {"五反田": "JR山手線・都営浅草線", "旗の台": "東急大井町線", "蒲田": "JR京浜東北線・東急多摩川線"}
+# 東急多摩川線は多摩川〜蒲田の7駅。沼部を御嶽山と同じ段に置くと、多摩川が雪が谷大塚の段、蒲田が池上線の蒲田と同じ段にそろう
+TAMAGAWA = ["多摩川", "沼部", "鵜の木", "下丸子", "武蔵新田", "矢口渡", "蒲田"]
+TRANSFER = {"五反田": "JR山手線・都営浅草線", "旗の台": "東急大井町線", "多摩川": "東急東横線・目黒線", "蒲田": "JR京浜東北線"}
 
 
-def route_svg(width=80.0, height=150.0):
-    """池上線を縦に。御嶽山を強調し、乗り換え駅に接続路線を添える（単位 mm）"""
+def route_svg(width=84.0, height=162.0):
+    """池上線（メイン）と東急多摩川線（サブ）を縦に並べ、本物件を御嶽山と沼部のあいだに置く（単位 mm）"""
     n = len(IKEGAMI)
-    top, bottom = 6.0, 6.0
-    step = (height - top - bottom) / (n - 1)
-    x = 25.0
+    top = 6.0
+    step = 138.0 / (n - 1)
+    x, x2 = 25.0, 63.0
     i0 = IKEGAMI.index("御嶽山")
+    t0 = i0 - 1                      # 多摩川の段
     Y = lambda i: top + step * i
-    out = [f'<line x1="{x}" y1="{_f(Y(0))}" x2="{x}" y2="{_f(Y(i0))}" stroke="{C["deep"]}" stroke-width="2.4" stroke-linecap="round"/>',
-           f'<line x1="{x}" y1="{_f(Y(i0))}" x2="{x}" y2="{_f(Y(n-1))}" stroke="#a8a8a8" stroke-width="2.4" stroke-linecap="round"/>']
-    for i, s in enumerate(IKEGAMI):
-        y = Y(i)
-        em, tr, sub = s == "御嶽山", s in TRANSFER, s == "久が原"
-        r = 3.1 if em else (2.2 if tr or sub else 1.5)
-        stroke = C["deep"] if (em or tr or sub) else "#a0a0a0"
-        out.append(f'<circle cx="{x}" cy="{_f(y)}" r="{r}" fill="{C["accent"] if em else "#fff"}" stroke="{stroke}" stroke-width="{.7 if (tr or sub) else .5}"/>')
-        size = 4.0 if em else (3.2 if tr or sub else 2.8)
-        weight = 900 if em else (700 if tr or sub else 400)
-        out.append(f'<text x="{x-5.4}" y="{_f(y+size*.36)}" font-size="{size}" font-weight="{weight}" '
-                   f'fill="{C["deep"] if em or tr or sub else C["text"]}" text-anchor="end">{s}</text>')
-        if tr:
-            out.append(f'<text x="{x+5}" y="{_f(y+.9)}" font-size="2.35" fill="{C["text"]}">乗換 {TRANSFER[s]}</text>')
+    yk = Y(n - 1)                    # 蒲田の段
+    gray = "#a8a8a8"
+    out = []
+    # 線：上り（五反田・多摩川へ）は黒、蒲田へは灰
+    out.append(f'<line x1="{x}" y1="{_f(Y(0))}" x2="{x}" y2="{_f(Y(i0))}" stroke="{C["deep"]}" stroke-width="2.4" stroke-linecap="round"/>')
+    out.append(f'<line x1="{x}" y1="{_f(Y(i0))}" x2="{x}" y2="{_f(yk)}" stroke="{gray}" stroke-width="2.4" stroke-linecap="round"/>')
+    out.append(f'<line x1="{x2}" y1="{_f(Y(t0))}" x2="{x2}" y2="{_f(Y(i0))}" stroke="{C["deep"]}" stroke-width="1.8" stroke-linecap="round"/>')
+    out.append(f'<line x1="{x2}" y1="{_f(Y(i0))}" x2="{x2}" y2="{_f(yk)}" stroke="{gray}" stroke-width="1.8" stroke-linecap="round"/>')
+
+    def station(cx, y, s, side, em=False, sub=False):
+        tr = s in TRANSFER or s == "久が原"
+        r = 3.1 if em else (2.6 if sub else (2.2 if tr else 1.5))
+        bold = em or sub or tr
+        stroke = C["deep"] if bold else "#a0a0a0"
+        sw = .9 if sub else (.7 if tr else .5)
+        out.append(f'<circle cx="{cx}" cy="{_f(y)}" r="{r}" fill="{C["accent"] if em else "#fff"}" stroke="{stroke}" stroke-width="{sw}"/>')
+        size = 4.0 if em else (3.6 if sub else (3.2 if tr else 2.8))
+        weight = 900 if em else (800 if sub else (700 if tr else 400))
+        tx, anchor = (cx - 5.4, "end") if side == "l" else (cx + 4.4, "start")
+        out.append(f'<text x="{_f(tx)}" y="{_f(y+size*.36)}" font-size="{size}" font-weight="{weight}" '
+                   f'fill="{C["deep"] if bold else C["text"]}" text-anchor="{anchor}">{s}</text>')
+
+    for i, s in enumerate(IKEGAMI[:-1]):
+        station(x, Y(i), s, "l", em=s == "御嶽山")
+        if s in TRANSFER:
+            out.append(f'<text x="{x+5}" y="{_f(Y(i)+.9)}" font-size="2.35" fill="{C["text"]}">乗換 {TRANSFER[s]}</text>')
+    for j, s in enumerate(TAMAGAWA[:-1]):
+        station(x2, Y(t0 + j), s, "r", sub=s == "沼部")
+    # 多摩川の乗換は、線の始まる上に
+    out.append(f'<text x="{_f(x2+5)}" y="{_f(Y(t0)-4.6)}" font-size="2.35" fill="{C["text"]}" text-anchor="middle">乗換 {TRANSFER["多摩川"]}</text>')
+    # 蒲田：2つの線が出会う駅
+    out.append(f'<rect x="{_f(x-2.4)}" y="{_f(yk-2.4)}" width="{_f(x2-x+4.8)}" height="4.8" rx="2.4" fill="#fff" stroke="{C["deep"]}" stroke-width=".7"/>')
+    out.append(f'<text x="{_f(x-5.4)}" y="{_f(yk+3.2*.36)}" font-size="3.2" font-weight="700" fill="{C["deep"]}" text-anchor="end">蒲田</text>')
+    out.append(f'<text x="{_f((x+x2)/2)}" y="{_f(yk+.85)}" font-size="2.35" fill="{C["text"]}" text-anchor="middle">乗換 {TRANSFER["蒲田"]}</text>')
+
+    # 本物件：御嶽山と沼部のあいだ
+    y9, xm = Y(i0), (x + x2) / 2
+    out.append(f'<line x1="{_f(x+3.6)}" y1="{_f(y9)}" x2="{_f(xm-2.4)}" y2="{_f(y9)}" stroke="{C["deep"]}" stroke-width=".35" stroke-dasharray=".9 .7"/>')
+    out.append(f'<line x1="{_f(xm+2.4)}" y1="{_f(y9)}" x2="{_f(x2-3.1)}" y2="{_f(y9)}" stroke="{C["deep"]}" stroke-width=".35" stroke-dasharray=".9 .7"/>')
+    out.append(f'<path d="M{_f(xm)} {_f(y9-2.1)}L{_f(xm+1.9)} {_f(y9-.5)}V{_f(y9+1.7)}H{_f(xm-1.9)}V{_f(y9-.5)}Z" fill="{C["deep"]}"/>')
+    out.append(f'<text x="{_f(xm)}" y="{_f(y9-3.3)}" font-size="2.6" font-weight="800" fill="{C["deep"]}" text-anchor="middle">本物件</text>')
+    out.append(f'<text x="{_f((x+3.6+xm-2.4)/2)}" y="{_f(y9+3.7)}" font-size="2.4" font-weight="700" fill="{C["deep"]}" text-anchor="middle">徒歩10分</text>')
+    out.append(f'<text x="{_f((xm+2.4+x2-3.1)/2)}" y="{_f(y9+3.7)}" font-size="2.4" font-weight="700" fill="{C["deep"]}" text-anchor="middle">徒歩8分</text>')
+
+    # 駅数：御嶽山から
     ax = x + 7.5
-    out.append(f'<path d="M{ax} {_f(Y(i0)-3.2)}V{_f(Y(0)+4.5)}" stroke="{C["deep"]}" stroke-width=".4" fill="none" marker-end="url(#ar)"/>')
+    out.append(f'<path d="M{ax} {_f(Y(i0)-6)}V{_f(Y(0)+4.5)}" stroke="{C["deep"]}" stroke-width=".4" fill="none" marker-end="url(#ar)"/>')
     out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0/2+.3))}" font-size="3.1" font-weight="700" fill="{C["deep"]}">五反田まで</text>')
     out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0/2+.3)+4.4)}" font-size="3.1" font-weight="700" fill="{C["deep"]}">9駅・乗換なし</text>')
-    out.append(f'<path d="M{ax} {_f(Y(i0)+3.2)}V{_f(Y(n-1)-4.5)}" stroke="{C["deep"]}" stroke-width=".4" fill="none" marker-end="url(#ar2)"/>')
+    out.append(f'<path d="M{ax} {_f(Y(i0)+6)}V{_f(yk-4.5)}" stroke="{C["deep"]}" stroke-width=".4" fill="none" marker-end="url(#ar2)"/>')
     out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0+2.3))}" font-size="3.1" font-weight="700" fill="{C["deep"]}">蒲田まで</text>')
     out.append(f'<text x="{ax+2.6}" y="{_f(Y(i0+2.3)+4.4)}" font-size="3.1" font-weight="700" fill="{C["deep"]}">5駅・乗換なし</text>')
-    out.append(f'<text x="{x+5}" y="{_f(Y(i0)+1)}" font-size="2.5" fill="{C["deep"]}" font-weight="700">本物件から徒歩10分</text>')
+
+    # 凡例
+    ly = yk + 11.5
+    for k, (lx, name, w) in enumerate(((x - 9, "東急池上線", 2.4), (x + 20, "東急多摩川線", 1.8))):
+        out.append(f'<line x1="{_f(lx)}" y1="{_f(ly-.8)}" x2="{_f(lx+7)}" y2="{_f(ly-.8)}" stroke="{C["deep"]}" stroke-width="{w*.6:.2f}" stroke-linecap="round"/>')
+        out.append(f'<text x="{_f(lx+9)}" y="{_f(ly)}" font-size="2.4" fill="{C["text"]}">{name}</text>')
     defs = (f'<defs><marker id="ar" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto">'
             f'<path d="M0 0L6 3L0 6Z" fill="{C["deep"]}"/></marker>'
             f'<marker id="ar2" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto">'
             f'<path d="M0 0L6 3L0 6Z" fill="{C["deep"]}"/></marker></defs>')
     return (f'<svg class="route" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_f(width)} {_f(height)}" width="{_f(width)}mm" height="{_f(height)}mm" '
-            f'font-family="{FONT}" role="img" aria-label="東急池上線の路線図">{defs}{"".join(out)}</svg>')
+            f'font-family="{FONT}" role="img" aria-label="東急池上線と東急多摩川線の路線図">{defs}{"".join(out)}</svg>')
 
 
 # ---------------------------------------------------------------- 書き出し
@@ -559,7 +598,7 @@ def build():
                            marks=[("御嶽神社", 139.68091, 35.58616, "#5a5a5a", "end")],
                            tag_at=(n0 + .0002, n1 - .0006)),
         "roads": roads_map(107, 210),
-        "route": route_svg(80, 150),
+        "route": route_svg(),
     }
     for k, v in maps.items():
         (OUT / f"{k}.svg").write_text(v, encoding="utf-8")

@@ -163,7 +163,9 @@ img{display:block}
 .stations small{display:block;font-size:6.2pt;color:var(--ink-3)}
 .stations b{font-size:9.6pt;font-weight:700}
 .stations span{font-size:9.4pt;font-weight:700}
-.stations li.sub b,.stations li.sub span{font-size:8.4pt;font-weight:500;color:var(--ink-2)}
+.ways{display:grid;gap:0}
+.ways li{display:grid;grid-template-columns:19mm 1fr;align-items:baseline;border-bottom:.2mm solid var(--line);padding:1.5mm 0 1.2mm;font-size:7.6pt;line-height:1.45}
+.ways b{font-size:7.6pt;font-weight:700}
 .route{display:block}
 .car{position:absolute;left:4mm;top:4mm;background:rgba(255,255,255,.94);border-radius:1mm;padding:3.6mm 4.4mm;width:60mm}
 .car h3{font-size:9.4pt;font-weight:700;color:var(--ink);letter-spacing:.08em}
@@ -372,10 +374,12 @@ img{display:block}
     <h2 class="tt s">{{ access_page.title[0] }}<br>{{ access_page.title[1] }}</h2>
     <p class="lead" style="font-size:8.2pt">{{ access_page.lead }}</p>
     <p class="mini-h" style="margin-top:6mm">駅まで（徒歩）</p>
-    <ul class="stations">{% for line,st,walk in access %}<li class="{{ '' if loop.index < 3 else 'sub' }}"><div><small>{{ line }}</small><b>「{{ st }}」駅</b></div><span>{{ walk }}</span></li>{% endfor %}</ul>
-    <p class="note" style="margin-top:3mm">{{ access_page.note }}</p>
+    <ul class="stations">{% for line,st,walk in access %}<li><div><small>{{ line }}</small><b>「{{ st }}」駅</b></div><span>{{ walk }}</span></li>{% endfor %}</ul>
+    <p class="mini-h" style="margin-top:5mm">主な方面</p>
+    <ul class="ways">{% for k,v in access_page.ways %}<li><b>{{ k }}</b><span>{{ v }}</span></li>{% endfor %}</ul>
   </div>
-  <div class="abs" style="left:104mm;top:22mm;width:80mm">{{ maps.route|safe }}</div>
+  <div class="abs" style="left:103mm;top:20mm;width:84mm">{{ maps.route|safe }}</div>
+  <p class="note abs" style="left:106mm;top:184mm;width:78mm">{{ access_page.note }}</p>
   <div class="mapbox" style="left:190mm;top:0;width:107mm;height:210mm">{{ maps.roads|safe }}
     <div class="car"><h3>{{ access_page.car[0] }}</h3><p>{{ access_page.car[1] }}</p></div><span class="attr l">{{ attr }}</span></div>
   {{ ft(8, chip=True) }}

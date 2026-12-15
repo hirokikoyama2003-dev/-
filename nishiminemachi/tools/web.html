@@ -377,6 +377,7 @@ dialog::backdrop{background:rgba(12,12,12,.92)}
   <div class="wrap">
     <div class="sh"><span class="n">06</span><h2 id="h-spec">交通・物件概要</h2></div>
     <ul class="access">{% for line,st,walk in access %}<li><small>{{ line }}</small><b>「{{ st }}」駅</b><span>{{ walk }}</span></li>{% endfor %}</ul>
+    <p class="note" style="margin-top:10px">{{ access_note }}</p>
     <h3 class="mini">物件概要</h3>
     <table class="spec"><tbody>
       {% for k,v in spec %}<tr{% if k=='販売価格' %} class="pr"{% endif %}><th scope="row">{{ k }}</th><td>{{ v|safe }}</td></tr>{% endfor %}

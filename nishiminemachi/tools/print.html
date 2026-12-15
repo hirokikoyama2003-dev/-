@@ -268,6 +268,7 @@ h3.mini{font-size:10pt;font-weight:900;margin:6mm 0 2mm;letter-spacing:.04em}
 
   <h3 class="mini">交通</h3>
   <ul class="access">{% for line,st,walk in access %}<li><small>{{ line }}</small><b>「{{ st }}」駅</b><span>{{ walk }}</span></li>{% endfor %}</ul>
+  <p class="note" style="margin-top:1.2mm">{{ access_note }}</p>
 
   <h3 class="mini">物件概要</h3>
   <table class="spec"><tbody>
