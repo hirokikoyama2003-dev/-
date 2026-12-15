@@ -11,7 +11,7 @@ from PIL import Image, ImageFilter
 
 
 def ledgestone(w=1754, h=1240, seed=3, gray=(80, 79, 76), mean_target=None, light=(-.25, -.85, .5), k=.5,
-               facet=1.0, sandy=1.0):
+               facet=1.0, sandy=1.0, contrast=1.0):
     """石積みの画像（PIL.Image, RGB）。w×h は画素数（A4横 150dpi で 1754×1240）"""
     rng = np.random.default_rng(seed)
 
@@ -107,6 +107,8 @@ def ledgestone(w=1754, h=1240, seed=3, gray=(80, 79, 76), mean_target=None, ligh
     v = np.where(joint > .5, v * .22, v)
     v += .025 * rng.standard_normal((h, w)).astype(np.float32)
     rgb = np.array(gray, np.float32) * np.clip(v, 0, 2)[..., None]
+    if contrast != 1.0:                     # 陰影の強さ（1より小さいと、石の凹凸が控えめになる）
+        rgb = rgb.mean() + contrast * (rgb - rgb.mean())
     if mean_target:
         rgb *= mean_target / rgb.mean()
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
