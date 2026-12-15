@@ -267,10 +267,9 @@ def pic(key, wmm, hmm, focus=None, zoom=None):
 
 
 def texture():
-    """表紙の地：濃いグレーの石積み（tools/stone.py。真っ黒の平らな地は重く沈んで見えるため）"""
-    from stone import ledgestone
-    # 陰影は控えめ・明るさは最初の黒と石積みの間（contrast・mean_target）
-    return data_uri(ledgestone(contrast=.55, mean_target=44), "JPEG", quality=84, optimize=True, progressive=True)
+    """表紙の地：濃いグレーの粘板岩（スレート）の一枚板（tools/stone.py。写真は使わない）"""
+    from stone import slate
+    return data_uri(slate(), "JPEG", quality=84, optimize=True, progressive=True)
 
 
 def teaser_context(img):

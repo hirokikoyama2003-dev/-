@@ -1,10 +1,17 @@
-"""表紙の地：濃いグレーの石積み（割肌の石を横に積んだ壁）を描く。
+"""表紙の地を計算で描く：slate（濃いグレーの粘板岩の一枚板。いま表紙に使っている）と、
+ledgestone（割肌の石を横に積んだ壁。前の案）。
 
 写真は使わず、毎回同じ模様を計算でつくる（numpy と Pillow だけ）。
+石積み（ledgestone）：
 1) 段ごとに長さ・高さのちがう石を割り付け、縁を少し不ぞろいにする
 2) 石と石のあいだに目地（溝）をつくる
 3) 石の面を、横長の小さな面（ボロノイ）に分けて傾きを変え、割れ肌の筋を出す
 4) 高さから陰影をつける（光は上から）。細かな砂目も足す
+
+粘板岩（slate）：
+1) 一方向に流れる層をうねらせ、数段の割れ肌の段をつくる
+2) 粗い肌となめらかな肌、細かな砂目
+3) 段の縁と、段のあいだに平行な、白っぽく途切れる細い筋。小さな明るい粒
 """
 import numpy as np
 from PIL import Image, ImageFilter
@@ -111,4 +118,77 @@ def ledgestone(w=1754, h=1240, seed=3, gray=(80, 79, 76), mean_target=None, ligh
         rgb = rgb.mean() + contrast * (rgb - rgb.mean())
     if mean_target:
         rgb *= mean_target / rgb.mean()
+    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
+
+
+def slate(w=1754, h=1240, seed=11, mean_target=50.0, fine_std=17.0, angle=20, steps_k=4.0, step_amp=3.5, wob=.22,
+          light=(-.45, -.65, .6), k=.6, vein=1.0, tint=(.965, 1.0, .995)):
+    """粘板岩の一枚板（PIL.Image, RGB）。mean_target は平均の明るさ、fine_std は細かな濃淡の強さ"""
+    rng = np.random.default_rng(seed)
+    D = int(np.hypot(w, h)) + 8
+
+    def norm(a):
+        return (a - a.mean()) / (a.std() + 1e-6)
+
+    def grid(W, H, cx, cy):
+        gw, gh = W // cx + 3, H // cy + 3
+        g = Image.fromarray((rng.random((gh, gw)) * 255).astype(np.uint8))
+        g = g.resize((gw * cx, gh * cy), Image.BICUBIC).filter(ImageFilter.GaussianBlur(min(cx, cy) / 2.5))
+        return np.asarray(g, np.float32)[:H, :W]
+
+    def noise(c):
+        return norm(grid(w, h, c, c))
+
+    def aniso(cx, cy):
+        """向きのある（へき開に沿って長い）むら"""
+        a = grid(D, D, cx, cy)
+        im = Image.fromarray(a, mode="F").rotate(angle, resample=Image.BICUBIC)
+        a = np.asarray(im, np.float32)
+        y0, x0 = (D - h) // 2, (D - w) // 2
+        return norm(a[y0:y0 + h, x0:x0 + w])
+
+    def blurf(a, s):
+        m, M = a.min(), a.max()
+        im = Image.fromarray(((a - m) / (M - m + 1e-6) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s))
+        return np.asarray(im, np.float32) / 255 * (M - m) + m
+
+    # 1) 割れ肌の段（へき開面）：一方向に流れる層を、うねらせながら段々にする。縁は細かくぎざぎざに
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    th = np.radians(angle)
+    pv = (xx * np.sin(th) + yy * np.cos(th)) / h          # 層に直交する向きの座標
+    n = pv + wob * norm(aniso(760, 190) + .45 * aniso(330, 85)) + .028 * aniso(70, 22) + .007 * noise(9)
+    t = n * steps_k
+    fr = t - np.floor(t)
+    riser = np.clip((fr - .88) / .12, 0, 1)
+    steps = blurf(np.floor(t) + riser * riser * (3 - 2 * riser), 1.2)
+    # 2) 粗い肌と、なめらかな肌（場所によって粒の強さを変える）
+    rough = np.clip(.75 + .35 * noise(260) + .2 * noise(90), .35, 1.3)
+    grain = rough * (.55 * noise(2) + .45 * norm(rng.standard_normal((h, w)).astype(np.float32)) * .6 + .35 * noise(5))
+    H = step_amp * steps + 2.2 * norm(aniso(300, 120) + .6 * noise(120)) + 1.0 * grain
+    # 3) 陰影
+    gx = np.zeros_like(H); gy = np.zeros_like(H)
+    gx[:, 1:-1] = (H[:, 2:] - H[:, :-2]) / 2
+    gy[1:-1, :] = (H[2:, :] - H[:-2, :]) / 2
+    nx, ny = -gx * k, -gy * k
+    L = np.array(light, np.float32); L /= np.linalg.norm(L)
+    shade = (nx * L[0] + ny * L[1] + L[2]) / np.sqrt(nx ** 2 + ny ** 2 + 1)
+    v = .55 + .9 * (shade - L[2])
+    # 4) 色むら（大きく、ごく弱く）
+    v *= 1 + .06 * norm(noise(380) + .5 * noise(150))
+    # 5) 白っぽい鉱物の筋：段の縁と、段のあいだに平行な細い筋。途切れながら、細かくきらめく
+    sparkle = np.clip(noise(3) * .7 + .55, 0, 1.4)
+    edge = np.exp(-((fr - .97) / .02) ** 2) + np.exp(-((fr - .03) / .015) ** 2)
+    v += vein * .45 * edge * np.clip(noise(50) + .5, 0, 1) * sparkle
+    hair = np.exp(-((fr - .45) / .01) ** 2) * np.clip(noise(70) * .9, 0, 1)
+    hair += .8 * np.exp(-((fr - .7) / .008) ** 2) * np.clip(noise(55) * .9 - .1, 0, 1)
+    v += vein * .4 * hair * sparkle
+    # 6) 小さな明るい粒（雲母）
+    sp = rng.random((h, w))
+    v += .5 * (sp > .9985) * rng.random((h, w))
+    v = np.clip(v, 0, None)
+    # 明るさと細かな濃淡の強さをそろえる
+    lo = blurf(v, 12)
+    v = lo + (v - lo) * (fine_std / (np.std(v - lo) * 255 / (v.mean() * 255 / mean_target) + 1e-6))
+    v = v / v.mean() * mean_target
+    rgb = v[..., None] * np.array(tint, np.float32)
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
