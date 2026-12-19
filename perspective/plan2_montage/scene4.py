@@ -451,6 +451,14 @@ for k in range(int((XE - XW) / 0.09)):
     x = XW + 0.02 + k * 0.09
     box('lv', x, x + 0.045, 0.12, 0.17, 0.0, 2.0, 'oakfence')
 box('lvtop', XW, XE, 0.10, 0.19, 2.0, 2.04, 'fascia')
+# 中庭への動線を閉じる: 南フェンスの両端を建物まで折り返す（隙間 y0.17〜0.6 を縦格子で塞ぐ）
+for xr in (XW - 0.05, XE):
+    yy = 0.19
+    while yy < Y0 - 0.02:
+        box('lvr', xr, xr + 0.05, yy, yy + 0.045, 0.0, 2.0, 'oakfence'); yy += 0.09
+    box('lvrtop', xr - 0.02, xr + 0.07, 0.10, Y0, 2.0, 2.04, 'fascia')
+# 道路側: 南側通路の入口を打放しの袖壁で閉じる（H2.0、外壁面に揃える）
+box('sgate_wall', X0, X0 + 0.18, 0.02, Y0, 0.0, 2.0, 'plaster')
 box('wall_s', 0.0, XW, 0.02, 0.15, 0.0, 0.4, 'blockwall')
 box('wall_se', XE, SD, 0.02, 0.15, 0.0, 0.4, 'blockwall')
 box('wall_n', 0.4, SD, 7.12, 7.27, 0.0, 0.5, 'blockwall')
