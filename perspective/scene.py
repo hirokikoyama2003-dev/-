@@ -129,6 +129,64 @@ M['fence_al'] = add_tex(mat('fence_al', srgb(90, 92, 94), 0.4, 0.6), 'hboards', 
 M['light'] = mat('light', (1, 1, 1), 0.5, emis=(srgb(255, 214, 170), 0.5 if not DUSK else 60.0))
 M['car'] = mat('car', srgb(225, 226, 228), 0.25, 0.4)
 
+
+# ---- 実写スキャン由来のPBR素材（Poly Haven, CC0）: 箱投影 + 実寸スケール
+TEX = '/tmp/claude-0/s/745558819432/tex/'
+def pbr(name, tid, size, rot=(0, 0, 0), tint=None, tint_mix=1.0, bright=1.0, sat=1.0,
+        metal=0.0, rough_add=0.0, bump=0.4, bump_dist=0.01, emis=None):
+    m = bpy.data.materials.new(name)
+    nt = m.node_tree; N = nt.nodes; L = nt.links; P = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord')
+    mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1/size, 1/size, 1/size)
+    mp.inputs['Rotation'].default_value = [math.radians(r) for r in rot]
+    L.new(tc.outputs['Object'], mp.inputs['Vector'])
+    def img(kind, noncolor):
+        t = N.new('ShaderNodeTexImage'); t.projection = 'BOX'; t.projection_blend = 0.25
+        t.image = bpy.data.images.load(TEX + f'{tid}_{kind}.jpg', check_existing=True)
+        if noncolor: t.image.colorspace_settings.name = 'Non-Color'
+        L.new(mp.outputs['Vector'], t.inputs['Vector']); return t
+    d = img('Diffuse', False); r = img('Rough', True); h = img('Displacement', True)
+    hsv = N.new('ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = sat
+    hsv.inputs['Value'].default_value = bright
+    L.new(d.outputs['Color'], hsv.inputs['Color'])
+    col = hsv.outputs['Color']
+    if tint:  # 写真の明暗ムラは残して色だけ置換
+        bw = N.new('ShaderNodeRGBToBW'); L.new(d.outputs['Color'], bw.inputs['Color'])
+        nrm = N.new('ShaderNodeMath'); nrm.operation = 'MULTIPLY'; nrm.inputs[1].default_value = 2.2
+        L.new(bw.outputs[0], nrm.inputs[0])
+        cl = N.new('ShaderNodeMath'); cl.operation = 'MULTIPLY_ADD'; cl.inputs[1].default_value = 0.35; cl.inputs[2].default_value = 0.65
+        L.new(nrm.outputs[0], cl.inputs[0])
+        mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'
+        mul.inputs['Factor'].default_value = 1.0
+        mul.inputs['A'].default_value = (*tint, 1)
+        cc = N.new('ShaderNodeCombineColor'); L.new(cl.outputs[0], cc.inputs[0]); L.new(cl.outputs[0], cc.inputs[1]); L.new(cl.outputs[0], cc.inputs[2])
+        L.new(cc.outputs[0], mul.inputs['B'])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs['Factor'].default_value = tint_mix
+        L.new(col, mx.inputs['A']); L.new(mul.outputs['Result'], mx.inputs['B'])
+        col = mx.outputs['Result']
+    L.new(col, P.inputs['Base Color'])
+    ra = N.new('ShaderNodeMath'); ra.operation = 'ADD'; ra.use_clamp = True; ra.inputs[1].default_value = rough_add
+    L.new(r.outputs['Color'], ra.inputs[0]); L.new(ra.outputs[0], P.inputs['Roughness'])
+    P.inputs['Metallic'].default_value = metal
+    b = N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = bump; b.inputs['Distance'].default_value = bump_dist
+    L.new(h.outputs['Color'], b.inputs['Height']); L.new(b.outputs['Normal'], P.inputs['Normal'])
+    return m
+
+M['stucco'] = pbr('stucco', 'plaster_grey_04', 1.5, tint=srgb(150, 144, 134), tint_mix=0.7, bump=0.25)
+M['plaster'] = pbr('plaster', 'plaster_grey_04', 1.5, tint=srgb(226, 222, 213), tint_mix=0.85, bump=0.2)
+M['siding'] = pbr('siding', 'box_profile_metal_sheet', 2.0, tint=srgb(54, 56, 59), metal=0.55, rough_add=-0.05, bump=0.6, bump_dist=0.03)
+M['roof'] = pbr('roof', 'box_profile_metal_sheet', 2.0, tint=srgb(48, 50, 53), metal=0.6, rough_add=-0.1, bump=0.6, bump_dist=0.03)
+M['wooddoor'] = pbr('wooddoor', 'japanese_cedar_planks', 1.13, sat=0.75, bright=0.72)
+M['wood'] = pbr('wood', 'japanese_cedar_planks', 1.13, rot=(90, 0, 0), sat=0.75, bright=0.68)
+M['yakisugi'] = pbr('yakisugi', 'flamed_black_veneer', 1.0, rot=(0, 90, 0), bright=0.8, bump=0.5)
+M['deck'] = pbr('deck', 'hinoki_planks', 1.89, sat=0.8, bright=0.8)
+M['concrete'] = pbr('concrete', 'concrete_floor_01', 2.0, sat=0.6, bright=1.1, bump=0.2)
+M['gutter'] = pbr('gutter', 'concrete_floor_01', 2.0, sat=0.5, bright=0.95, bump=0.3)
+M['asphalt'] = pbr('asphalt', 'clean_asphalt', 2.1, sat=0.5, bump=0.5)
+M['gravel'] = pbr('gravel', 'gravel_floor', 2.25, sat=0.25, bright=0.9, bump=0.8)
+M['blockwall'] = pbr('blockwall', 'concrete_block_wall_03', 1.81, sat=0.35, bright=1.35, bump=0.4)
+M['tile'] = pbr('tile', 'grey_roof_tiles', 3.0, sat=0.3, bright=0.85, bump=0.5)
+
 def leafmat(name, c1, c2):
     m = bpy.data.materials.new(name)
     nt = m.node_tree; N = nt.nodes; L = nt.links; P = N['Principled BSDF']
@@ -257,9 +315,9 @@ box('approach1', 0.0, 0.58, 4.25, 5.9, -0.3, 0.035, 'concrete')
 box('approach_gap', 0.58, 0.64, 4.25, 5.9, -0.3, 0.02, 'blackgravel')
 box('approach2', 0.64, 0.9, 4.25, 5.9, -0.3, 0.035, 'concrete')
 box('approach_gap2', 0.0, 0.9, 4.2, 4.25, -0.3, 0.02, 'blackgravel')
-box('plant_bed_n', 0.0, 6.7, 6.04, SW, -0.3, 0.03, 'soil')
+box('plant_bed_n', 0.0, 1.2, 6.04, SW, -0.3, 0.03, 'soil')
 box('plant_bed_w', 0.0, 0.9, 5.9, 6.04, -0.3, 0.03, 'soil')
-box('plant_bed_s', 0.0, 0.9, 0.0, 0.6, -0.3, 0.03, 'soil')
+
 
 # ---------------------------------------------------------------- building
 # 1F 西棟（ガレージ・玄関）: 塗り壁ボックス
@@ -441,20 +499,20 @@ def grass_tufts(name, x0, x1, y0, y1, n=2500, h=0.35, lm='leaf3'):
     o = link(bpy.data.objects.new(name, me)); o.data.materials.append(M[lm])
 
 # シンボルツリー（玄関脇・株立ちアオダモ）
-tree('aodamo', (0.45, 6.55, 0.03), height=4.6, trunks=5, spread=1.35, leaves=24000, leaf_size=0.085)
+tree('aodamo', (0.45, 6.55, 0.03), height=3.2, trunks=3, spread=0.9, leaves=6000, leaf_size=0.07)
 # 中庭のヤマモミジ（フェンス越しに見える）
-tree('momiji', (9.6, 2.6, 0.32), height=5.4, trunks=3, spread=2.0, leaves=26000, lm='leaf3', bark='bark2', leaf_size=0.085)
+tree('momiji', (9.0, 2.9, 0.32), height=3.6, trunks=2, spread=1.1, leaves=7000, lm='leaf3', bark='bark2', leaf_size=0.07)
 # 西翼南の小高木
-tree('sharinbai', (0.45, 0.3, 0.03), height=2.6, trunks=3, spread=1.1, leaves=6000, lm='leaf2', leaf_size=0.07, crown_z=0.3)
-shrub('sh1', (0.5, 5.95, 0.03), 0.35)
-shrub('sh2', (1.7, 6.6, 0.03), 0.4)
-shrub('sh3', (0.35, 1.0 - 0.6, 0.03), 0.3)
-shrub('sh4', (12.4, 1.2, 0.03), 0.5, h=0.7)
-shrub('sh5', (7.2, 1.4, 0.03), 0.45)
-grass_tufts('g1', 0.05, 0.85, 6.05, 7.0, 900)
-grass_tufts('g2', 2.0, 6.6, 6.1, 7.0, 1400)
-grass_tufts('g3', 7.0, 12.8, 0.2, 1.8, 2200, h=0.28)
-grass_tufts('g4', 0.05, 0.85, 0.05, 0.58, 400)
+# removed: tree('sharinbai', (0.45, 0.3, 0.03), height=2.6, trunks=3, spread=1.1, leaves=6000, lm='leaf2', leaf_size=0.07, crown_z=0.3)
+shrub('sh1', (0.5, 6.25, 0.03), 0.28, n=700, h=0.4)
+# removed: shrub('sh2', (1.7, 6.6, 0.03), 0.4)
+# removed: shrub('sh3', (0.35, 1.0 - 0.6, 0.03), 0.3)
+# removed: shrub('sh4', (12.4, 1.2, 0.03), 0.5, h=0.7)
+shrub('sh5', (8.3, 2.5, 0.32), 0.3, n=600, h=0.35)
+grass_tufts('g1', 0.1, 0.85, 6.1, 6.9, 350, h=0.25)
+# removed: grass_tufts('g2', 2.0, 6.6, 6.1, 7.0, 1400)
+grass_tufts('g3', 8.0, 10.0, 0.4, 1.5, 500, h=0.22)
+# removed: grass_tufts('g4', 0.05, 0.85, 0.05, 0.58, 400)
 
 # ---------------------------------------------------------------- context (近隣は控えめに・影を落とさない)
 def house(name, x0, x1, y0, y1, h, wall, roof='tile', ridge='x', rh=1.6, shadow=True, hip=False):
@@ -483,9 +541,9 @@ house('nN2', 12.0, 20.0, 8.5, 15.0, 6.0, 'nb_wall1', 'nb_roof2', 'y', 1.5)
 house('nE', 21.0, 33.0, -2.0, 9.0, 8.6, 'nb_wall3', 'nb_roof2', 'x', 0.3)
 # 南隣（グレーの2階建・影を落とさない）
 house('nS', 14.0, 22.0, -14.0, -4.5, 5.8, 'nb_wall2', 'nb_roof2', 'x', 1.6, shadow=False)
-box('nS_drive', 0.0, 14.0, -12.0, 0.0, -0.3, 0.02, 'gravel')
-grass_tufts('gS', 0.6, 9.0, -3.0, -0.4, 2600, h=0.3)
-for i,(xx,yy) in enumerate([(1.2,-1.0),(3.0,-0.9),(5.2,-1.2),(7.4,-0.9)]): shrub('shS%d'%i,(xx,yy,0.02),0.55,h=0.75)
+box('nS_drive', 0.0, 14.0, -12.0, 0.0, -0.3, 0.02, 'concrete')
+# removed: grass_tufts('gS', 0.6, 9.0, -3.0, -0.4, 2600, h=0.3)
+# removed: for i,(xx,yy) in enumerate([(1.2,-1.0),(3.0,-0.9),(5.2,-1.2),(7.4,-0.9)]): shrub('shS%d'%i,(xx,yy,0.02),0.55,h=0.75)
 # 道路向かい
 house('nW1', -14.0, -5.5, 1.0, 9.0, 5.8, 'nb_wall1', 'tile', 'y', 1.7)
 box('nW1_wall', -5.2, -4.4, -6.0, 12.0, 0, 1.2, 'blockwall')
@@ -503,7 +561,7 @@ for i in range(6):  # 遠景
     house('far%d' % i, 22 + i*7, 28 + i*7, 12 + (i % 3)*4, 20 + (i % 3)*4, 6 + (i % 2)*3, ['nb_wall1', 'nb_wall2', 'nb_wall3'][i % 3], 'nb_roof2', 'x', 1.0)
 house('farS', 18.0, 30.0, -16.0, -6.0, 9.0, 'nb_wall2', 'nb_roof2', 'x', 0.3)
 # 街路樹的な遠景の緑
-tree('bgtree1', (-6.0, 22.0, 0), height=6.5, trunks=2, spread=3.0, leaves=12000, lm='leaf2', bark='bark2', leaf_size=0.14)
+# removed: tree('bgtree1', (-6.0, 22.0, 0), height=6.5, trunks=2, spread=3.0, leaves=12000, lm='leaf2', bark='bark2', leaf_size=0.14)
 tree('bgtree2', (12.0, 17.0, 0), height=7.0, trunks=2, spread=3.0, leaves=12000, lm='leaf2', bark='bark2', leaf_size=0.14)
 
 # 電柱・電線（現況写真の位置：北西角）
@@ -626,10 +684,16 @@ sc.cycles.max_bounces = 6; sc.cycles.transmission_bounces = 4; sc.cycles.glossy_
 sc.render.resolution_x = rx; sc.render.resolution_y = ry; sc.render.resolution_percentage = 100
 try:
     sc.view_settings.view_transform = 'AgX'
-    sc.view_settings.look = 'AgX - Medium High Contrast' if not DUSK else 'AgX - Base Contrast'
+    sc.view_settings.look = 'AgX - Base Contrast' if not DUSK else 'AgX - Base Contrast'
 except Exception as e:
     print('cm', e)
 sc.view_settings.exposure = 0.0 if not DUSK else 0.4
+# 撮影条件: 絞りF8（35mm換算）、ピントは建物
+cam.dof.use_dof = True; cam.dof.aperture_fstop = 8.0
+cam.dof.focus_distance = 10.0 if VIEW != 'D' else 25.0
+if '--clay' in sys.argv:
+    clay = mat('clay', (0.8, 0.8, 0.8), 0.9)
+    sc.view_layers[0].material_override = clay
 sc.render.image_settings.file_format = 'PNG'
 sc.render.filepath = OUT
 if '--blend' in sys.argv:
