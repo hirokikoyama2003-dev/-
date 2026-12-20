@@ -356,7 +356,7 @@ def boardcon(name, tint, size=1.5, board=0.105):
     bw = N.new('ShaderNodeRGBToBW'); L.new(d.outputs['Color'], bw.inputs['Color'])
     # 写真の明暗ムラ（コントラスト強め）× 指定色
     mr = node(N, 'ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 0.12; mr.inputs['From Max'].default_value = 0.42
-    mr.inputs['To Min'].default_value = 0.78; mr.inputs['To Max'].default_value = 1.12
+    mr.inputs['To Min'].default_value = 0.66; mr.inputs['To Max'].default_value = 1.18
     L.new(bw.outputs[0], mr.inputs['Value'])
     sep = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sep.inputs['Vector'])
     # 杉板1枚ごとの色ムラ
@@ -364,7 +364,7 @@ def boardcon(name, tint, size=1.5, board=0.105):
     L.new(sep.outputs['Z'], dv.inputs[0])
     fl = N.new('ShaderNodeMath'); fl.operation = 'FLOOR'; L.new(dv.outputs[0], fl.inputs[0])
     wn = N.new('ShaderNodeTexWhiteNoise'); wn.noise_dimensions = '1D'; L.new(fl.outputs[0], wn.inputs['W'])
-    bv = node(N, 'ShaderNodeMapRange'); bv.inputs['To Min'].default_value = 0.93; bv.inputs['To Max'].default_value = 1.05
+    bv = node(N, 'ShaderNodeMapRange'); bv.inputs['To Min'].default_value = 0.89; bv.inputs['To Max'].default_value = 1.07
     L.new(wn.outputs['Value'], bv.inputs['Value'])
     # 縦の雨だれ（ごく弱く）
     sc_ = N.new('ShaderNodeVectorMath'); sc_.operation = 'MULTIPLY'; sc_.inputs[1].default_value = (7.0, 7.0, 0.35)
@@ -386,7 +386,7 @@ def boardcon(name, tint, size=1.5, board=0.105):
     cc = N.new('ShaderNodeCombineColor'); [L.new(f3.outputs[0], cc.inputs[i]) for i in range(3)]
     L.new(cc.outputs[0], mix.inputs['B'])
     # 元写真の色味を少しだけ残す
-    keep = N.new('ShaderNodeMix'); keep.data_type = 'RGBA'; keep.inputs['Factor'].default_value = 0.18
+    keep = N.new('ShaderNodeMix'); keep.data_type = 'RGBA'; keep.inputs['Factor'].default_value = 0.22
     L.new(mix.outputs['Result'], keep.inputs['A']); L.new(d.outputs['Color'], keep.inputs['B'])
     L.new(keep.outputs['Result'], P.inputs['Base Color'])
     ra = node(N, 'ShaderNodeMath'); ra.operation = 'ADD'; ra.use_clamp = True; ra.inputs[1].default_value = 0.12
@@ -398,7 +398,7 @@ def boardcon(name, tint, size=1.5, board=0.105):
     L.new(fr.outputs[0], gr.inputs['Value'])
     hh = N.new('ShaderNodeMath'); hh.operation = 'MULTIPLY_ADD'; hh.inputs[1].default_value = 0.6
     L.new(h.outputs['Color'], hh.inputs[0]); L.new(gr.outputs['Result'], hh.inputs[2])
-    b = node(N, 'ShaderNodeBump'); b.inputs['Strength'].default_value = 0.55; b.inputs['Distance'].default_value = 0.004
+    b = node(N, 'ShaderNodeBump'); b.inputs['Strength'].default_value = 0.75; b.inputs['Distance'].default_value = 0.005
     L.new(hh.outputs[0], b.inputs['Height']); L.new(b.outputs['Normal'], P.inputs['Normal'])
     return m
 
@@ -426,7 +426,7 @@ def stonemat(name, tid, size, tint, disp=0.035, mix_=0.55):
     except Exception: m.cycles.displacement_method = 'BOTH'
     return m
 
-M['con'] = boardcon('con', srgb(182, 176, 166))
+M['con'] = boardcon('con', srgb(192, 177, 154))
 M['con_soffit'] = boardcon('con_soffit', srgb(150, 142, 130))
 M['walnut'] = woodmat('walnut', 'black_walnut_veneer_01', srgb(96, 58, 38))
 M['walnut_soffit'] = woodmat('walnut_soffit', 'black_walnut_veneer_01', srgb(104, 66, 44), rot=(0, 0, 90), var=0.12)
@@ -730,6 +730,11 @@ room_light((X0 + 0.4, (WY0 + WY1) / 2, WZ1 - 0.05), 4, 0.15, 1.5)              #
 for x in (XE + 1.0, XE + 2.4, XE + 3.8):                                        # 東棟の深い庇の下
     downlight('dl_e', x, Y0 + 0.4, FL2 - 0.3, 8, 80)
 
+LAMPK = float(sys.argv[sys.argv.index('--lampk') + 1]) if '--lampk' in sys.argv else 1.0
+for L in bpy.data.lights:
+    if L.name != 'sun': L.energy *= LAMPK
+M['lamp'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value *= LAMPK
+_em.inputs['Strength'].default_value *= LAMPK
 # ---------------------------------------------------------------- 合成用
 CAM = json.load(open('/tmp/claude-0/s/745558819432/mont/cam4.json'))
 catch = box('catcher', -12, 40, -12, 30, -0.05, 0.0, 'concrete')
@@ -750,10 +755,10 @@ bg = wn['Background']
 tcw = wn.new('ShaderNodeTexCoord'); sepw = wn.new('ShaderNodeSeparateXYZ')
 wl.new(tcw.outputs['Generated'], sepw.inputs['Vector'])
 ramp = wn.new('ShaderNodeValToRGB')
-ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (*srgb(40, 38, 40), 1)   # 地面側
-ramp.color_ramp.elements[1].position = 1.0; ramp.color_ramp.elements[1].color = (*srgb(70, 102, 160), 1)  # 天頂
-e = ramp.color_ramp.elements.new(0.5); e.color = (*srgb(178, 156, 150), 1)                            # 地平線（夕焼けの名残）
-e2 = ramp.color_ramp.elements.new(0.58); e2.color = (*srgb(130, 140, 172), 1)
+ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (*srgb(92, 90, 86), 1)   # 地面側
+ramp.color_ramp.elements[1].position = 1.0; ramp.color_ramp.elements[1].color = (*srgb(118, 152, 196), 1)  # 天頂
+e = ramp.color_ramp.elements.new(0.5); e.color = (*srgb(214, 208, 198), 1)                            # 地平線
+e2 = ramp.color_ramp.elements.new(0.58); e2.color = (*srgb(176, 190, 208), 1)
 mz = wn.new('ShaderNodeMapRange'); mz.inputs['From Min'].default_value = -1; mz.inputs['From Max'].default_value = 1
 wl.new(sepw.outputs['Z'], mz.inputs['Value']); wl.new(mz.outputs['Result'], ramp.inputs['Fac'])
 wl.new(ramp.outputs['Color'], bg.inputs['Color'])

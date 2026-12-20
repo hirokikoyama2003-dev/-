@@ -47,7 +47,11 @@ ratio = np.clip(to_lin(S).mean(2, keepdims=True) / np.maximum(to_lin(smooth).mea
 yy = np.linspace(0, 1, H)[:, None, None]
 hz = 0.53                                     # 地平線付近（画像高さ比）
 t = np.clip(yy / hz, 0, 1)
-top = to_lin(np.array([38, 62, 112]) / 255.0); mid = to_lin(np.array([96, 118, 160]) / 255.0); low = to_lin(np.array([196, 160, 150]) / 255.0)
+BRIGHT = '--bright' in sys.argv
+if BRIGHT:   # 日没直後の明るい薄暮（参考写真の明るさ）
+    top = to_lin(np.array([112, 160, 202]) / 255.0); mid = to_lin(np.array([168, 200, 222]) / 255.0); low = to_lin(np.array([222, 226, 224]) / 255.0)
+else:
+    top = to_lin(np.array([38, 62, 112]) / 255.0); mid = to_lin(np.array([96, 118, 160]) / 255.0); low = to_lin(np.array([196, 160, 150]) / 255.0)
 g1 = np.clip(t / 0.65, 0, 1); g2 = np.clip((t - 0.65) / 0.35, 0, 1)
 skycol = (top * (1 - g1) + mid * g1) * (1 - g2) + low * g2
 skycol = skycol * SKYK
@@ -55,10 +59,11 @@ skyn = skycol * ratio
 # 電線は空より暗く
 # ---- 地上部: 暗く・青く・コントラストを圧縮（日向/日陰の差を弱める）
 Y = (lin * np.array([0.2126, 0.7152, 0.0722])).sum(2, keepdims=True)
-Yc = 0.18 * (np.maximum(Y, 1e-5) / 0.18) ** 0.72
-satk = 0.62
+GAM = arg('--gam', 0.72)
+Yc = 0.18 * (np.maximum(Y, 1e-5) / 0.18) ** GAM
+satk = arg('--sat', 0.62)
 col = Yc + (lin * (Yc / np.maximum(Y, 1e-5)) - Yc) * satk
-ground = col * BGK * np.array([0.80, 0.92, 1.16])
+ground = col * BGK * (np.array([0.94, 0.98, 1.04]) if BRIGHT else np.array([0.80, 0.92, 1.16]))
 bgd = ground * (1 - skym) + skyn * skym
 
 # ---- セットバック部分（道路）: 写真の路面・側溝をカメラで再投影して貼る（色・質感が写真と一致する）
@@ -118,16 +123,17 @@ for (x0, y0, x1, y1, k) in [(2309, 835, 2336, 938, 0.13), (2311, 1163, 2336, 124
     glass = np.clip((mean * 1.25 - Ylin) / max(mean, 1e-4) * 2.5, 0, 1) * m
     glass = np.asarray(Image.fromarray((glass[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6 * sx + 0.3))).astype(np.float32)[..., None] / 255
     vg = np.clip(1.0 - (yy - y0 * sx / H) * 0.0, 0, 1)
-    bgd = bgd * (1 - glass) + glass * k * np.array([1.0, 0.70, 0.42])
+    k *= arg('--glow', 1.0)
+    bgd = bgd * (1 - glass) + np.maximum(bgd, glass * k * np.array([1.0, 0.70, 0.42])) * glass
 # 街灯（LED）: 灯具下面の発光と路面の光だまり
 lampm = rect_mask(636, 668, 735, 712) * (1 - skym)
-bgd = bgd + lampm * np.array([2.4, 2.2, 1.9])
+bgd = bgd + lampm * np.array([2.4, 2.2, 1.9]) * arg('--glow', 1.0)
 gy, gx = np.mgrid[0:H, 0:W]
 pool = np.exp(-(((gx - 560 * sx) / (380 * sx)) ** 2 + ((gy - 1235 * sx) / (110 * sx)) ** 2))[..., None]
 pool *= (gy[..., None] > 1080 * sx)
-bgd = bgd * (1 + 1.1 * pool * np.array([1.0, 0.97, 0.92]) * (1 - skym))
+bgd = bgd * (1 + 1.1 * arg('--glow', 1.0) * pool * np.array([1.0, 0.97, 0.92]) * (1 - skym))
 # ---- 合成（Alpha Over: Combined + (1-α)·背景·ShadowCatcher）
-SCe = np.where(SCt < 1, 1 - 0.55 * (1 - SCt), SCt)          # 建物による空の遮蔽で路面が暗くなる効果は控えめに
+SCe = np.where(SCt < 1, 1 - 0.55 * (1 - SCt), 1 + arg('--pool', 1.0) * (SCt - 1))          # 建物による空の遮蔽で路面が暗くなる効果は控えめに
 comp = rgb + (1 - a) * bgd * SCe
 comp *= EXP
 
