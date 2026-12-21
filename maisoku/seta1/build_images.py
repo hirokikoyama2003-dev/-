@@ -1,7 +1,7 @@
 """販売図面用の画像素材を作る。
 
 ランディックス「瀬田1丁目 売地」図面の体裁を再現する：
-・物件名／交通／価格の帯：左上の濃いスレートから右下の淡いブルーへの斜めグラデーション、
+・物件名／交通／価格の帯：左上の濃紺から右下の青みがかった紺への斜めグラデーション（ミッドナイトネイビー）、
   金のグラデーション文字＋影、白枠の「Access」「販売価格」
 ・金色のアピール枠：メタリックな金のグラデーション、白文字（濃い光彩）と黒文字（白い光彩）
 ・キャッチ：太い明朝の黒文字に柔らかな影
@@ -94,12 +94,16 @@ def run_line(canvas, x, base, runs):
 
 
 # ---------------------------------------------------------------- 帯
-def band(w_dxa, h_dxa, safe_top=0, safe_right=0):
+# 地の色（左上→右下の斜めグラデーション）。参考図面の紺〜水色とは変え、深い紺の濃淡にしている
+BAND_STOPS = [(0, "#0d1524"), (0.35, "#1a2942"), (0.65, "#2d4364"), (1, "#4d688e")]
+
+
+def band(w_dxa, h_dxa, safe_top=0, safe_right=0, stops=None, out="band.png"):
     """地のグラデーションは用紙の上端・右端まで。文字は端から safe 分だけ内側の範囲に置く。"""
     FW, FH = px(w_dxa), px(h_dxa)
     yy, xx = np.mgrid[0:FH, 0:FW]
     t = np.clip(xx / FW * 0.62 + yy / FH * 0.38, 0, 1)
-    bg = gradient((FH, FW), [(0, "#212934"), (0.3, "#434b5c"), (0.55, "#7d8ca8"), (0.78, "#a9badd"), (1, "#c2d2ec")], t)
+    bg = gradient((FH, FW), stops or BAND_STOPS, t)
     full = Image.fromarray(bg.astype("uint8"), "RGB").convert("RGBA")
     W, H = FW - px(safe_right), FH - px(safe_top)
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -140,7 +144,7 @@ def band(w_dxa, h_dxa, safe_top=0, safe_right=0):
     run_line(im, x, H * 0.925, [("65，000", pf, "gold", (H * 0.014, H * 0.02, H * 0.012, 0.8), None),
                                 ("万円", uf, "gold", sh, None)])
     full.alpha_composite(im, (0, px(safe_top)))
-    full.convert("RGB").save(OUT / "band.png")
+    full.convert("RGB").save(OUT / out)
 
 
 # ---------------------------------------------------------------- 金色のアピール枠
