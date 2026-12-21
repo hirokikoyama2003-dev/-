@@ -1,88 +1,245 @@
-"""販売図面用の画像素材を作る（写真のトリミング＋キャプション、差し込み枠、ラベル類）。
+"""販売図面用の画像素材を作る。
 
-出力は assets/ 。寸法は build_docx.js から JSON で受け取り（DXA）、
-印刷用に 96dpi の SCALE 倍で書き出す。キャプションは瀬田1丁目の図面と同じ
-「白文字＋縁取り」を写真の右下に置く。
+ランディックス「瀬田1丁目 売地」図面の体裁を再現する：
+・物件名／交通／価格の帯：左上の濃いスレートから右下の淡いブルーへの斜めグラデーション、
+  金のグラデーション文字＋影、白枠の「Access」「販売価格」
+・金色のアピール枠：メタリックな金のグラデーション、白文字（濃い光彩）と黒文字（白い光彩）
+・キャッチ：太い明朝の黒文字に柔らかな影
+・「未公開」：白抜き文字に金の光彩
+・見出しアイコン：銅色の四角
+色は参考図面から読み取った値。書体はしっぽり明朝 B1（HGP明朝E に近い太い明朝）。
+寸法は build_docx.js から JSON で受け取る（DXA）。96dpi の SCALE 倍で書き出す。
 """
 import json, sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 HERE = Path(__file__).parent
 SRC, OUT = HERE / "src", HERE / "assets"
 OUT.mkdir(exist_ok=True)
+CACHE = Path("/tmp/claude-0/s/724704357967/scratchpad/fonts")
 SCALE = 4
-
-NOTO = "/usr/share/fonts/opentype/noto/"
-SERIF_B = NOTO + "NotoSerifCJK-Bold.ttc"
-SANS_R = NOTO + "NotoSansCJK-Regular.ttc"
+FEAT = ["palt"]  # かなを詰める（HGP明朝E のプロポーショナル幅に寄せる）
 
 
-def font(path, pt):
-    return ImageFont.truetype(path, int(pt * SCALE * 96 / 72), index=0)
+def F(weight, px):
+    return ImageFont.truetype(str(CACHE / f"ShipporiMinchoB1-{weight}.ttf"), max(1, int(px)), layout_engine=ImageFont.Layout.RAQM)
 
 
 def px(dxa):
     return round(dxa / 15 * SCALE)
 
 
-def draw_caption(img, text, pt=8.5, anchor_xy=None):
-    """白文字＋濃い縁取り（参考図面のキャプション体裁）。右下基準。"""
-    d = ImageDraw.Draw(img)
-    f = font(SERIF_B, pt)
+def hexrgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def gradient(shape, stops, t):
+    """t（0〜1 の配列）に沿って色を補間した RGB 配列"""
+    pos = np.array([s for s, _ in stops])
+    cols = np.array([hexrgb(c) for _, c in stops], dtype=float)
+    out = np.zeros(shape + (3,))
+    for ch in range(3):
+        out[..., ch] = np.interp(t, pos, cols[:, ch])
+    return out
+
+
+GOLD_TEXT = [(0, "#fff4b8"), (0.28, "#ffe594"), (0.55, "#f0cf6e"), (0.8, "#c99a1c"), (1, "#e4c25f")]
+
+
+# ---------------------------------------------------------------- 文字の描画
+def text_mask(size, xy, text, font, anchor="ls"):
+    m = Image.new("L", size, 0)
+    ImageDraw.Draw(m).text(xy, text, font=font, fill=255, anchor=anchor, features=FEAT)
+    return m
+
+
+def put(canvas, xy, text, font, fill="white", anchor="ls", shadow=None, glow=None):
+    """canvas(RGBA) に効果つきで文字を置く。fill は色 or "gold"。戻り値は文字の右端 x。"""
+    mask = text_mask(canvas.size, xy, text, font, anchor)
+    bbox = mask.getbbox()
+    if not bbox:
+        return xy[0]
+    if glow:  # (色, 太らせ px, ぼかし px, 濃さ)
+        col, grow, blur, a = glow
+        g = mask.filter(ImageFilter.MaxFilter(grow * 2 + 1)) if grow else mask
+        g = g.filter(ImageFilter.GaussianBlur(blur)).point(lambda v: int(min(255, v * a)))
+        canvas.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", canvas.size, col).split(), g)))
+    if shadow:  # (dx, dy, ぼかし, 濃さ)
+        dx, dy, blur, a = shadow
+        s = ImageChops.offset(mask, int(dx), int(dy)).filter(ImageFilter.GaussianBlur(blur)).point(lambda v: int(v * a))
+        canvas.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", canvas.size, (0, 0, 0)).split(), s)))
+    if fill == "gold":
+        x0, y0, x1, y1 = bbox
+        t = np.clip((np.arange(canvas.size[1])[:, None] - y0) / max(1, y1 - y0), 0, 1) * np.ones((1, canvas.size[0]))
+        rgb = Image.fromarray(gradient(t.shape, GOLD_TEXT, t).astype("uint8"), "RGB")
+    else:
+        rgb = Image.new("RGB", canvas.size, fill)
+    canvas.alpha_composite(Image.merge("RGBA", (*rgb.split(), mask)))
+    return bbox[2]
+
+
+def width(text, font):
+    return font.getlength(text, features=FEAT)
+
+
+def run_line(canvas, x, base, runs):
+    """[(文字, font, fill, shadow, glow)] を左から順に並べる"""
+    for text, font, fill, shadow, glow in runs:
+        put(canvas, (x, base), text, font, fill, "ls", shadow, glow)
+        x += width(text, font)
+    return x
+
+
+# ---------------------------------------------------------------- 帯
+def band(w_dxa, h_dxa):
+    W, H = px(w_dxa), px(h_dxa)
+    yy, xx = np.mgrid[0:H, 0:W]
+    t = np.clip(xx / W * 0.62 + yy / H * 0.38, 0, 1)
+    bg = gradient((H, W), [(0, "#212934"), (0.3, "#434b5c"), (0.55, "#7d8ca8"), (0.78, "#a9badd"), (1, "#c2d2ec")], t)
+    im = Image.fromarray(bg.astype("uint8"), "RGB").convert("RGBA")
+    d = ImageDraw.Draw(im)
+    sh = (H * 0.010, H * 0.014, H * 0.010, 0.75)   # 金文字の影
+    wsh = (H * 0.006, H * 0.008, H * 0.006, 0.55)  # 白文字の影
+
+    # 1段目：-Seta 1cho-me LAND-　瀬田1丁目　売地
+    put(im, (W * 0.487, H * 0.335), "-Seta 1cho-me LAND-", F("ExtraBold", H * 0.155), "gold", "rs", sh)
+    put(im, (W * 0.503, H * 0.345), "瀬田1丁目　売地", F("ExtraBold", H * 0.285), "gold", "ls", sh)
+
+    # 2段目：白枠の見出し
+    def label_box(x, y_top, text, size):
+        f = F("Bold", size)
+        tw = width(text, f)
+        pad = size * 0.28
+        h = size * 1.32
+        d.rectangle([x, y_top, x + tw + pad * 2, y_top + h], outline="white", width=max(2, int(SCALE * 0.9)))
+        put(im, (x + pad, y_top + h * 0.80), text, f, "white", "ls")
+    label_box(W * 0.019, H * 0.395, "Access", H * 0.088)
+    label_box(W * 0.505, H * 0.405, "販売価格", H * 0.078)
+
+    # 3段目：交通（2駅）
+    small, mid, big = F("Bold", H * 0.074), F("Bold", H * 0.148), F("ExtraBold", H * 0.205)
+    name_x = W * 0.022 + width("田園都市線", small) + W * 0.012
+    put(im, (W * 0.022, H * 0.665), "大井町線", small, "white", "ls", wsh)
+    put(im, (W * 0.022, H * 0.752), "田園都市線", small, "white", "ls", wsh)
+    run_line(im, name_x, H * 0.752, [("「二子玉川」", mid, "white", wsh, None), ("駅 徒歩 ", small, "white", wsh, None),
+                                     ("10", big, "gold", sh, None), (" 分", small, "white", wsh, None)])
+    put(im, (W * 0.022, H * 0.952), "大井町線", small, "white", "ls", wsh)
+    run_line(im, name_x, H * 0.952, [("「上野毛」", mid, "white", wsh, None), ("駅 徒歩 ", small, "white", wsh, None),
+                                     ("9", big, "gold", sh, None), (" 分", small, "white", wsh, None)])
+
+    # 価格
+    pf, uf = F("ExtraBold", H * 0.40), F("ExtraBold", H * 0.205)
+    price_w = width("65，000", pf) + width("万円", uf)
+    x = W * 0.745 - price_w / 2
+    run_line(im, x, H * 0.925, [("65，000", pf, "gold", (H * 0.014, H * 0.02, H * 0.012, 0.8), None),
+                                ("万円", uf, "gold", sh, None)])
+    im.convert("RGB").save(OUT / "band.png")
+
+
+# ---------------------------------------------------------------- 金色のアピール枠
+GOLD_H = [(0, "#c4993a"), (0.12, "#cca84c"), (0.3, "#ddbd6e"), (0.47, "#f0d68c"), (0.53, "#f7e4a8"),
+          (0.7, "#dcbf70"), (0.88, "#c9a244"), (1, "#bd912a")]
+
+
+def gold_boxes(w_dxa, box_dxa, gap_dxa, rows):
+    W, bh, gap = px(w_dxa), px(box_dxa), px(gap_dxa)
+    H = bh * len(rows) + gap * (len(rows) - 1)
+    im = Image.new("RGBA", (W, H), (255, 255, 255, 255))
+    sh_off, bw = int(3.5 * SCALE), W - int(5 * SCALE)
+    DARK = ((40, 26, 4), 2 * SCALE, 2.5 * SCALE, 1.6)     # 白文字のまわりの濃い光彩
+    LIGHT = ((255, 252, 236), 2 * SCALE, 2.6 * SCALE, 1.9)  # 黒文字のまわりの白い光彩
+    for i, (l1, l2) in enumerate(rows):
+        y0 = i * (bh + gap)
+        h = bh - sh_off
+        # 影
+        shadow = Image.new("L", im.size, 0)
+        ImageDraw.Draw(shadow).rectangle([sh_off, y0 + sh_off, bw + sh_off, y0 + h + sh_off], fill=120)
+        shadow = shadow.filter(ImageFilter.GaussianBlur(2 * SCALE))
+        im.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", im.size, (90, 90, 90)).split(), shadow)))
+        # 金の面（横グラデーション＋上端の照り）
+        yy, xx = np.mgrid[0:h, 0:bw]
+        face = gradient((h, bw), GOLD_H, xx / bw)
+        shine = np.clip(1 - yy / (h * 0.35), 0, 1)[..., None] * 0.35
+        face = face * (1 - shine) + np.array(hexrgb("#fff1c4")) * shine
+        face *= (1 - np.clip((yy - h * 0.85) / (h * 0.15), 0, 1) * 0.08)[..., None]
+        im.paste(Image.fromarray(face.astype("uint8"), "RGB"), (0, y0))
+        # 文字（1行目・2行目とも中央揃え）
+        for runs, base, size in ((l1, 0.46, 0.34), (l2, 0.86, 0.305)):
+            f = F("ExtraBold", h * size)
+            total = sum(width(s, f) for s, _ in runs)
+            x = bw / 2 - total / 2
+            for s, color in runs:
+                put(im, (x, y0 + h * base), s, f, "white" if color == "w" else (15, 12, 8), "ls",
+                    None, DARK if color == "w" else LIGHT)
+                x += width(s, f)
+    im.convert("RGB").save(OUT / "gold_boxes.png")
+
+
+# ---------------------------------------------------------------- キャッチ
+def catch(w_dxa, h_dxa, text):
+    W, H = px(w_dxa), px(h_dxa)
+    im = Image.new("RGBA", (W, H), (255, 255, 255, 255))
+    size = H * 0.62
+    f = F("ExtraBold", size)
+    while width(text, f) > W * 0.97:
+        size *= 0.98
+        f = F("ExtraBold", size)
+    x = (W - width(text, f)) / 2
+    put(im, (x, H * 0.70), text, f, (12, 12, 12), "ls", (0, size * 0.10, size * 0.06, 0.38))
+    im.convert("RGB").save(OUT / "catch.png")
+
+
+# ---------------------------------------------------------------- 写真・枠・ラベル
+def caption(img, text, pt=8.5):
+    f = F("Bold", pt * SCALE * 96 / 72)
     m = 5 * SCALE
-    x, y = anchor_xy or (img.width - m, img.height - m)
-    d.text((x, y), text, font=f, fill="white", anchor="rd", stroke_width=int(1.6 * SCALE), stroke_fill=(25, 25, 25))
-    return img
+    d = ImageDraw.Draw(img)
+    d.text((img.width - m, img.height - m), text, font=f, fill="white", anchor="rd", features=FEAT,
+           stroke_width=int(1.5 * SCALE), stroke_fill=(20, 20, 20))
 
 
 def photo(name, out, w_dxa, h_dxa, text, centering=(0.5, 0.5), pt=8.5):
     im = Image.open(SRC / name).convert("RGB")
     im = ImageOps.fit(im, (px(w_dxa), px(h_dxa)), Image.LANCZOS, centering=centering)
-    draw_caption(im, text, pt)
+    caption(im, text, pt)
     im.save(OUT / out, quality=92)
 
 
 def placeholder(out, w_dxa, h_dxa, title):
     im = Image.new("RGB", (px(w_dxa), px(h_dxa)), (214, 218, 224))
     d = ImageDraw.Draw(im)
-    step = 22 * SCALE
-    for x in range(-im.height, im.width, step):
+    for x in range(-im.height, im.width, 22 * SCALE):
         d.line([(x, im.height), (x + im.height, 0)], fill=(204, 208, 215), width=2 * SCALE)
-    f1, f2 = font(SERIF_B, 15), font(SANS_R, 6.5)
     cx, cy = im.width / 2, im.height / 2
-    d.text((cx, cy - 4 * SCALE), title, font=f1, fill=(95, 105, 120), anchor="md")
+    d.text((cx, cy - 4 * SCALE), title, font=F("ExtraBold", 20 * SCALE), fill=(95, 105, 120), anchor="md", features=FEAT)
+    f2 = F("Bold", 8.5 * SCALE)
     for i, line in enumerate(("Wordで右クリック", "→「図の変更」で差し替え")):
-        d.text((cx, cy + (6 + i * 11) * SCALE), line, font=f2, fill=(95, 105, 120), anchor="mt")
+        d.text((cx, cy + (6 + i * 12) * SCALE), line, font=f2, fill=(95, 105, 120), anchor="mt", features=FEAT)
     im.save(OUT / out, quality=92)
 
 
-def label_unpublished():
-    """メイン写真左上の「未公開」（瀬田1丁目の「初公開」と同じ白抜き大文字）"""
-    f = font(SERIF_B, 30)
+def label_unpublished(hero_h_dxa):
+    """「未 公 開」：白抜き＋金の光彩（参考図面の「初公開」と同じ）"""
+    size = px(hero_h_dxa) * 0.118
+    f = F("ExtraBold", size)
     text = "未 公 開"
-    d0 = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-    l, t, r, b = d0.textbbox((0, 0), text, font=f, stroke_width=3 * SCALE)
-    pad = 8 * SCALE
-    im = Image.new("RGBA", (r - l + pad * 2, b - t + pad * 2), (0, 0, 0, 0))
-    shadow = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).text((pad - l + 2 * SCALE, pad - t + 2 * SCALE), text, font=f, fill=(0, 0, 0, 170),
-                                stroke_width=3 * SCALE, stroke_fill=(0, 0, 0, 170))
-    im = Image.alpha_composite(im, shadow.filter(ImageFilter.GaussianBlur(3 * SCALE)))
-    ImageDraw.Draw(im).text((pad - l, pad - t), text, font=f, fill="white", stroke_width=int(1.8 * SCALE),
-                            stroke_fill=(122, 92, 46))
+    pad = int(size * 0.3)
+    im = Image.new("RGBA", (int(width(text, f)) + pad * 2, int(size * 1.25) + pad * 2), (0, 0, 0, 0))
+    put(im, (pad, pad + size * 1.0), text, f, (255, 255, 255), "ls", None, ((190, 152, 52), int(size * 0.06), size * 0.07, 2.4))
     im.save(OUT / "label_unpublished.png")
     return im.size
 
 
 def floating_caption(out, text, pt=8.5):
-    """差し込み枠の上に重ねるキャプション（写真を差し替えても残る）"""
-    f = font(SERIF_B, pt)
+    f = F("Bold", pt * SCALE * 96 / 72)
+    sw = int(1.5 * SCALE)
     d0 = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-    sw = int(1.6 * SCALE)
-    l, t, r, b = d0.textbbox((0, 0), text, font=f, stroke_width=sw)
+    l, t, r, b = d0.textbbox((0, 0), text, font=f, stroke_width=sw, features=FEAT)
     im = Image.new("RGBA", (r - l + 2, b - t + 2), (0, 0, 0, 0))
-    ImageDraw.Draw(im).text((1 - l, 1 - t), text, font=f, fill="white", stroke_width=sw, stroke_fill=(25, 25, 25))
+    ImageDraw.Draw(im).text((1 - l, 1 - t), text, font=f, fill="white", stroke_width=sw, stroke_fill=(20, 20, 20), features=FEAT)
     im.save(OUT / out)
     return im.size
 
@@ -91,12 +248,28 @@ def under_construction(w_dxa, h_dxa):
     im = Image.new("RGB", (px(w_dxa), px(h_dxa)), "white")
     d = ImageDraw.Draw(im)
     d.rectangle([SCALE, SCALE, im.width - SCALE - 1, im.height - SCALE - 1], outline=(150, 150, 150), width=SCALE)
-    d.text((im.width / 2, im.height / 2), "作成中", font=font(SERIF_B, 26), fill=(20, 20, 20), anchor="mm")
+    d.text((im.width / 2, im.height / 2), "作成中", font=F("ExtraBold", 36 * SCALE), fill=(20, 20, 20), anchor="mm", features=FEAT)
     im.save(OUT / "floorplan_wip.png")
+
+
+def heading_icon():
+    """見出しの銅色の四角（左上が明るく、右下が濃い）"""
+    s = 12 * SCALE
+    yy, xx = np.mgrid[0:s, 0:s]
+    t = (xx + yy) / (2 * s)
+    face = gradient((s, s), [(0, "#f3c8a0"), (0.48, "#dc9a6c"), (0.52, "#c47640"), (1, "#a65a2a")], t)
+    Image.fromarray(face.astype("uint8"), "RGB").save(OUT / "icon_square.png")
 
 
 if __name__ == "__main__":
     L = json.loads(sys.argv[1])
+    band(*L["band"])
+    gold_boxes(L["gold"][0], L["gold"][1], L["gold"][2], [
+        ([("北東側 約5.8m 公道", "w")], [("開放感ある前面道路", "k")]),
+        ([("492.56m²の広大な敷地", "w")], [("静穏とゆとりを備えた、品格ある邸宅地", "k")]),
+        ([("お好きなハウスメーカーで", "k")], [("唯一無二", "w"), ("の邸宅設計を", "k")]),
+    ])
+    catch(*L["catch"], "国分寺崖線の緑に抱かれ、二子玉川を日常に。492.56m²の悠然たる邸宅地。")
     photo("gaikan.jpg", "p_gaikan.jpg", *L["hero"], "外観パース（参考プラン）", (0.5, 0.6))
     photo("naikan.jpg", "p_naikan.jpg", *L["naikan"], "内観パース（参考プラン）", (0.45, 0.5))
     placeholder("site_photo.jpg", *L["site"], "現地写真")
@@ -104,7 +277,8 @@ if __name__ == "__main__":
     photo("takashimaya.jpg", "p_takashimaya.jpg", *L["side"], "玉川高島屋S・C（約870m）", (0.5, 0.45), 6.3)
     photo("rise.jpg", "p_rise.jpg", *L["side"], "二子玉川ライズ（約840m）", (0.5, 0.4), 6.3)
     under_construction(*L["floor"])
-    sizes = {"label": label_unpublished(),
+    heading_icon()
+    sizes = {"label": label_unpublished(L["hero"][1]),
              "site": floating_caption("cap_site.png", "現地写真"),
              "road": floating_caption("cap_road.png", "前面道路")}
     print(json.dumps({k: [v[0] / SCALE, v[1] / SCALE] for k, v in sizes.items()}))
