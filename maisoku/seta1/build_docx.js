@@ -213,7 +213,8 @@ const topTable = table(TOP.cols, [
 const walk = (m) => `約${m}m 徒歩${Math.ceil(m / 80)}分`;
 const life = [
   ["セント・メリーズ・インターナショナル・スクール", 100],
-  ["世田谷上野毛郵便局", 300],
+  ["五島美術館", 400],
+  ["上野毛自然公園", 640],
   ["区立瀬田中学校", 650],
   ["区立瀬田小学校", 670],
   ["二子玉川ライズ", 800],
@@ -223,11 +224,11 @@ const life = [
 const goldH = GOLD_BOX.h * 3 + GOLD_BOX.gap * 2;
 const leftCol = [
   p(img(A("gold_boxes.png"), [GOLD_W, goldH])),
-  p([t("", { pt: 2 })], { exact: 70 }),
+  p([t("", { pt: 2 })], { exact: 50 }),
   p([t("－Life information－", { pt: 12, bold: true, font: TIMES })], { after: 30, indent: { left: LIFE_IND } }),
   // 長い施設名は参考図面と同じく一段小さい文字にする
   ...life.map(([name, d]) =>
-    p([t("・", { pt: 5.5 }), t(name, { pt: name.length > 16 ? 6.2 : 7.4 }), t("\t" + d, { pt: 7.4 })], { tabs: [{ type: TabStopType.RIGHT, position: LIFE_TAB }], exact: 225, indent: { left: LIFE_IND } })
+    p([t("・", { pt: 5.5 }), t(name, { pt: name.length > 16 ? 6.2 : 7.4 }), t("\t" + d, { pt: 7.4 })], { tabs: [{ type: TabStopType.RIGHT, position: LIFE_TAB }], exact: 200, indent: { left: LIFE_IND } })
   ),
   p([t("※徒歩分数は道路距離80m＝1分で換算（1分未満切上げ）", { pt: 6, color: "555555" })], { before: 30, indent: { left: LIFE_IND } }),
 ];
