@@ -52,7 +52,7 @@ const IMG = {
   hero: [TOP.cols[0] - GAP, TOP.h - GAP],            // 上と左は端まで
   naikan: [TOP.cols[1] - GAP * 2, TOP.photos - GAP * 2],
   bath: [TOP.cols[2] - GAP * 2, TOP.photos - GAP * 2],  // 浴室・洗面パース
-  site: [TOP.cols[3] - GAP, TOP.photos - GAP * 2],      // 現地写真の差し込み枠（右は端まで）
+  school: [TOP.cols[3] - GAP, TOP.photos - GAP * 2],    // セント・メリーズの写真（右は端まで）
   side: [MID.cols[4] - GAP, MID.body / 2 - GAP * 2],  // 右は端まで
   safe: [SAFE_X, SAFE_TOP],
   land: [MID.cols[1] - 140, 3400],
@@ -174,16 +174,11 @@ const heading = (label) =>
     spacing: { before: 0, after: 0, line: 340, lineRule: "exact" },  // 印が欠けない高さで固定（従来の行＋段落後と同じ合計）
   });
 
-// ---------- 浮動の重ねもの（未公開ラベル・差し込み枠のキャプション） ----------
+// ---------- 浮動の重ねもの（未公開ラベル） ----------
 // 写真を差し替えても残るよう、ページ基準の浮動画像にしている
-const siteX = TOP.cols[0] + TOP.cols[1] + TOP.cols[2] + GAP;
-const photoY = TOP.title + GAP;
-const capX = (x, [wImg], key, inset = 0) => x + wImg - caps[key][0] * 15 - 75 - inset;
-const capY = photoY + IMG.site[1] - caps.site[1] * 15 - 75;
 const overlays = p(
   [
     floating("label_unpublished.png", SAFE_X + GAP + 80, SAFE_TOP + GAP + 80, caps.label, 5),
-    floating("cap_site.png", capX(siteX, IMG.site, "site", SAFE_X), capY, caps.site, 6),
     t("", { pt: 1 }),
   ],
   { exact: SEP }
@@ -203,7 +198,7 @@ const topTable = table(TOP.cols, [
     cells: [
       cell([p(img(A("p_naikan.jpg"), IMG.naikan))], TOP.cols[1]),
       cell([p(img(A("p_bath.jpg"), IMG.bath))], TOP.cols[2]),
-      cell([p(img(A("site_photo.jpg"), IMG.site))], TOP.cols[3], { margins: { ...MG, right: 0 } }),
+      cell([p(img(A("p_stmarys.jpg"), IMG.school))], TOP.cols[3], { margins: { ...MG, right: 0 } }),
     ],
   },
 ]);
