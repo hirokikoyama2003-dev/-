@@ -232,13 +232,6 @@ def stacked(name, out, w_dxa, h_dxa, panels, text, pt=7, gap_dxa=50):
     im.save(OUT / out, quality=92)
 
 
-def area_map(w_dxa, h_dxa):
-    """支給のエリアマップ（瀬田1丁目一帯を AREA で示す。敷地は特定しない）から地図部分だけを使う。
-    上下の文字（別物件の徒歩分数・価格・面積）は載せない。OpenStreetMap の出典表記は地図内に残る。"""
-    src = Image.open(SRC / "area_map.webp").convert("RGB").crop((52, 266, 1028, 1187))
-    ImageOps.fit(src, (px(w_dxa), px(h_dxa)), Image.LANCZOS).save(OUT / "map.png")
-
-
 def placeholder(out, w_dxa, h_dxa, title):
     im = Image.new("RGB", (px(w_dxa), px(h_dxa)), (214, 218, 224))
     d = ImageDraw.Draw(im)
@@ -340,7 +333,6 @@ if __name__ == "__main__":
     stacked("bath_vanity.jpg", "p_bath.jpg", *L["bath"], [((0, 0, 1179, 388), 0.6), ((0, 391, 1179, 786), 0.36)],
             "浴室・洗面パース（参考プラン）")
     placeholder("site_photo.jpg", *L["site"], "現地写真")
-    area_map(*L["map"])
     safe_x, safe_top = L["safe"]
     photo("takashimaya.jpg", "p_takashimaya.jpg", *L["side"], "玉川高島屋S・C（約910m）", (0.5, 0.45), 6.3, safe_x)
     photo("rise.jpg", "p_rise.jpg", *L["side"], "二子玉川ライズ（約800m）", (0.5, 0.4), 6.3, safe_x)

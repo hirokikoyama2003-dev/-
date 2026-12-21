@@ -5,7 +5,7 @@
 //   下段に物件概要と社名帯
 // 帯・金色の枠・キャッチは参考図面のグラデーションや光彩を再現するため画像にしている（build_images.py）。
 // 本文の明朝体はしっぽり明朝 B1 Bold を Word に埋め込むので、どの端末でも同じ見え方になる。
-// 使い方: node build_docx.js   （書体 build_fonts.py・画像と地図 build_images.py も合わせて作る）
+// 使い方: node build_docx.js   （書体 build_fonts.py・画像 build_images.py・地図 build_map.py も合わせて作る）
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
@@ -63,6 +63,7 @@ const IMG = {
 // 書体・画像素材・地図を同じ寸法で作る
 py("build_fonts.py", __filename);
 const caps = JSON.parse(py("build_images.py", JSON.stringify(IMG)));
+py("build_map.py", IMG.map[0], IMG.map[1]);
 
 // ---------- 色・書体 ----------
 const RED = "C8102E", INK = "1A1A1A", GRAY = "F1F1F1";
