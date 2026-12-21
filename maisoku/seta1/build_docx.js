@@ -83,6 +83,7 @@ const t = (text, o = {}) => {
     characterSpacing: o.spacing,
     shading: o.bg ? { type: ShadingType.CLEAR, color: "auto", fill: o.bg } : undefined,
     border: o.border,
+    position: o.raise,  // 文字の上下位置（半ポイント単位で上げる）
   });
   run._pt = o.pt || 9;
   return run;
@@ -165,11 +166,11 @@ const floating = (file, xDxa, yDxa, [wPx, hPx], z) =>
     },
   });
 
-// 見出し（紺のひし形の印＋Times New Roman）
+// 見出し（金枠・紺のひし形の印＋Times New Roman。文字を少し上げて印の中心にそろえる）
 const heading = (label) =>
   new Paragraph({
-    children: [img(A("icon_mark.png"), [210, 210]), t("  " + label, { pt: 13, font: TIMES })],
-    spacing: { before: 0, after: 40, line: 300, lineRule: "exact" },  // Word でも高さが変わらないよう固定
+    children: [img(A("icon_mark.png"), [270, 270]), t("  " + label, { pt: 13, font: TIMES, raise: 4 })],  // raise は半ポイント単位（4＝2pt 上げる）
+    spacing: { before: 0, after: 0, line: 340, lineRule: "exact" },  // 印が欠けない高さで固定（従来の行＋段落後と同じ合計）
   });
 
 // ---------- 浮動の重ねもの（未公開ラベル・差し込み枠のキャプション） ----------

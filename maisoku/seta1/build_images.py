@@ -6,7 +6,7 @@
 ・金色のアピール枠：メタリックな金のグラデーション、白文字（濃い光彩）と黒文字（白い光彩）
 ・キャッチ：太い明朝の黒文字に柔らかな影
 ・「未公開」：白抜き文字に金の光彩
-・見出しの印：紺のひし形＋金の縁
+・見出しの印：金の太い枠＋紺のひし形（中心に金のひし形）
 色は参考図面から読み取った値。書体はしっぽり明朝 B1（HGP明朝E に近い太い明朝）。
 寸法は build_docx.js から JSON で受け取る（DXA）。96dpi の SCALE 倍で書き出す。
 """
@@ -281,19 +281,26 @@ def under_construction(w_dxa, h_dxa):
     im.save(OUT / "floorplan_wip.png")
 
 
-def heading_icon():
-    """見出しの印：紺のひし形＋金の縁（帯のミッドナイトネイビーと金色の枠に合わせる）"""
-    s = 13 * SCALE
+def heading_icon(dxa=270):
+    """見出しの印：金の太い枠に紺、中心に小さな金のひし形（遠目にも目立つよう大きめ・高コントラスト）。
+    大きく描いてから縮小し、縁をなめらかにする。"""
+    s = px(dxa) * 2 * 8
     yy, xx = np.mgrid[0:s, 0:s]
-    face = gradient((s, s), [(0, "#2d4364"), (1, "#0d1524")], (xx + yy) / (2 * s))
-    c = s / 2
-    pts = [(c, 0), (s - 1, c), (c, s - 1), (0, c)]
-    mask = Image.new("L", (s, s), 0)
-    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    t = (xx + yy) / (2 * s)
+    gold = Image.fromarray(gradient((s, s), [(0, "#f6e2a2"), (0.35, "#e2c172"), (0.65, "#c9a04a"), (1, "#a97f2c")], t).astype("uint8"), "RGB")
+    navy = Image.fromarray(gradient((s, s), [(0, "#3a5784"), (0.5, "#1d2f4f"), (1, "#0a1220")], t).astype("uint8"), "RGB")
+
+    def diamond(inset):
+        m = Image.new("L", (s, s), 0)
+        c = s / 2
+        ImageDraw.Draw(m).polygon([(c, inset), (s - 1 - inset, c), (c, s - 1 - inset), (inset, c)], fill=255)
+        return m
+
     im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    im.paste(Image.fromarray(face.astype("uint8"), "RGB"), (0, 0), mask)
-    ImageDraw.Draw(im).polygon(pts, outline=(205, 172, 96), width=max(1, int(0.6 * SCALE)))
-    im.save(OUT / "icon_mark.png")
+    im.paste(gold, (0, 0), diamond(0))
+    im.paste(navy, (0, 0), diamond(s * 0.16))
+    im.paste(gold, (0, 0), diamond(s * 0.38))
+    im.resize((s // 8, s // 8), Image.LANCZOS).save(OUT / "icon_mark.png")
 
 
 if __name__ == "__main__":
