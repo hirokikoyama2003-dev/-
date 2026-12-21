@@ -125,10 +125,10 @@ def band(w_dxa, h_dxa):
     put(im, (W * 0.022, H * 0.665), "大井町線", small, "white", "ls", wsh)
     put(im, (W * 0.022, H * 0.752), "田園都市線", small, "white", "ls", wsh)
     run_line(im, name_x, H * 0.752, [("「二子玉川」", mid, "white", wsh, None), ("駅 徒歩 ", small, "white", wsh, None),
-                                     ("10", big, "gold", sh, None), (" 分", small, "white", wsh, None)])
+                                     ("11", big, "gold", sh, None), (" 分", small, "white", wsh, None)])
     put(im, (W * 0.022, H * 0.952), "大井町線", small, "white", "ls", wsh)
     run_line(im, name_x, H * 0.952, [("「上野毛」", mid, "white", wsh, None), ("駅 徒歩 ", small, "white", wsh, None),
-                                     ("9", big, "gold", sh, None), (" 分", small, "white", wsh, None)])
+                                     ("8", big, "gold", sh, None), (" 分", small, "white", wsh, None)])
 
     # 価格
     pf, uf = F("ExtraBold", H * 0.40), F("ExtraBold", H * 0.205)
