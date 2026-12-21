@@ -294,8 +294,8 @@ if __name__ == "__main__":
     photo("naikan.jpg", "p_naikan.jpg", *L["naikan"], "内観パース（参考プラン）", (0.45, 0.5))
     placeholder("site_photo.jpg", *L["site"], "現地写真")
     placeholder("road_photo.jpg", *L["road"], "前面道路")
-    photo("takashimaya.jpg", "p_takashimaya.jpg", *L["side"], "玉川高島屋S・C（約870m）", (0.5, 0.45), 6.3)
-    photo("rise.jpg", "p_rise.jpg", *L["side"], "二子玉川ライズ（約840m）", (0.5, 0.4), 6.3)
+    photo("takashimaya.jpg", "p_takashimaya.jpg", *L["side"], "玉川高島屋S・C（約910m）", (0.5, 0.45), 6.3)
+    photo("rise.jpg", "p_rise.jpg", *L["side"], "二子玉川ライズ（約800m）", (0.5, 0.4), 6.3)
     under_construction(*L["floor"])
     heading_icon()
     sizes = {"label": label_unpublished(L["hero"][1]),
