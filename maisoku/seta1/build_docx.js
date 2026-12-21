@@ -22,31 +22,38 @@ const S = (f) => path.join(HERE, "src", f);
 const py = (script, ...args) => execFileSync("python3", ["-I", path.join(HERE, script), ...args.map(String)]).toString();
 
 // ---------- 寸法（DXA: 1440 = 1inch, 1px = 15DXA） ----------
-const PAGE_W = 16838, MARGIN = 300, MARGIN_TOP = 240;
-const W = PAGE_W - MARGIN * 2;   // 16238
+const PAGE_W = 16838;
+// 写真・帯・金色の枠は用紙の端まで伸ばす（印刷で端に白い枠が残らないように）。
+// 文字は、フチなし印刷で端が数mm切れても欠けないよう、端から SAFE 以上内側に置く。
+const SAFE_X = 300, SAFE_TOP = 240;
+const W = PAGE_W;                   // 上段・中段の表は用紙幅いっぱい
+const INNER = PAGE_W - SAFE_X * 2;  // 物件概要・社名帯は左右に余白を取る（16238）
 const SEP = 20;                   // 表と表の間の極小段落
 const GAP = 25;                   // 写真まわりの余白（片側）
 
 // 上段の比率は参考図面に合わせる（帯：写真 ≒ 2：3）
-const TOP = { h: 5000, title: 2000, cols: [6600, 4600, 2500, 2538] };
+const TOP = { h: 5000 + SAFE_TOP, title: 2000 + SAFE_TOP, cols: [6600 + SAFE_X, 4600, 2500, 2538 + SAFE_X] };
 TOP.photos = TOP.h - TOP.title;
 TOP.right = TOP.cols[1] + TOP.cols[2] + TOP.cols[3];
 // 区画図を大きく見せるため Land を広げ、作成中の Floor plan を詰める
-const MID = { catch: 560, body: 3900, cols: [4800, 3150, 1850, 4200, 2238] };
+const MID = { catch: 560, body: 3900, cols: [4800 + SAFE_X, 3150, 1850, 4200, 2238 + SAFE_X] };
 MID.right = MID.cols[1] + MID.cols[2] + MID.cols[3] + MID.cols[4];
 const H = { outline: 1140, footer: 900 };
-const LEFT_IN = MID.cols[0] - 80;
+const GOLD_W = MID.cols[0] - 40;   // 金色の枠：左は用紙の端まで
+const LIFE_IND = SAFE_X + 40;       // Life information の文字の左端
+const LIFE_TAB = MID.cols[0] - 50;  // 距離の右端
 const GOLD_BOX = { h: 700, gap: 60 };
 
 const IMG = {
-  band: [TOP.right, TOP.title],
-  gold: [LEFT_IN, GOLD_BOX.h, GOLD_BOX.gap],
-  catch: [MID.right, MID.catch],
-  hero: [TOP.cols[0] - GAP * 2, TOP.h - GAP * 2],
+  band: [TOP.right, TOP.title, SAFE_TOP, SAFE_X],  // 上と右は端まで。文字は内側の範囲に置く
+  gold: [GOLD_W, GOLD_BOX.h, GOLD_BOX.gap],
+  catch: [MID.right - SAFE_X, MID.catch],
+  hero: [TOP.cols[0] - GAP, TOP.h - GAP],            // 上と左は端まで
   naikan: [TOP.cols[1] - GAP * 2, TOP.photos - GAP * 2],
   site: [TOP.cols[2] - GAP * 2, TOP.photos - GAP * 2],
-  road: [TOP.cols[3] - GAP * 2, TOP.photos - GAP * 2],
-  side: [MID.cols[4] - GAP * 2, MID.body / 2 - GAP * 2],
+  road: [TOP.cols[3] - GAP, TOP.photos - GAP * 2],   // 右は端まで
+  side: [MID.cols[4] - GAP, MID.body / 2 - GAP * 2],  // 右は端まで
+  safe: [SAFE_X, SAFE_TOP],
   land: [MID.cols[1] - 140, 3400],
   floor: [MID.cols[2] - 120, 2550],
   map: [MID.cols[3] - 80, 3500],
@@ -119,6 +126,7 @@ const table = (widths, rows, o = {}) =>
   new Table({
     width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA },
     columnWidths: widths,
+    indent: o.indent ? { size: o.indent, type: WidthType.DXA } : undefined,
     borders: o.borders || NO_BORDERS,
     layout: TableLayoutType.FIXED,
     rows: rows.map(
@@ -166,17 +174,16 @@ const heading = (label) =>
 
 // ---------- 浮動の重ねもの（未公開ラベル・差し込み枠のキャプション） ----------
 // 写真を差し替えても残るよう、ページ基準の浮動画像にしている
-const top0 = MARGIN_TOP + SEP;
-const siteX = MARGIN + TOP.cols[0] + TOP.cols[1] + GAP;
+const siteX = TOP.cols[0] + TOP.cols[1] + GAP;
 const roadX = siteX + TOP.cols[2];
-const photoY = top0 + TOP.title + GAP;
-const capX = (x, [wImg], key) => x + wImg - caps[key][0] * 15 - 75;
+const photoY = TOP.title + GAP;
+const capX = (x, [wImg], key, inset = 0) => x + wImg - caps[key][0] * 15 - 75 - inset;
 const capY = photoY + IMG.site[1] - caps.site[1] * 15 - 75;
 const overlays = p(
   [
-    floating("label_unpublished.png", MARGIN + GAP + 80, top0 + GAP + 60, caps.label, 5),
+    floating("label_unpublished.png", SAFE_X + GAP + 80, SAFE_TOP + GAP + 80, caps.label, 5),
     floating("cap_site.png", capX(siteX, IMG.site, "site"), capY, caps.site, 6),
-    floating("cap_road.png", capX(roadX, IMG.road, "road"), capY, caps.road, 7),
+    floating("cap_road.png", capX(roadX, IMG.road, "road", SAFE_X), capY, caps.road, 7),
     t("", { pt: 1 }),
   ],
   { exact: SEP }
@@ -187,7 +194,7 @@ const topTable = table(TOP.cols, [
   {
     height: TOP.title,
     cells: [
-      cell([p(img(A("p_gaikan.jpg"), IMG.hero))], TOP.cols[0], { rowSpan: 2 }),
+      cell([p(img(A("p_gaikan.jpg"), IMG.hero))], TOP.cols[0], { rowSpan: 2, margins: { ...M0, right: GAP, bottom: GAP } }),
       cell([p(img(A("band.png"), IMG.band))], TOP.right, { span: 3, margins: M0 }),
     ],
   },
@@ -196,7 +203,7 @@ const topTable = table(TOP.cols, [
     cells: [
       cell([p(img(A("p_naikan.jpg"), IMG.naikan))], TOP.cols[1]),
       cell([p(img(A("site_photo.jpg"), IMG.site))], TOP.cols[2]),
-      cell([p(img(A("road_photo.jpg"), IMG.road))], TOP.cols[3]),
+      cell([p(img(A("road_photo.jpg"), IMG.road))], TOP.cols[3], { margins: { ...MG, right: 0 } }),
     ],
   },
 ]);
@@ -215,14 +222,14 @@ const life = [
 ].map(([name, m]) => [name, walk(m)]);
 const goldH = GOLD_BOX.h * 3 + GOLD_BOX.gap * 2;
 const leftCol = [
-  p(img(A("gold_boxes.png"), [LEFT_IN, goldH])),
+  p(img(A("gold_boxes.png"), [GOLD_W, goldH])),
   p([t("", { pt: 2 })], { exact: 70 }),
-  p([t("－Life information－", { pt: 12, bold: true, font: TIMES })], { after: 30 }),
+  p([t("－Life information－", { pt: 12, bold: true, font: TIMES })], { after: 30, indent: { left: LIFE_IND } }),
   // 長い施設名は参考図面と同じく一段小さい文字にする
   ...life.map(([name, d]) =>
-    p([t("・", { pt: 5.5 }), t(name, { pt: name.length > 16 ? 6.2 : 7.4 }), t("\t" + d, { pt: 7.4 })], { tabs: [{ type: TabStopType.RIGHT, position: LEFT_IN - 10 }], exact: 225 })
+    p([t("・", { pt: 5.5 }), t(name, { pt: name.length > 16 ? 6.2 : 7.4 }), t("\t" + d, { pt: 7.4 })], { tabs: [{ type: TabStopType.RIGHT, position: LIFE_TAB }], exact: 225, indent: { left: LIFE_IND } })
   ),
-  p([t("※徒歩分数は道路距離80m＝1分で換算（1分未満切上げ）", { pt: 6, color: "555555" })], { before: 30 }),
+  p([t("※徒歩分数は道路距離80m＝1分で換算（1分未満切上げ）", { pt: 6, color: "555555" })], { before: 30, indent: { left: LIFE_IND } }),
 ];
 
 // ---------- 中段右：キャッチ・Land・Floor plan・Map・周辺写真 ----------
@@ -231,8 +238,8 @@ const midTable = table(MID.cols, [
   {
     height: MID.catch,
     cells: [
-      cell(leftCol, MID.cols[0], { rowSpan: 2, margins: { top: 60, bottom: 0, left: 40, right: 40 } }),
-      cell([p(img(A("catch.png"), IMG.catch))], MID.right, { span: 4, margins: M0 }),
+      cell(leftCol, MID.cols[0], { rowSpan: 2, margins: { top: 60, bottom: 0, left: 0, right: 40 } }),
+      cell([p(img(A("catch.png"), IMG.catch))], MID.right, { span: 4, margins: { ...M0, right: SAFE_X } }),
     ],
   },
   {
@@ -255,7 +262,7 @@ const midTable = table(MID.cols, [
         margins: { top: 40, bottom: 0, left: 40, right: 40 },
         borders: ruled,
       }),
-      cell([p(img(A("p_takashimaya.jpg"), IMG.side)), p(img(A("p_rise.jpg"), IMG.side), { before: GAP * 2 })], MID.cols[4], { margins: { ...MG, bottom: 0 } }),
+      cell([p(img(A("p_takashimaya.jpg"), IMG.side)), p(img(A("p_rise.jpg"), IMG.side), { before: GAP * 2 })], MID.cols[4], { margins: { ...MG, right: 0, bottom: 0 } }),
     ],
   },
 ]);
@@ -267,29 +274,29 @@ const outline = [
   [g("［物件概要］■所在／世田谷区瀬田1丁目　■交通／東急田園都市線・大井町線「二子玉川」駅 徒歩11分、東急大井町線「上野毛」駅 徒歩8分　■地目／宅地　■権利／所有権　■土地面積／492.56m²（約148.99坪・公簿）　■私道負担／無")],
   [g("■用途地域／第一種低層住居専用地域　■建ぺい率／50％（40％）　■容積率／100％　■高度地区／第一種高度地区　■絶対高さ制限／10m　■防火指定／準防火地域　■敷地面積の最低限度／80m²　■日影規制／4時間・2.5時間（測定面1.5m）")],
   [g("■その他法令上の制限／第二種風致地区（建ぺい率40％・外壁後退 道路2m・隣地1.5m）、緑化地域、宅地造成等工事規制区域、国分寺崖線保全整備地区、景観計画区域（風景づくり重点区域）、埋蔵文化財包蔵地（鎌ヶ谷遺跡、瀬田遺跡・瀬田城跡）")],
-  [g("■接道状況／北東側 約5.8m公道（間口約15.82m）　■現況／古家あり（共同住宅・車庫　延床面積586.74m²）　■引渡し／現況渡し・時期相談　■建築条件／無　■取引態様／媒介　■取引条件の有効期限／令和9年3月20日迄")],
+  [g("■接道状況／北東側 約5.8m公道（間口約15.82m）　■現況／古家あり　■引渡し／現況渡し・時期相談　■建築条件／無　■取引態様／媒介　■取引条件の有効期限／令和9年3月20日迄")],
   [note("※外観・内観パースは参考プランの完成予想図（イメージ）であり、実際とは異なります。　※地図は周辺の概略で、敷地の位置を示すものではありません。　※図面と現況が異なる場合は現況を優先とさせていただきます。")],
 ];
-const outlineTable = table([W], [
+const outlineTable = table([INNER], [
   {
     height: H.outline,
     cells: [
-      cell(outline.map((runs) => p(runs, { mul: 1.5 })), W, {
+      cell(outline.map((runs) => p(runs, { mul: 1.5 })), INNER, {
         margins: { top: 50, bottom: 0, left: 120, right: 80 },
         borders: { ...CELL_NO_BORDERS, top: { style: BorderStyle.SINGLE, size: 6, color: "B8A06A" } },
       }),
     ],
   },
-]);
+], { indent: SAFE_X });
 
 // ---------- 社名帯（既存図面と同じ） ----------
-const FOOT = [2600, 6100, 3300, W - 2600 - 6100 - 3300];
+const FOOT = [2600, 6100, 3300, INNER - 2600 - 6100 - 3300];
 const assoc = "■東京都知事免許(5)第81306号　■(公社)全日本不動産協会会員　■(公財)東日本不動産流通機構会員　■(一社)不動産流通経営協会(FRK)　■(公社)首都圏不動産公正取引協議会加盟";
 const BOX = { style: BorderStyle.SINGLE, size: 6, color: "333333", space: 1 };
 const footerTable = table(FOOT, [
   {
     height: 220,
-    cells: [cell([p([t(assoc, { pt: 5.5, font: GOTH, color: "333333" })], { indent: { left: 2500 } })], W, { fill: GRAY, span: 4, margins: { top: 30, bottom: 0, left: 100, right: 0 } })],
+    cells: [cell([p([t(assoc, { pt: 5.5, font: GOTH, color: "333333" })], { indent: { left: 2500 } })], INNER, { fill: GRAY, span: 4, margins: { top: 30, bottom: 0, left: 100, right: 0 } })],
   },
   {
     height: H.footer - 220,
@@ -318,7 +325,7 @@ const footerTable = table(FOOT, [
       ),
     ],
   },
-]);
+], { indent: SAFE_X });
 
 // ---------- 組版 ----------
 const doc = new Document({
@@ -331,10 +338,11 @@ const doc = new Document({
       properties: {
         page: {
           size: { width: 11906, height: 16838, orientation: PageOrientation.LANDSCAPE },
-          margin: { top: MARGIN_TOP, bottom: 0, left: MARGIN, right: MARGIN, header: 0, footer: 0 },
+          margin: { top: 0, bottom: 0, left: 0, right: 0, header: 0, footer: 0 },  // 写真を用紙の端まで
         },
       },
-      children: [overlays, topTable, tiny(), midTable, tiny(), outlineTable, tiny(), footerTable, tiny()],
+      // 浮動の重ねものは上段の直後の段落に付ける（用紙の最上部に余白を作らないため）
+      children: [topTable, overlays, midTable, tiny(), outlineTable, tiny(), footerTable, tiny()],
     },
   ],
 });

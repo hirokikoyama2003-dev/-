@@ -94,12 +94,15 @@ def run_line(canvas, x, base, runs):
 
 
 # ---------------------------------------------------------------- 帯
-def band(w_dxa, h_dxa):
-    W, H = px(w_dxa), px(h_dxa)
-    yy, xx = np.mgrid[0:H, 0:W]
-    t = np.clip(xx / W * 0.62 + yy / H * 0.38, 0, 1)
-    bg = gradient((H, W), [(0, "#212934"), (0.3, "#434b5c"), (0.55, "#7d8ca8"), (0.78, "#a9badd"), (1, "#c2d2ec")], t)
-    im = Image.fromarray(bg.astype("uint8"), "RGB").convert("RGBA")
+def band(w_dxa, h_dxa, safe_top=0, safe_right=0):
+    """地のグラデーションは用紙の上端・右端まで。文字は端から safe 分だけ内側の範囲に置く。"""
+    FW, FH = px(w_dxa), px(h_dxa)
+    yy, xx = np.mgrid[0:FH, 0:FW]
+    t = np.clip(xx / FW * 0.62 + yy / FH * 0.38, 0, 1)
+    bg = gradient((FH, FW), [(0, "#212934"), (0.3, "#434b5c"), (0.55, "#7d8ca8"), (0.78, "#a9badd"), (1, "#c2d2ec")], t)
+    full = Image.fromarray(bg.astype("uint8"), "RGB").convert("RGBA")
+    W, H = FW - px(safe_right), FH - px(safe_top)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     sh = (H * 0.010, H * 0.014, H * 0.010, 0.75)   # 金文字の影
     wsh = (H * 0.006, H * 0.008, H * 0.006, 0.55)  # 白文字の影
@@ -136,7 +139,8 @@ def band(w_dxa, h_dxa):
     x = W * 0.745 - price_w / 2
     run_line(im, x, H * 0.925, [("65，000", pf, "gold", (H * 0.014, H * 0.02, H * 0.012, 0.8), None),
                                 ("万円", uf, "gold", sh, None)])
-    im.convert("RGB").save(OUT / "band.png")
+    full.alpha_composite(im, (0, px(safe_top)))
+    full.convert("RGB").save(OUT / "band.png")
 
 
 # ---------------------------------------------------------------- 金色のアピール枠
@@ -193,18 +197,19 @@ def catch(w_dxa, h_dxa, text):
 
 
 # ---------------------------------------------------------------- 写真・枠・ラベル
-def caption(img, text, pt=8.5):
+def caption(img, text, pt=8.5, right_dxa=0):
+    """右下の白抜きキャプション。right_dxa は用紙の端に接する写真で文字を内側へ逃がす量。"""
     f = F("Bold", pt * SCALE * 96 / 72)
     m = 5 * SCALE
     d = ImageDraw.Draw(img)
-    d.text((img.width - m, img.height - m), text, font=f, fill="white", anchor="rd", features=FEAT,
+    d.text((img.width - m - px(right_dxa), img.height - m), text, font=f, fill="white", anchor="rd", features=FEAT,
            stroke_width=int(1.5 * SCALE), stroke_fill=(20, 20, 20))
 
 
-def photo(name, out, w_dxa, h_dxa, text, centering=(0.5, 0.5), pt=8.5):
+def photo(name, out, w_dxa, h_dxa, text, centering=(0.5, 0.5), pt=8.5, right_dxa=0):
     im = Image.open(SRC / name).convert("RGB")
     im = ImageOps.fit(im, (px(w_dxa), px(h_dxa)), Image.LANCZOS, centering=centering)
-    caption(im, text, pt)
+    caption(im, text, pt, right_dxa)
     im.save(OUT / out, quality=92)
 
 
@@ -294,11 +299,12 @@ if __name__ == "__main__":
     photo("naikan.jpg", "p_naikan.jpg", *L["naikan"], "内観パース（参考プラン）", (0.45, 0.5))
     placeholder("site_photo.jpg", *L["site"], "現地写真")
     placeholder("road_photo.jpg", *L["road"], "前面道路")
-    photo("takashimaya.jpg", "p_takashimaya.jpg", *L["side"], "玉川高島屋S・C（約910m）", (0.5, 0.45), 6.3)
-    photo("rise.jpg", "p_rise.jpg", *L["side"], "二子玉川ライズ（約800m）", (0.5, 0.4), 6.3)
+    safe_x, safe_top = L["safe"]
+    photo("takashimaya.jpg", "p_takashimaya.jpg", *L["side"], "玉川高島屋S・C（約910m）", (0.5, 0.45), 6.3, safe_x)
+    photo("rise.jpg", "p_rise.jpg", *L["side"], "二子玉川ライズ（約800m）", (0.5, 0.4), 6.3, safe_x)
     under_construction(*L["floor"])
     heading_icon()
-    sizes = {"label": label_unpublished(L["hero"][1]),
+    sizes = {"label": label_unpublished(L["hero"][1] - safe_top),  # 端まで伸ばした分は文字の大きさに含めない
              "site": floating_caption("cap_site.png", "現地写真"),
              "road": floating_caption("cap_road.png", "前面道路")}
     print(json.dumps({k: [v[0] / SCALE, v[1] / SCALE] for k, v in sizes.items()}))
