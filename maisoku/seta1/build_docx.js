@@ -165,10 +165,10 @@ const floating = (file, xDxa, yDxa, [wPx, hPx], z) =>
     },
   });
 
-// 見出し（参考図面と同じ「銅色の四角＋Times New Roman」）
+// 見出し（紺のひし形の印＋Times New Roman）
 const heading = (label) =>
   new Paragraph({
-    children: [img(A("icon_square.png"), [190, 190]), t("  " + label, { pt: 13, font: TIMES })],
+    children: [img(A("icon_mark.png"), [210, 210]), t("  " + label, { pt: 13, font: TIMES })],
     spacing: { before: 0, after: 40, line: 300, lineRule: "exact" },  // Word でも高さが変わらないよう固定
   });
 

@@ -6,7 +6,7 @@
 ・金色のアピール枠：メタリックな金のグラデーション、白文字（濃い光彩）と黒文字（白い光彩）
 ・キャッチ：太い明朝の黒文字に柔らかな影
 ・「未公開」：白抜き文字に金の光彩
-・見出しアイコン：銅色の四角
+・見出しの印：紺のひし形＋金の縁
 色は参考図面から読み取った値。書体はしっぽり明朝 B1（HGP明朝E に近い太い明朝）。
 寸法は build_docx.js から JSON で受け取る（DXA）。96dpi の SCALE 倍で書き出す。
 """
@@ -282,12 +282,18 @@ def under_construction(w_dxa, h_dxa):
 
 
 def heading_icon():
-    """見出しの銅色の四角（左上が明るく、右下が濃い）"""
-    s = 12 * SCALE
+    """見出しの印：紺のひし形＋金の縁（帯のミッドナイトネイビーと金色の枠に合わせる）"""
+    s = 13 * SCALE
     yy, xx = np.mgrid[0:s, 0:s]
-    t = (xx + yy) / (2 * s)
-    face = gradient((s, s), [(0, "#f3c8a0"), (0.48, "#dc9a6c"), (0.52, "#c47640"), (1, "#a65a2a")], t)
-    Image.fromarray(face.astype("uint8"), "RGB").save(OUT / "icon_square.png")
+    face = gradient((s, s), [(0, "#2d4364"), (1, "#0d1524")], (xx + yy) / (2 * s))
+    c = s / 2
+    pts = [(c, 0), (s - 1, c), (c, s - 1), (0, c)]
+    mask = Image.new("L", (s, s), 0)
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    im.paste(Image.fromarray(face.astype("uint8"), "RGB"), (0, 0), mask)
+    ImageDraw.Draw(im).polygon(pts, outline=(205, 172, 96), width=max(1, int(0.6 * SCALE)))
+    im.save(OUT / "icon_mark.png")
 
 
 if __name__ == "__main__":
