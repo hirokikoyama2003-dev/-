@@ -218,6 +218,20 @@ def photo(name, out, w_dxa, h_dxa, text, centering=(0.5, 0.5), pt=8.5, right_dxa
     im.save(OUT / out, quality=92)
 
 
+def stacked(name, out, w_dxa, h_dxa, panels, text, pt=7, gap_dxa=50):
+    """上下2枚組のパース（浴室・洗面）を、縦長の枠に上下に並べる。
+    panels: [(切り抜き範囲, 横方向の中心)]。間は白い細線、キャプションは下の写真の右下。"""
+    src = Image.open(SRC / name).convert("RGB")
+    W, H, gap = px(w_dxa), px(h_dxa), px(gap_dxa)
+    ph = (H - gap) // 2
+    im = Image.new("RGB", (W, H), "white")
+    for i, (box, cx) in enumerate(panels):
+        part = ImageOps.fit(src.crop(box), (W, ph if i == 0 else H - gap - ph), Image.LANCZOS, centering=(cx, 0.5))
+        im.paste(part, (0, 0 if i == 0 else ph + gap))
+    caption(im, text, pt)
+    im.save(OUT / out, quality=92)
+
+
 def placeholder(out, w_dxa, h_dxa, title):
     im = Image.new("RGB", (px(w_dxa), px(h_dxa)), (214, 218, 224))
     d = ImageDraw.Draw(im)
@@ -315,14 +329,15 @@ if __name__ == "__main__":
     land_plan(*L["land"])
     photo("gaikan.jpg", "p_gaikan.jpg", *L["hero"], "外観パース（参考プラン）", (0.5, 0.6))
     photo("naikan.jpg", "p_naikan.jpg", *L["naikan"], "内観パース（参考プラン）", (0.45, 0.5))
+    # 元画像は上が浴室・下が洗面の2枚組（間に白線、下端に黒い帯）
+    stacked("bath_vanity.jpg", "p_bath.jpg", *L["bath"], [((0, 0, 1179, 388), 0.6), ((0, 391, 1179, 786), 0.36)],
+            "浴室・洗面パース（参考プラン）")
     placeholder("site_photo.jpg", *L["site"], "現地写真")
-    placeholder("road_photo.jpg", *L["road"], "前面道路")
     safe_x, safe_top = L["safe"]
     photo("takashimaya.jpg", "p_takashimaya.jpg", *L["side"], "玉川高島屋S・C（約910m）", (0.5, 0.45), 6.3, safe_x)
     photo("rise.jpg", "p_rise.jpg", *L["side"], "二子玉川ライズ（約800m）", (0.5, 0.4), 6.3, safe_x)
     under_construction(*L["floor"])
     heading_icon()
     sizes = {"label": label_unpublished(L["hero"][1] - safe_top),  # 端まで伸ばした分は文字の大きさに含めない
-             "site": floating_caption("cap_site.png", "現地写真"),
-             "road": floating_caption("cap_road.png", "前面道路")}
+             "site": floating_caption("cap_site.png", "現地写真")}
     print(json.dumps({k: [v[0] / SCALE, v[1] / SCALE] for k, v in sizes.items()}))

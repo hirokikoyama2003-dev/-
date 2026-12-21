@@ -50,8 +50,8 @@ const IMG = {
   catch: [MID.right - SAFE_X, MID.catch],
   hero: [TOP.cols[0] - GAP, TOP.h - GAP],            // 上と左は端まで
   naikan: [TOP.cols[1] - GAP * 2, TOP.photos - GAP * 2],
-  site: [TOP.cols[2] - GAP * 2, TOP.photos - GAP * 2],
-  road: [TOP.cols[3] - GAP, TOP.photos - GAP * 2],   // 右は端まで
+  bath: [TOP.cols[2] - GAP * 2, TOP.photos - GAP * 2],  // 浴室・洗面パース
+  site: [TOP.cols[3] - GAP, TOP.photos - GAP * 2],      // 現地写真の差し込み枠（右は端まで）
   side: [MID.cols[4] - GAP, MID.body / 2 - GAP * 2],  // 右は端まで
   safe: [SAFE_X, SAFE_TOP],
   land: [MID.cols[1] - 140, 3400],
@@ -175,16 +175,14 @@ const heading = (label) =>
 
 // ---------- 浮動の重ねもの（未公開ラベル・差し込み枠のキャプション） ----------
 // 写真を差し替えても残るよう、ページ基準の浮動画像にしている
-const siteX = TOP.cols[0] + TOP.cols[1] + GAP;
-const roadX = siteX + TOP.cols[2];
+const siteX = TOP.cols[0] + TOP.cols[1] + TOP.cols[2] + GAP;
 const photoY = TOP.title + GAP;
 const capX = (x, [wImg], key, inset = 0) => x + wImg - caps[key][0] * 15 - 75 - inset;
 const capY = photoY + IMG.site[1] - caps.site[1] * 15 - 75;
 const overlays = p(
   [
     floating("label_unpublished.png", SAFE_X + GAP + 80, SAFE_TOP + GAP + 80, caps.label, 5),
-    floating("cap_site.png", capX(siteX, IMG.site, "site"), capY, caps.site, 6),
-    floating("cap_road.png", capX(roadX, IMG.road, "road", SAFE_X), capY, caps.road, 7),
+    floating("cap_site.png", capX(siteX, IMG.site, "site", SAFE_X), capY, caps.site, 6),
     t("", { pt: 1 }),
   ],
   { exact: SEP }
@@ -203,8 +201,8 @@ const topTable = table(TOP.cols, [
     height: TOP.photos,
     cells: [
       cell([p(img(A("p_naikan.jpg"), IMG.naikan))], TOP.cols[1]),
-      cell([p(img(A("site_photo.jpg"), IMG.site))], TOP.cols[2]),
-      cell([p(img(A("road_photo.jpg"), IMG.road))], TOP.cols[3], { margins: { ...MG, right: 0 } }),
+      cell([p(img(A("p_bath.jpg"), IMG.bath))], TOP.cols[2]),
+      cell([p(img(A("site_photo.jpg"), IMG.site))], TOP.cols[3], { margins: { ...MG, right: 0 } }),
     ],
   },
 ]);
@@ -277,7 +275,7 @@ const outline = [
   [g("■用途地域／第一種低層住居専用地域　■建ぺい率／50％（40％）　■容積率／100％　■高度地区／第一種高度地区　■絶対高さ制限／10m　■防火指定／準防火地域　■敷地面積の最低限度／80m²　■日影規制／4時間・2.5時間（測定面1.5m）")],
   [g("■その他法令上の制限／第二種風致地区（建ぺい率40％・外壁後退 道路2m・隣地1.5m）、緑化地域、宅地造成等工事規制区域、国分寺崖線保全整備地区、景観計画区域（風景づくり重点区域）、埋蔵文化財包蔵地（鎌ヶ谷遺跡、瀬田遺跡・瀬田城跡）")],
   [g("■接道状況／北東側 約5.8m公道（間口約15.82m）　■現況／古家あり　■引渡し／現況渡し・時期相談　■建築条件／無　■取引態様／媒介　■取引条件の有効期限／令和9年3月20日迄")],
-  [note("※外観・内観パースは参考プランの完成予想図（イメージ）であり、実際とは異なります。　※地図は周辺の概略で、敷地の位置を示すものではありません。　※図面と現況が異なる場合は現況を優先とさせていただきます。")],
+  [note("※外観・内観・浴室・洗面パースは参考プランの完成予想図（イメージ）であり、実際とは異なります。　※地図は周辺の概略で、敷地の位置を示すものではありません。　※図面と現況が異なる場合は現況を優先とさせていただきます。")],
 ];
 const outlineTable = table([INNER], [
   {
