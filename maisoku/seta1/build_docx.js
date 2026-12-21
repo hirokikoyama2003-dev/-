@@ -31,7 +31,8 @@ const GAP = 25;                   // 写真まわりの余白（片側）
 const TOP = { h: 5000, title: 2000, cols: [6600, 4600, 2500, 2538] };
 TOP.photos = TOP.h - TOP.title;
 TOP.right = TOP.cols[1] + TOP.cols[2] + TOP.cols[3];
-const MID = { catch: 560, body: 3900, cols: [4800, 2400, 2500, 4300, 2238] };
+// 区画図を大きく見せるため Land を広げ、作成中の Floor plan を詰める
+const MID = { catch: 560, body: 3900, cols: [4800, 3150, 1850, 4200, 2238] };
 MID.right = MID.cols[1] + MID.cols[2] + MID.cols[3] + MID.cols[4];
 const H = { outline: 1140, footer: 900 };
 const LEFT_IN = MID.cols[0] - 80;
@@ -46,8 +47,9 @@ const IMG = {
   site: [TOP.cols[2] - GAP * 2, TOP.photos - GAP * 2],
   road: [TOP.cols[3] - GAP * 2, TOP.photos - GAP * 2],
   side: [MID.cols[4] - GAP * 2, MID.body / 2 - GAP * 2],
-  floor: [2360, 2650],
-  map: [4220, 3500],
+  land: [MID.cols[1] - 140, 3400],
+  floor: [MID.cols[2] - 120, 2550],
+  map: [MID.cols[3] - 80, 3500],
 };
 
 // 書体・画像素材・地図を同じ寸法で作る
@@ -159,7 +161,7 @@ const floating = (file, xDxa, yDxa, [wPx, hPx], z) =>
 const heading = (label) =>
   new Paragraph({
     children: [img(A("icon_square.png"), [190, 190]), t("  " + label, { pt: 13, font: TIMES })],
-    spacing: { before: 0, after: 40 },
+    spacing: { before: 0, after: 40, line: 300, lineRule: "exact" },  // Word でも高さが変わらないよう固定
   });
 
 // ---------- 浮動の重ねもの（未公開ラベル・差し込み枠のキャプション） ----------
@@ -223,7 +225,6 @@ const leftCol = [
 ];
 
 // ---------- 中段右：キャッチ・Land・Floor plan・Map・周辺写真 ----------
-const LAND_W = 2250, LAND_H = Math.round(LAND_W * 682 / 615);
 const ruled = { ...CELL_NO_BORDERS, left: RULE };
 const midTable = table(MID.cols, [
   {
@@ -236,7 +237,7 @@ const midTable = table(MID.cols, [
   {
     height: MID.body,
     cells: [
-      cell([heading("Land"), p(img(S("landplan.png"), [LAND_W, LAND_H]), { align: AlignmentType.CENTER, before: 80 })], MID.cols[1], {
+      cell([heading("Land"), p(img(A("p_landplan.png"), IMG.land), { align: AlignmentType.CENTER, before: 60 })], MID.cols[1], {
         margins: { top: 40, bottom: 0, left: 80, right: 40 },
         borders: ruled,
       }),

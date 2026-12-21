@@ -244,11 +244,30 @@ def floating_caption(out, text, pt=8.5):
     return im.size
 
 
+def land_plan(w_dxa, h_dxa):
+    """区画図：周りの白い余白を詰め、枠の縦横比に合わせて白で足す（拡大はしない）"""
+    src = Image.open(SRC / "landplan.png").convert("RGBA")
+    flat = Image.alpha_composite(Image.new("RGBA", src.size, "white"), src).convert("RGB")
+    ink = ImageChops.difference(flat, Image.new("RGB", flat.size, "white")).convert("L").point(lambda v: 255 if v > 12 else 0)
+    l, t, r, b = ink.getbbox()
+    pad = 4
+    im = flat.crop((max(l - pad, 0), max(t - pad, 0), min(r + pad, flat.width), min(b + pad, flat.height)))
+    want = h_dxa / w_dxa
+    if im.height / im.width > want:  # 縦長すぎ → 左右に白
+        cw, ch = round(im.height / want), im.height
+    else:
+        cw, ch = im.width, round(im.width * want)
+    canvas = Image.new("RGB", (cw, ch), "white")
+    canvas.paste(im, ((cw - im.width) // 2, (ch - im.height) // 2))
+    canvas.save(OUT / "p_landplan.png")
+
+
 def under_construction(w_dxa, h_dxa):
     im = Image.new("RGB", (px(w_dxa), px(h_dxa)), "white")
     d = ImageDraw.Draw(im)
     d.rectangle([SCALE, SCALE, im.width - SCALE - 1, im.height - SCALE - 1], outline=(150, 150, 150), width=SCALE)
-    d.text((im.width / 2, im.height / 2), "作成中", font=F("ExtraBold", 36 * SCALE), fill=(20, 20, 20), anchor="mm", features=FEAT)
+    size = min(36, w_dxa / 15 * 0.75 / 3)  # 枠の幅に収まる大きさ
+    d.text((im.width / 2, im.height / 2), "作成中", font=F("ExtraBold", size * SCALE), fill=(20, 20, 20), anchor="mm", features=FEAT)
     im.save(OUT / "floorplan_wip.png")
 
 
@@ -269,7 +288,8 @@ if __name__ == "__main__":
         ([("492.56m²の広大な敷地", "w")], [("静穏とゆとりを備えた、品格ある邸宅地", "k")]),
         ([("お好きなハウスメーカーで", "k")], [("唯一無二", "w"), ("の邸宅設計を", "k")]),
     ])
-    catch(*L["catch"], "国分寺崖線の緑に抱かれ、二子玉川を日常に。492.56m²の悠然たる邸宅地。")
+    catch(*L["catch"], "国分寺崖線の緑に抱かれ、二子玉川を日常に。約148.9坪の悠然たる邸宅地。")
+    land_plan(*L["land"])
     photo("gaikan.jpg", "p_gaikan.jpg", *L["hero"], "外観パース（参考プラン）", (0.5, 0.6))
     photo("naikan.jpg", "p_naikan.jpg", *L["naikan"], "内観パース（参考プラン）", (0.45, 0.5))
     placeholder("site_photo.jpg", *L["site"], "現地写真")
