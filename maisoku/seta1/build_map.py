@@ -149,9 +149,7 @@ def main(w_dxa, h_dxa):
     d = ImageDraw.Draw(img, "RGBA")
     d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=(60, 50, 42), width=3 * SCALE)
 
-    # 拡大図の出典（地図の出典は下地の左下に OpenStreetMap の表記がある）
-    text_halo(d, (W - 6 * SCALE, H - 5 * SCALE), "拡大図：地理院タイルを加工して作成",
-              font(F_JP_R, 4.6), (90, 90, 90), w=SCALE, anchor="rs")
+    # 拡大図の出典表記は、ご担当者の指示で入れていない（入れる場合は右下に「拡大図：地理院タイルを加工して作成」）
 
     img.convert("RGB").save(OUT / "map.png")
     print("map", img.size)
