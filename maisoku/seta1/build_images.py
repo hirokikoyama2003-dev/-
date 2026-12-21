@@ -148,8 +148,9 @@ def band(w_dxa, h_dxa, safe_top=0, safe_right=0, stops=None, out="band.png"):
 
 
 # ---------------------------------------------------------------- 金色のアピール枠
-GOLD_H = [(0, "#c4993a"), (0.12, "#cca84c"), (0.3, "#ddbd6e"), (0.47, "#f0d68c"), (0.53, "#f7e4a8"),
-          (0.7, "#dcbf70"), (0.88, "#c9a244"), (1, "#bd912a")]
+# まぶしくならないよう、中央の照りを抑えたサテン調の金（明暗差を小さく）
+GOLD_H = [(0, "#b8913f"), (0.15, "#c29d4e"), (0.32, "#cfae63"), (0.5, "#dcc07c"),
+          (0.68, "#cdac60"), (0.86, "#bf9a4a"), (1, "#b28a38")]
 
 
 def gold_boxes(w_dxa, box_dxa, gap_dxa, rows):
@@ -157,8 +158,8 @@ def gold_boxes(w_dxa, box_dxa, gap_dxa, rows):
     H = bh * len(rows) + gap * (len(rows) - 1)
     im = Image.new("RGBA", (W, H), (255, 255, 255, 255))
     sh_off, bw = int(3.5 * SCALE), W - int(5 * SCALE)
-    DARK = ((40, 26, 4), 2 * SCALE, 2.5 * SCALE, 1.6)     # 白文字のまわりの濃い光彩
-    LIGHT = ((255, 252, 236), 2 * SCALE, 2.6 * SCALE, 1.9)  # 黒文字のまわりの白い光彩
+    DARK = ((45, 30, 8), int(1.5 * SCALE), 2.2 * SCALE, 1.15)  # 白文字のまわりの濃い光彩（控えめ）
+    LIGHT = ((246, 232, 196), SCALE, 2 * SCALE, 0.7)           # 黒文字のまわりの淡い光彩（白飛びしない程度）
     for i, (l1, l2) in enumerate(rows):
         y0 = i * (bh + gap)
         h = bh - sh_off
@@ -170,8 +171,8 @@ def gold_boxes(w_dxa, box_dxa, gap_dxa, rows):
         # 金の面（横グラデーション＋上端の照り）
         yy, xx = np.mgrid[0:h, 0:bw]
         face = gradient((h, bw), GOLD_H, xx / bw)
-        shine = np.clip(1 - yy / (h * 0.35), 0, 1)[..., None] * 0.35
-        face = face * (1 - shine) + np.array(hexrgb("#fff1c4")) * shine
+        shine = np.clip(1 - yy / (h * 0.35), 0, 1)[..., None] * 0.15
+        face = face * (1 - shine) + np.array(hexrgb("#f3e3b8")) * shine
         face *= (1 - np.clip((yy - h * 0.85) / (h * 0.15), 0, 1) * 0.08)[..., None]
         im.paste(Image.fromarray(face.astype("uint8"), "RGB"), (0, y0))
         # 文字（1行目・2行目とも中央揃え）
