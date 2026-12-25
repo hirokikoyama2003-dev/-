@@ -1,11 +1,11 @@
 #!/bin/sh
-# flyer.html（完成内覧会版）と、そこから作る flyer_viewing.html（ご見学随時受付版）を印刷用PDFにする。
+# flyer.html（完成内覧会版）と、そこから作る flyer_january.html（1月内覧会版）を印刷用PDFにする。
 #   *_A4_bleed.pdf … 印刷所入稿用（塗り足し3mm込み 216×303mm、TrimBox設定済み）
 #   *_A4.pdf       … 仕上がりA4（確認・社内プリンタ用）
 set -e
 cd "$(dirname "$0")"
-python3 make_viewing.py
-for name in flyer flyer_viewing; do
+python3 make_january.py
+for name in flyer flyer_january; do
 node -e "
 const { chromium } = require('playwright');
 (async () => {
