@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>世田谷区深沢6丁目 新築戸建 ポスティングチラシ（A4片面・1月内覧会版）</title>
+<style>
+/* A4 片面 / 塗り足し3mm込み 216×303mm。文字は仕上がり線から5mm以上内側（左右12mm・上下8mm以内に置かない）
+   読む順番：写真とキャッチ → 価格と要点 → 内覧会の日程 → 間取りと写真 → 性能・物件概要 → 電話 */
+@page { size: 216mm 303mm; margin: 0; }
+:root{
+  --navy:#16212c; --gold:#b8995f; --gold-l:#d8c39a;
+  --ink:#1d232a; --mute:#5d6670; --line:#d9d2c3; --paper:#f7f4ee;
+  --serif:"Noto Serif CJK JP","Noto Serif JP",serif;
+  --sans:"Noto Sans CJK JP","Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#888}
+body{font-family:var(--sans);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:216mm;height:303mm;position:relative;overflow:hidden;background:#fff;margin:0 auto}
+@media print{html,body{background:#fff}}
+img{display:block}
+.pad{padding-left:12mm;padding-right:12mm}
+
+/* 1. 写真とキャッチ */
+.hero{position:absolute;left:0;top:0;width:216mm;height:104mm;overflow:hidden}
+.hero img.ph{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.hero::before{content:"";position:absolute;inset:0 0 auto 0;height:52mm;background:linear-gradient(180deg,rgba(14,22,31,.8),rgba(14,22,31,.3) 60%,rgba(14,22,31,0));z-index:1}
+.hero .copy{position:absolute;left:12mm;top:10.5mm;z-index:2;color:#fff}
+.eyebrow{font-size:6.8pt;letter-spacing:.3em;color:var(--gold-l);font-weight:500}
+.eyebrow b{color:#fff;font-weight:500}
+.headline{font-family:var(--serif);font-weight:600;font-size:22pt;line-height:1.32;letter-spacing:.06em;margin-top:2.5mm;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.subline{font-family:var(--serif);font-size:9pt;letter-spacing:.1em;margin-top:2mm}
+.badge{position:absolute;right:12mm;top:10.5mm;z-index:2;width:25mm;height:25mm;border:.35mm solid var(--gold-l);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:var(--serif);text-align:center;line-height:1.2;background:rgba(14,22,31,.55)}
+.badge small{font-size:5.2pt;letter-spacing:.15em;color:var(--gold-l)}
+.badge span{font-size:10.5pt;font-weight:600;margin:.6mm 0}
+.badge em{font-style:normal;font-size:7pt;color:var(--gold-l)}
+.cg{position:absolute;right:12mm;bottom:2.5mm;z-index:2;font-size:6pt;color:#fff;background:rgba(0,0,0,.45);padding:.5mm 1.5mm}
+
+/* 2. 価格と要点 */
+.band{position:absolute;left:0;top:104mm;width:216mm;height:24mm;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between}
+.band .loc{font-size:7.4pt;color:var(--gold-l);letter-spacing:.1em}
+.band .loc b{display:block;color:#fff;font-size:10.5pt;font-weight:500;letter-spacing:.1em;margin-bottom:.6mm}
+.band .loc i{font-style:normal;color:#d6dadf;font-size:6.8pt;letter-spacing:.04em}
+.price{font-family:var(--serif);color:var(--gold-l);line-height:1;white-space:nowrap}
+.price small{display:block;font-family:var(--sans);font-size:6pt;letter-spacing:.3em;margin-bottom:1mm}
+.price b{font-size:26pt;font-weight:600}
+.price i{font-style:normal;font-size:12pt;font-weight:600;margin-left:.6mm}
+.specs{display:grid;grid-template-columns:repeat(4,17mm);gap:1.4mm}
+.spec{border:.25mm solid rgba(216,195,154,.55);height:15mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+.spec .k{font-size:5.4pt;letter-spacing:.12em;color:var(--gold-l);margin-bottom:.6mm}
+.spec .v{font-family:var(--serif);font-size:10.5pt;font-weight:600}
+.spec .v small{font-size:6pt}
+.spec .s{font-size:5.2pt;color:#c9ced4;margin-top:.5mm}
+
+/* 3. 内覧会の日程 */
+.oh{position:absolute;left:0;top:128mm;width:216mm;height:27mm;background:var(--paper);border-bottom:.4mm solid var(--gold);padding-top:3mm}
+.oh-ttl{font-family:var(--serif);font-weight:600;font-size:12pt;letter-spacing:.1em;color:var(--navy);display:flex;align-items:baseline;gap:2.4mm}
+.oh-ttl small{font-family:var(--sans);font-size:6pt;font-weight:700;letter-spacing:.25em;color:#fff;background:var(--gold);padding:.6mm 1.6mm;transform:translateY(-.5mm)}
+.oh-ttl span{font-family:var(--sans);font-weight:400;font-size:6.8pt;letter-spacing:.05em;color:var(--mute)}
+.oh-row{display:flex;gap:4mm;align-items:center;margin-top:1.8mm}
+.days{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:1mm}
+.days .d{border:.25mm solid var(--navy);background:#fff;text-align:center;line-height:1.1;padding:.7mm 0;font-size:5.8pt;color:var(--navy)}
+.days .d b{display:block;font-family:var(--serif);font-size:9pt;font-weight:600}
+.days .d.we{background:var(--navy);color:var(--gold-l)}
+.days .d.we b{color:#fff}
+.slots{width:52mm;font-size:6.4pt;line-height:1.55;color:var(--ink)}
+.slots b{display:inline-block;font-family:var(--serif);color:#fff;background:var(--navy);padding:.2mm 1.6mm;margin-bottom:.6mm;font-size:7.4pt}
+
+/* 4. 間取りと写真 */
+.mid{position:absolute;left:12mm;right:12mm;top:157.5mm}
+.sec{display:flex;align-items:center;gap:2mm;font-family:var(--serif);font-weight:600;color:var(--navy);font-size:8.6pt;letter-spacing:.1em}
+.sec::before{content:"";width:4mm;height:.4mm;background:var(--gold)}
+.sec small{font-family:var(--sans);font-weight:400;font-size:6pt;color:var(--gold);letter-spacing:.2em}
+.chips{position:absolute;right:0;top:-.3mm;display:flex;gap:1.2mm}
+.chips span{font-size:6pt;background:var(--paper);border:.25mm solid var(--line);padding:.4mm 1.5mm;color:var(--navy)}
+.plan{margin-top:1.4mm;border:.25mm solid var(--line);padding:1.5mm 1.5mm .6mm}
+.plan img{width:100%}
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4mm;margin-top:1.6mm}
+.photos figure{position:relative;overflow:hidden}
+.photos img{width:100%;height:18mm;object-fit:cover}
+.photos figcaption{position:absolute;left:0;right:0;bottom:0;padding:4mm 1.6mm 1mm;font-size:5.8pt;color:#fff;background:linear-gradient(180deg,rgba(14,22,31,0),rgba(14,22,31,.8))}
+
+/* 5. 性能・物件概要 */
+.perf{position:absolute;left:12mm;right:12mm;top:250mm;display:flex;align-items:center;gap:2.5mm;font-size:6.2pt;color:var(--navy)}
+.perf b{font-family:var(--serif);font-weight:600;background:var(--navy);color:#fff;padding:.5mm 1.8mm;font-size:7pt;white-space:nowrap}
+.perf span{white-space:nowrap}
+.perf em{font-style:normal;font-family:var(--serif);font-weight:600;font-size:8.4pt;color:var(--gold)}
+.gaiyo{position:absolute;left:12mm;right:12mm;top:255mm;font-size:5.2pt;line-height:1.5;color:#39414a}
+.gaiyo dl{display:grid;grid-template-columns:repeat(3,1fr);column-gap:3.5mm;border-top:.25mm solid var(--navy)}
+.gaiyo .row{display:grid;grid-template-columns:12.5mm 1fr;border-bottom:.2mm dotted #c9c2b3}
+.gaiyo dt{color:var(--mute)}
+.gaiyo .note{margin-top:.5mm;color:var(--mute);font-size:4.9pt}
+
+/* 6. 電話（最下段の帯） */
+.foot{position:absolute;left:0;right:0;bottom:0;height:26.5mm;overflow:hidden;color:#fff;background:#0e151c}
+.foot .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.foot::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(10,14,19,.92),rgba(10,14,19,.78) 60%,rgba(10,14,19,.6))}
+.foot .in{position:relative;z-index:2;height:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:5mm;padding:2.4mm 12mm 0}
+.foot .in > div{flex:1}
+.foot .tel small{font-size:6pt;font-weight:700;letter-spacing:.2em;color:#e0875a;margin-right:2mm;vertical-align:middle}
+.foot .tel{font-family:var(--serif);font-weight:700;font-size:18pt;letter-spacing:.04em;line-height:1.1}
+.foot .hours{font-size:5.8pt;color:#d0d4d9;margin-top:.4mm}
+.foot .corp{font-size:4.9pt;line-height:1.5;color:#b9bfc6;margin-top:.6mm}
+.foot .logo{width:27mm;height:auto;margin-top:1.4mm}
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="hero">
+    <img class="ph" src="img/ext-front-open.jpg" alt="外観 街並み完成CG">
+    <div class="copy">
+      <p class="eyebrow">SETAGAYA <b>FUKASAWA 6-CHOME</b> &nbsp;|&nbsp; NEW RESIDENCE</p>
+      <h1 class="headline">愛車と、家族と。<br>深沢に、住まう。</h1>
+      <p class="subline">地下ガレージ2台・6LDK・延床約64坪の新築邸宅</p>
+    </div>
+    <div class="badge"><small>OPEN HOUSE</small><span>完成<br>内覧会</span><em>1/9〜18</em></div>
+    <span class="cg">街並み完成CG（車両・植栽は含まれません）</span>
+  </div>
+
+  <div class="band pad">
+    <p class="loc"><b>世田谷区深沢6丁目</b>新築一戸建て ／ 完成済<br><i>東急田園都市線「桜新町」駅 徒歩19分</i></p>
+    <p class="price"><small>販売価格</small><b>3億2,800</b><i>万円</i></p>
+    <div class="specs">
+      <div class="spec"><span class="k">土地</span><span class="v">50.82<small>坪</small></span><span class="s">168.02㎡</span></div>
+      <div class="spec"><span class="k">延床</span><span class="v">64.17<small>坪</small></span><span class="s">212.15㎡</span></div>
+      <div class="spec"><span class="k">間取り</span><span class="v">6LDK</span><span class="s">＋WIC</span></div>
+      <div class="spec"><span class="k">駐車</span><span class="v">2<small>台</small></span><span class="s">地下ガレージ</span></div>
+    </div>
+  </div>
+
+  <div class="oh pad">
+    <p class="oh-ttl"><small>OPEN HOUSE</small>完成内覧会 開催<span>会場：深沢6丁目 現地 ／ 実際の建物をご覧いただけます</span></p>
+    <div class="oh-row">
+      <div class="days"><span class="d we"><b>1/9</b>土</span><span class="d we"><b>1/10</b>日</span><span class="d we"><b>1/11</b>祝</span><span class="d"><b>1/14</b>木</span><span class="d"><b>1/15</b>金</span><span class="d we"><b>1/16</b>土</span><span class="d we"><b>1/17</b>日</span><span class="d"><b>1/18</b>月</span></div>
+      <p class="slots"><b>各日6組限定</b><br>10:00／11:00／13:00／14:00／15:00／16:00<br>ご予約優先（空きがあれば当日も可）</p>
+    </div>
+  </div>
+
+  <div class="mid">
+    <p class="sec">間取り <small>B1F / 1F / 2F</small></p>
+    <div class="chips"><span>LDK 約29.0帖</span><span>主寝室 約14.0帖＋WIC</span><span>地下ガレージ 2台</span></div>
+    <div class="plan"><img src="img/floorplan.png" alt="間取り図 B1F・1F・2F"></div>
+    <div class="photos">
+      <figure><img src="img/garage.jpg" alt="地下ガレージ" style="object-position:50% 55%"><figcaption>地下ガレージ（2台）</figcaption></figure>
+      <figure><img src="img/approach.jpg" alt="玄関アプローチ" style="object-position:50% 65%"><figcaption>玄関アプローチ</figcaption></figure>
+      <figure><img src="img/kitchen.jpg" alt="アイランドキッチン"><figcaption>アイランドキッチン</figcaption></figure>
+      <figure><img src="img/terrace.jpg" alt="LDKとテラス"><figcaption>LDKから続くテラス</figcaption></figure>
+    </div>
+  </div>
+
+  <p class="perf"><b>設計住宅性能評価 取得</b><span>耐震等級（倒壊等防止・損傷防止）<em>2</em></span><span>耐風等級<em>2</em></span><span>断熱等性能等級<em>5</em></span><span>一次エネルギー消費量等級<em>5</em></span></p>
+
+  <div class="gaiyo">
+    <dl>
+      <div class="row"><dt>所在地</dt><dd>東京都世田谷区深沢6丁目</dd></div>
+      <div class="row"><dt>交通</dt><dd>東急田園都市線「桜新町」駅 徒歩19分</dd></div>
+      <div class="row"><dt>販売価格</dt><dd>3億2,800万円</dd></div>
+      <div class="row"><dt>土地面積</dt><dd>168.02㎡（約50.82坪）</dd></div>
+      <div class="row"><dt>建物面積</dt><dd>212.15㎡（約64.17坪）</dd></div>
+      <div class="row"><dt>間取り</dt><dd>6LDK＋WIC</dd></div>
+      <div class="row"><dt>構造</dt><dd>木造2階建・地下1階RC造</dd></div>
+      <div class="row"><dt>駐車場</dt><dd>2台（地下ガレージ）</dd></div>
+      <div class="row"><dt>用途地域</dt><dd>第一種低層住居専用地域</dd></div>
+      <div class="row"><dt>建ぺい/容積</dt><dd>50% ／ 100%</dd></div>
+      <div class="row"><dt>接道</dt><dd>西側 約5.8m 公道</dd></div>
+      <div class="row"><dt>完成時期</dt><dd>完成済（引渡し：相談）</dd></div>
+      <div class="row"><dt>取引態様</dt><dd>媒介</dd></div>
+      <div class="row"><dt>住宅性能</dt><dd>設計住宅性能評価書 取得（2026年1月交付）</dd></div>
+      <div class="row"><dt>情報有効期限</dt><dd>2027年3月31日</dd></div>
+    </dl>
+    <p class="note">※徒歩分数は80mを1分として算出（端数切上げ）。外観は街並み完成CGで実際とは異なる場合があります。住宅性能は設計図書に基づく評価で、劣化対策等級・維持管理対策等級は各1です。間取り図は参考図のため現況を優先します。</p>
+  </div>
+
+  <div class="foot">
+    <img class="bg" src="img/landix-office.jpg" alt="">
+    <div class="in">
+      <div>
+        <p class="tel"><small>ご予約・お問い合わせ</small>03-3427-7711</p>
+        <p class="hours">ランディックス 桜新町本店 ／ 受付 9:30〜18:30 ／ 定休日：火曜日・水曜日 ／ https://landix.jp/</p>
+        <p class="corp">株式会社ランディックス 桜新町本店　〒154-0014 東京都世田谷区新町3-22-2　東京都知事免許(5)第81306号　取引態様：媒介<br>(公社)全日本不動産協会会員／(公財)東日本不動産流通機構会員／(一社)不動産流通経営協会(FRK)／(公社)首都圏不動産公正取引協議会加盟</p>
+      </div>
+      <img class="logo" src="img/logo-landix-white.png" alt="Landix">
+    </div>
+  </div>
+</section>
+</body>
+</html>

@@ -5,7 +5,7 @@
 set -e
 cd "$(dirname "$0")"
 python3 make_january.py
-for name in flyer flyer_january; do
+for name in flyer flyer_january flyer_january_1page; do
 node -e "
 const { chromium } = require('playwright');
 (async () => {
