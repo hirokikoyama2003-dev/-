@@ -32,10 +32,12 @@ s = sub(r'<div class="days">.*?</div>', f'<div class="days">{chips}</div>', s, r
 s = sub('<img src="img/qr-mail.svg" alt="内覧会予約メールQR">',
         '<img src="img/qr-mail-january.svg" alt="内覧会予約メールQR">', s)
 s = sub(r'<p class="lead">12/17.*?</p>',
-        '<p class="lead">1/9（土）〜18（月）※12・13日を除く　各日4組限定・ご予約優先。日程外のご見学、売却・査定のご相談も承ります。</p>',
+        '<p class="lead">1/9（土）〜18（月）※12・13日を除く　各日6組限定・ご予約優先。日程外のご見学、売却・査定のご相談も承ります。</p>',
         s, regex=True)
 s = sub('<img src="img/qr-mail.svg" alt="メール問い合わせQR">',
         '<img src="img/qr-mail-january.svg" alt="メール問い合わせQR">', s)
+s = sub('<p class="slots"><b>各日4組限定</b>11:00／13:00／15:00／17:00 ・ ご予約優先（空きがあれば当日のご来場も可）</p>',
+        '<p class="slots"><b>各日6組限定</b>10:00／11:00／13:00／14:00／15:00／16:00 ・ ご予約優先（空きがあれば当日も可）</p>', s)
 s = sub("</style>", ".days{grid-template-columns:repeat(8,1fr)}\n</style>", s)
 (here / "flyer_january.html").write_text(s, encoding="utf-8")
 print("wrote flyer_january.html")
