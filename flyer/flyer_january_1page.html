@@ -22,7 +22,7 @@ img{display:block}
 .pad{padding-left:12mm;padding-right:12mm}
 
 /* 1. 写真とキャッチ */
-.hero{position:absolute;left:0;top:0;width:216mm;height:135mm;overflow:hidden}
+.hero{position:absolute;left:0;top:0;width:216mm;height:143mm;overflow:hidden}
 .hero img.ph{width:100%;height:100%;object-fit:cover;object-position:5% 50%}
 .hero::before{content:"";position:absolute;inset:0 0 auto 0;height:52mm;background:linear-gradient(180deg,rgba(14,22,31,.8),rgba(14,22,31,.3) 60%,rgba(14,22,31,0));z-index:1}
 .hero .copy{position:absolute;left:12mm;top:10.5mm;z-index:2;color:#fff}
@@ -37,7 +37,7 @@ img{display:block}
 .cg{position:absolute;right:12mm;bottom:2.5mm;z-index:2;font-size:6pt;color:#fff;background:rgba(0,0,0,.45);padding:.5mm 1.5mm}
 
 /* 2. 価格と要点 */
-.band{position:absolute;left:0;top:135mm;width:216mm;height:24mm;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between}
+.band{position:absolute;left:0;top:143mm;width:216mm;height:24mm;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between}
 .band .loc{font-size:7.4pt;color:var(--gold-l);letter-spacing:.1em}
 .band .loc b{display:block;color:#fff;font-size:10.5pt;font-weight:500;letter-spacing:.1em;margin-bottom:.6mm}
 .band .loc i{font-style:normal;color:#d6dadf;font-size:6.8pt;letter-spacing:.04em}
@@ -53,7 +53,7 @@ img{display:block}
 .spec .s{font-size:5.2pt;color:#c9ced4;margin-top:.5mm}
 
 /* 3. 内覧会の日程 */
-.oh{position:absolute;left:0;top:159mm;width:216mm;height:27mm;background:var(--paper);border-bottom:.4mm solid var(--gold);padding-top:3mm}
+.oh{position:absolute;left:0;top:167mm;width:216mm;height:27mm;background:var(--paper);border-bottom:.4mm solid var(--gold);padding-top:3mm}
 .oh-ttl{font-family:var(--serif);font-weight:600;font-size:12pt;letter-spacing:.1em;color:var(--navy);display:flex;align-items:baseline;gap:2.4mm}
 .oh-ttl small{font-family:var(--sans);font-size:6pt;font-weight:700;letter-spacing:.25em;color:#fff;background:var(--gold);padding:.6mm 1.6mm;transform:translateY(-.5mm)}
 .oh-ttl span{font-family:var(--sans);font-weight:400;font-size:6.8pt;letter-spacing:.05em;color:var(--mute)}
@@ -67,7 +67,7 @@ img{display:block}
 .slots b{display:inline-block;font-family:var(--serif);color:#fff;background:var(--navy);padding:.2mm 1.6mm;margin-bottom:.6mm;font-size:7.4pt}
 
 /* 4. 間取りと写真 */
-.mid{position:absolute;left:12mm;right:12mm;top:188.5mm}
+.mid{position:absolute;left:12mm;right:12mm;top:196.5mm}
 .sec{display:flex;align-items:center;gap:2mm;font-family:var(--serif);font-weight:600;color:var(--navy);font-size:8.6pt;letter-spacing:.1em}
 .sec::before{content:"";width:4mm;height:.4mm;background:var(--gold)}
 .sec small{font-family:var(--sans);font-weight:400;font-size:6pt;color:var(--gold);letter-spacing:.2em}
@@ -76,10 +76,10 @@ img{display:block}
 .mid .row2{display:flex;gap:1.6mm;margin-top:1.4mm}
 .plan{flex:1;border:.25mm solid var(--line);padding:1.2mm 1.2mm .5mm}
 .plan img{width:100%}
-.photos{width:34mm;flex:none;display:grid;grid-template-rows:1fr 1fr;gap:1.4mm}
+.photos{width:60mm;flex:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1.2mm}
 .photos figure{position:relative;overflow:hidden}
 .photos img{width:100%;height:100%;object-fit:cover}
-.photos figcaption{position:absolute;left:0;right:0;bottom:0;padding:4mm 1.6mm 1mm;font-size:5.8pt;color:#fff;background:linear-gradient(180deg,rgba(14,22,31,0),rgba(14,22,31,.8))}
+.photos figcaption{position:absolute;left:0;right:0;bottom:0;padding:3mm 1.4mm .8mm;font-size:5.6pt;color:#fff;background:linear-gradient(180deg,rgba(14,22,31,0),rgba(14,22,31,.8))}
 
 /* 5. 性能・物件概要 */
 .perf{position:absolute;left:12mm;right:12mm;top:250mm;display:flex;align-items:center;gap:2.5mm;font-size:6.2pt;color:var(--navy)}
@@ -143,8 +143,10 @@ img{display:block}
     <div class="row2">
       <div class="plan"><img src="img/floorplan.png" alt="間取り図 B1F・1F・2F"></div>
       <div class="photos">
+        <figure><img src="img/garage.jpg" alt="地下ガレージ" style="object-position:50% 55%"><figcaption>地下ガレージ 2台</figcaption></figure>
+        <figure><img src="img/approach.jpg" alt="玄関アプローチ" style="object-position:50% 65%"><figcaption>玄関アプローチ</figcaption></figure>
         <figure><img src="img/kitchen.jpg" alt="アイランドキッチン"><figcaption>アイランドキッチン</figcaption></figure>
-        <figure><img src="img/terrace.jpg" alt="LDKとテラス"><figcaption>LDKから続くテラス</figcaption></figure>
+        <figure><img src="img/terrace.jpg" alt="LDKとテラス"><figcaption>テラス</figcaption></figure>
       </div>
     </div>
   </div>
