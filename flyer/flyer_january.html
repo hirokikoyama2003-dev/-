@@ -74,10 +74,6 @@ img{display:block}
 .tel .no{font-family:var(--serif);font-size:22pt;font-weight:700;letter-spacing:.04em}
 .co{font-size:7.2pt;color:var(--mute);margin-top:.6mm;letter-spacing:.03em}
 .co b{font-family:var(--serif);font-size:10pt;color:var(--navy);letter-spacing:.12em;margin-right:2mm}
-.qrbox{width:60mm;display:flex;gap:2.5mm;align-items:flex-start}
-.qrbox img{width:24mm;height:24mm;background:#fff;padding:1.8mm;box-sizing:content-box}
-.qrbox p{font-size:6.8pt;line-height:1.55;color:var(--ink);padding-top:1mm}
-.qrbox p b{display:block;font-family:var(--serif);font-size:8.4pt;color:var(--navy);margin-bottom:.8mm}
 .front-note{position:absolute;left:12mm;right:12mm;bottom:8.5mm;font-size:5.6pt;color:var(--mute);letter-spacing:.02em}
 
 
@@ -99,15 +95,12 @@ img{display:block}
 .cta .tel{margin-top:1.4mm;align-items:center}
 .cta .tel .ic{transform:none;font-size:6.6pt}
 .cta .tel .no{font-size:19pt}
-.cta .tel .co{margin:0 0 0 1mm;font-size:6.2pt;line-height:1.5;color:var(--mute)}
-.cta .tel .co{white-space:nowrap}
-.cta .tel .co .corow{display:flex;align-items:flex-end;gap:1.6mm;margin-bottom:.8mm}
-.cta .tel .co .cologo{display:block;height:4.4mm;width:auto}
-.cta .tel .co .corow b{font-family:var(--serif);font-size:8pt;color:var(--navy);letter-spacing:.08em;line-height:1}
-.qrbox{width:52mm!important;flex-direction:column;align-items:center;text-align:center;gap:1.2mm!important}
-.qrbox img{width:23mm!important;height:23mm!important}
-.qrbox p{padding-top:0!important;font-size:6.2pt!important;line-height:1.45!important}
-.qrbox p b{display:inline!important;margin-right:1mm}
+
+.cta .tel .no{font-size:21pt;line-height:1.15}
+.shop{width:50mm;flex:none;border-left:.3mm solid var(--line);padding:1.5mm 0 0 6mm;align-self:flex-start;margin-top:1mm}
+.shop img{width:36mm;height:auto;display:block}
+.shop p{font-size:7pt;line-height:1.6;color:var(--mute);margin-top:2mm}
+.shop p b{display:block;font-family:var(--serif);font-size:10.5pt;color:var(--navy);letter-spacing:.12em;margin-bottom:.6mm}
 
 /* ---------- 裏面 ---------- */
 .b-head{position:absolute;left:0;top:0;width:216mm;height:24mm;background:var(--navy);color:#fff;padding:7.5mm 12mm 0}
@@ -173,10 +166,6 @@ img{display:block}
 .contact .corp{font-size:5.7pt;line-height:1.55;color:#c3c8ce;margin-top:2mm}
 .contact .corp b{display:block;font-size:7.4pt;color:#fff;letter-spacing:.05em;margin-bottom:.3mm}
 .contact .r{width:34mm;flex:none;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:2mm 0 9mm}
-.contact .q{display:flex;flex-direction:column;align-items:center;text-align:center;width:30mm}
-.contact .q img{width:20mm;height:20mm;background:#fff;padding:1.6mm;box-sizing:content-box}
-.contact .q p{font-size:5.8pt;line-height:1.5;color:#d9dde1;margin-top:1.4mm}
-.contact .q p b{display:block;font-family:var(--serif);font-size:7.2pt;color:#fff}
 .contact .logo{width:30mm;height:auto}
 .days{grid-template-columns:repeat(8,1fr)}
 </style>
@@ -224,11 +213,11 @@ img{display:block}
       <p class="oh-ttl"><small>OPEN HOUSE</small>完成内覧会 開催<span>会場：深沢6丁目 現地</span></p>
       <div class="days"><span class="d we"><b>1/9</b>土</span><span class="d we"><b>1/10</b>日</span><span class="d we"><b>1/11</b>祝</span><span class="d"><b>1/14</b>木</span><span class="d"><b>1/15</b>金</span><span class="d we"><b>1/16</b>土</span><span class="d we"><b>1/17</b>日</span><span class="d"><b>1/18</b>月</span></div>
       <p class="slots"><b>各日6組限定</b>10:00／11:00／13:00／14:00／15:00／16:00 ・ ご予約優先（空きがあれば当日も可）</p>
-      <div class="tel"><span class="ic">ご予約</span><span class="no">03-3427-7711</span><span class="co"><span class="corow"><img class="cologo" src="img/logo-landix-navy.png" alt="Landix ランディックス"><b>桜新町本店</b></span>取引態様：媒介 ／ 受付 9:30〜18:30（火・水曜定休）</span></div>
+      <div class="tel"><span class="ic">ご予約</span><span class="no">03-3427-7711</span></div>
     </div>
-    <div class="qrbox">
-      <img src="img/qr-mail-january.svg" alt="内覧会予約メールQR">
-      <p><b>メールで予約</b>件名入りで開きます</p>
+    <div class="shop">
+      <img src="img/logo-landix-navy.png" alt="Landix ランディックス">
+      <p><b>桜新町本店</b>受付 9:30〜18:30<br>定休日 火曜日・水曜日<br>取引態様：媒介</p>
     </div>
   </div>
 </section>
@@ -326,7 +315,7 @@ img{display:block}
         </div>
       </div>
       <div class="r">
-        <div class="q"><img src="img/qr-mail-january.svg" alt="メール問い合わせQR"><p><b>メールで予約</b>ご希望の日時をお書き添えください。</p></div>
+        <div></div>
         <img class="logo" src="img/logo-landix-white.png" alt="Landix">
       </div>
     </div>
