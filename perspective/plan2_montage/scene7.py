@@ -734,7 +734,8 @@ me = bpy.data.meshes.new('pole'); bm = bmesh.new()
 bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=0.19, radius2=0.12, depth=13.0)
 bmesh.ops.translate(bm, verts=bm.verts, vec=(-0.26, 7.32, 6.5)); bm.to_mesh(me); bm.free()
 po = link(bpy.data.objects.new('pole_h', me)); po.data.materials.append(hm); holdout(po)
-holdout(box('swall_h', 0.25, 19.44, -0.16, 0.0, -0.05, 0.80, hm))
+SWX0 = float(sys.argv[sys.argv.index('--swx0') + 1]) if '--swx0' in sys.argv else 0.25   # 既存南側擁壁の道路側端（道路後退で切り詰め）
+holdout(box('swall_h', SWX0, 19.44, -0.16, 0.0, -0.05, 0.80, hm))
 holdout(box('nbtree_h', 18.5, 23.0, -3.0, -0.3, 0.0, 4.5, hm))
 
 # ---------------------------------------------------------------- 環境光: ブルーアワー（日没後20分ほど）
@@ -791,6 +792,12 @@ sc.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; sc.render.image_setti
 sc.render.image_settings.color_depth = '32'
 sc.render.image_settings.exr_codec = 'ZIP'
 sc.render.filepath = OUT
+if '--border' in sys.argv:   # 部分再レンダー（画素で u0 v0 u1 v1、出力は全体サイズのまま）
+    i = sys.argv.index('--border'); u0, v0, u1, v1 = [float(x) for x in sys.argv[i + 1:i + 5]]
+    Wr, Hr = sc.render.resolution_x, sc.render.resolution_y
+    sc.render.use_border = True; sc.render.use_crop_to_border = False
+    sc.render.border_min_x, sc.render.border_max_x = u0 / Wr, u1 / Wr
+    sc.render.border_min_y, sc.render.border_max_y = 1 - v1 / Hr, 1 - v0 / Hr
 if '--clay' in sys.argv:
     vl.material_override = mat('clay', (0.8, 0.8, 0.8), 0.9)
 import time; t0 = time.time()
