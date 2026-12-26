@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>新町3丁目 一括／分割 チラシ（深沢6丁目 裏面）</title>
 <style>
-:root{--navy:#16212c;--gold:#b8995f;--gold2:#d8c39a;--cream:#f7f4ee;--b:0mm;--L:96mm}
+:root{--red:#e73c17;--navy:#16212c;--gold:#b8995f;--gold2:#d8c39a;--cream:#f7f4ee;--b:0mm;--L:96mm}
 *{box-sizing:border-box;margin:0;padding:0}
 @page{size:210mm 297mm;margin:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -13,22 +13,24 @@ body{font-family:"Noto Sans CJK JP";font-size:7pt;line-height:1.45;color:#1f2a35
 /* 見出し帯 */
 header{position:absolute;left:0;top:0;width:210mm;height:36mm;color:#fff;box-shadow:none}
 .bleed-top{position:absolute;left:-4mm;top:-4mm;width:218mm;height:40mm;background:var(--navy)}
+.mark{position:absolute;left:0;top:0;width:210mm;height:36mm;fill:var(--red);overflow:visible}
 .eyebrow{position:absolute;left:9mm;top:5.2mm;font-size:7.5pt;letter-spacing:.17em;font-weight:500}
 .eyebrow b{color:var(--gold2);font-weight:500}
 h1{font-feature-settings:"palt" 0;position:absolute;left:9mm;top:10.4mm;font-family:"Noto Serif CJK JP";font-weight:600;font-size:21.5pt;line-height:1.4;letter-spacing:.02em;white-space:nowrap}
-.access{position:absolute;right:9mm;top:6mm;width:47mm;height:24mm;border-left:.25mm solid var(--gold);padding-left:5mm}
-.access .t{font-family:"Noto Serif CJK JP";font-weight:600;font-size:12pt;letter-spacing:.05em;line-height:1.3;white-space:nowrap}
-.access .s{font-size:7.5pt;margin-top:1mm;white-space:nowrap}
-.access .w{font-family:"Noto Serif CJK JP";font-weight:600;color:var(--gold2);font-size:11pt;line-height:1;margin-top:1.2mm;white-space:nowrap}
+.access{position:absolute;left:154.6mm;top:5mm;width:46.4mm;height:22mm}
+.access .t{font-family:"Noto Serif CJK JP";font-weight:600;font-size:13pt;letter-spacing:.05em;line-height:1.3;white-space:nowrap}
+.access .s{font-size:7.8pt;margin-top:.5mm;white-space:nowrap}
+.access .w{font-family:"Noto Serif CJK JP";font-weight:600;color:var(--gold2);font-size:11pt;line-height:1;margin-top:.6mm;white-space:nowrap}
 .access .w em{font-style:normal;font-size:25pt;line-height:1;margin:0 .8mm}
 /* パネル（上下同寸） */
 .panel{position:absolute;left:0;width:210mm;height:99mm;background:#fff}
 .photo{position:absolute;left:-4mm;top:0;width:calc(var(--L) + 4mm);height:67mm;overflow:hidden;background:#333}
 .photo img{position:absolute;left:4mm;top:0;width:var(--L);height:67mm;object-fit:cover}
 .photo img.ext{left:calc(4mm - var(--L));transform:scaleX(-1)}
-.tag{position:absolute;left:-4mm;top:0;width:24.6mm;height:21.5mm;padding-left:4mm;z-index:2;color:#fff;background:var(--navy);border-bottom:.5mm solid var(--gold)}
-.tag i{position:absolute;left:13mm;top:2.4mm;font-style:normal;color:var(--gold2);font-weight:700;font-size:7pt;letter-spacing:.1em;line-height:1;white-space:nowrap}
-.tag strong{position:absolute;left:14.4mm;top:6mm;writing-mode:vertical-rl;font-family:"Noto Serif CJK JP";font-weight:600;font-size:18pt;letter-spacing:.1em;line-height:1}
+.tag{position:absolute;left:-4mm;top:0;width:24.6mm;height:21.5mm;z-index:2;color:#fff;background:var(--navy)}
+.tag::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1.1mm;background:var(--red)}
+.tag i{position:absolute;left:13mm;top:2.5mm;font-style:normal;color:#fff;font-weight:700;font-size:7.2pt;letter-spacing:.09em;line-height:1;white-space:nowrap}
+.tag strong{position:absolute;left:14.6mm;top:5.7mm;writing-mode:vertical-rl;font-family:"Noto Serif CJK JP";font-weight:600;font-size:17pt;letter-spacing:.1em;line-height:1}
 .cap{position:absolute;right:calc(210mm - var(--L));top:62.6mm;z-index:2;background:rgba(10,16,24,.62);color:#fff;font-size:7pt;line-height:1.3;padding:.5mm 2mm}
 .deal{position:absolute;left:0;top:67mm;width:var(--L);height:32mm;color:#fff}
 .deal .bg{position:absolute;left:-4mm;top:0;width:calc(var(--L) + 4mm);height:32mm;background:var(--navy)}
@@ -47,35 +49,37 @@ h1{font-feature-settings:"palt" 0;position:absolute;left:9mm;top:10.4mm;font-fam
 /* 右：プラン */
 .plan{position:absolute;left:101mm;top:5mm;width:100mm;height:92mm}
 .lead{font-feature-settings:"palt" 0;font-family:"Noto Serif CJK JP";font-weight:600;font-size:14pt;letter-spacing:.03em;line-height:1.3;color:var(--navy);white-space:nowrap}
-.lead span{color:#9a7b40}
+.lead span{color:var(--red)}
 .sub{font-size:7.6pt;line-height:1.5;margin-top:.8mm;color:#33404c}
-.pill{position:absolute;right:0;top:.9mm;border:.25mm solid var(--gold);color:#8a6c35;font-weight:700;font-size:7.4pt;padding:.5mm 2.2mm;line-height:1.35}
+.pill{position:absolute;right:0;top:.9mm;border:.25mm solid var(--red);color:var(--red);font-weight:700;font-size:7.4pt;padding:.5mm 2.2mm;line-height:1.35}
 .floors{position:absolute;left:0;top:17.6mm;width:100mm;height:74.4mm}
 .fl{position:absolute}
-.fl b{font-family:"Noto Serif CJK JP";font-weight:700;font-size:10pt;color:#9a7b40;line-height:1;display:block}
+.fl b{font-family:"Noto Serif CJK JP";font-weight:700;font-size:10pt;color:var(--navy);line-height:1;display:flex;align-items:center;gap:1.5mm}
+.fl b::before{content:"";width:1.7mm;height:1.7mm;background:var(--red)}
 .fl strong{display:block;font-size:7.8pt;font-weight:700;line-height:1.35;color:var(--navy);margin-top:.9mm}
 .fl p{font-size:7pt;line-height:1.42;margin-top:.5mm;color:#3c4853}
 .floors img{position:absolute;display:block}
-.or{position:absolute;left:calc(var(--L) - 6mm);top:129mm;width:12mm;height:12mm;border-radius:50%;background:#fff;border:.35mm solid var(--gold);z-index:5;font-family:"Noto Serif CJK JP";font-weight:700;font-size:7.6pt;color:#8a6c35;display:flex;align-items:center;justify-content:center}
-.rule{position:absolute;left:var(--L);width:calc(210mm - var(--L) + 4mm);height:.3mm;background:var(--gold)}
+.or{position:absolute;left:calc(var(--L) - 6mm);top:129mm;width:12mm;height:12mm;border-radius:50%;background:#fff;z-index:5;font-family:"Noto Serif CJK JP";font-weight:700;font-size:7.8pt;color:var(--navy);display:flex;align-items:center;justify-content:center}
+.rule{position:absolute;left:var(--L);width:calc(210mm - var(--L) + 4mm);height:.2mm;background:#cfd3d6}
 /* 概要 */
 .info{position:absolute;left:0;top:234mm;width:210mm;height:38mm}
-.info .bg{position:absolute;left:-4mm;top:0;width:218mm;height:38mm;background:var(--cream);border-top:.3mm solid var(--gold)}
+.info .bg{position:absolute;left:-4mm;top:0;width:218mm;height:38mm;background:var(--cream)}
 .tbl{position:absolute;left:9mm;top:2.6mm;width:192mm;display:grid;grid-template-columns:repeat(3,1fr);column-gap:5mm}
 .tbl div{display:flex;height:3.85mm;line-height:3.85mm;border-bottom:.15mm dotted #b3a88f;white-space:nowrap;font-size:7pt}
 .tbl span{width:18mm;color:#6a727a;flex:none}
-.tbl .h span{color:#8a6c35;font-weight:700}
+.tbl .h span{color:var(--navy);font-weight:700}
 .note{position:absolute;left:9mm;top:27.6mm;width:192mm;font-size:7pt;line-height:1.4;color:#55606a;text-align:justify}
 /* 会社帯 */
 footer{position:absolute;left:0;top:272mm;width:210mm;height:25mm;color:#fff}
 footer .bg{position:absolute;left:-4mm;top:0;width:218mm;height:29mm;background:linear-gradient(rgba(16,20,25,.84),rgba(16,20,25,.84)),url(img/footer.jpg) center 62%/cover}
 .tel{position:absolute;left:9mm;top:1.7mm;white-space:nowrap;font-family:"Noto Serif CJK JP"}
-.tel span{color:#e09a68;font-size:8pt;font-weight:600;letter-spacing:.14em;margin-right:2mm}
+.tel span{color:#fff;font-size:8pt;font-weight:600;letter-spacing:.12em;margin-right:2.4mm}
+.tel span::before{content:"";display:inline-block;width:1.7mm;height:1.7mm;background:var(--red);margin-right:1.4mm}
 .tel b{font-weight:600;font-size:22pt;line-height:1;letter-spacing:.02em}
 .co{position:absolute;left:9mm;top:10.4mm;font-size:7pt;line-height:1.5;white-space:nowrap;letter-spacing:-.012em}
 .co b{font-weight:400;font-size:7.8pt}
 .yt{position:absolute;right:30.5mm;top:3mm;text-align:right}
-.yt img{width:26mm;display:block;margin-left:auto}
+.yt img{width:28mm;display:block;margin-left:auto}
 .yt p{font-size:7pt;line-height:1.4;margin-top:1.3mm}
 .yt p b{font-size:7.8pt}
 .qr{position:absolute;right:9mm;top:2.6mm;width:19mm;height:19mm;background:#fff}
@@ -83,6 +87,7 @@ footer .bg{position:absolute;left:-4mm;top:0;width:218mm;height:29mm;background:
 </style></head><body><div class="page"><div class="sheet">
 
 <header><div class="bleed-top"></div>
+ <svg class="mark" viewBox="0 0 210 36"><path d="M146.258 -4H150.371V27.493H214V30.951H150.371V27.493H146.258Z"/><rect x="144.2" y="29.479" width="4.115" height="3.921"/></svg>
  <div class="eyebrow"><b>SETAGAYA</b> SHINMACHI 3-CHOME <b>&nbsp;|&nbsp; LAND FOR SALE</b></div>
  <h1>新町3丁目の高台を、<br>ひとつの邸宅で。ふたつの住まいで。</h1>
  <div class="access"><div class="t">世田谷区新町3丁目</div><div class="s">東急田園都市線「桜新町」駅</div><div class="w">徒歩<em>6</em>分</div></div>
@@ -164,7 +169,7 @@ footer .bg{position:absolute;left:-4mm;top:0;width:218mm;height:29mm;background:
 <footer><div class="bg"></div>
  <div class="tel"><span>お問い合わせ</span><b>03-3427-7711</b></div>
  <div class="co"><b>ランディックス 桜新町本店 ／ 受付 9:30〜18:30 ／ 定休日：火曜日・水曜日 ／ https://landix.jp/</b><br>株式会社ランディックス 桜新町本店　〒154-0014 東京都世田谷区新町3-22-2　東京都知事免許(5)第81306号　取引態様：媒介<br>(公社)全日本不動産協会会員／(公財)東日本不動産流通機構会員／(一社)不動産流通経営協会(FRK)／(公社)首都圏不動産公正取引協議会加盟</div>
- <div class="yt"><img src="img/logo.png"><p><b>会社紹介ムービー</b><br>YouTubeで公開中</p></div>
+ <div class="yt"><img src="img/logo.svg"><p><b>会社紹介ムービー</b><br>YouTubeで公開中</p></div>
  <div class="qr"><img src="img/qr.svg"></div>
 </footer>
 </div></div></body></html>
