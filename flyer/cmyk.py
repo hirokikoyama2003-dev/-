@@ -2,7 +2,7 @@
 """塗り足し付きRGB版下PDF → 印刷入稿用CMYK PDF
 
 使い方:  python3 cmyk.py 表裏まとめ.pdf 入力1.pdf=単体1.pdf 入力2.pdf=単体2.pdf
-準備  :  apt-get install icc-profiles poppler-utils / pip install pikepdf pillow numpy scikit-image fonttools
+準備  :  apt-get install icc-profiles poppler-utils / pip install pikepdf pillow numpy scikit-image
 基準色:  Japan Color 2011 Coated（コート紙・枚葉オフセット）
 
 やっていること
@@ -12,13 +12,12 @@
  - 間取り図は無彩色の線と文字をK1色に、色面だけCMYに
  - 文字はすべてアウトライン化。透明効果・RGBは残さない
 """
-import datetime, io, os, re, subprocess, sys, tempfile, zlib
+import datetime, io, os, subprocess, sys, tempfile, zlib
 import numpy as np, pikepdf
 from pikepdf import Name, Array, Dictionary
 from PIL import Image, ImageCms
 
 ICC = os.environ.get('CMYK_ICC', '/usr/share/color/icc/JapanColor2011Coated.icc')
-HERE = os.path.dirname(os.path.abspath(__file__))
 DPI, TAC, MM = 350, 292, 72 / 25.4
 W, H = 216 * MM, 303 * MM
 
@@ -183,15 +182,14 @@ class Page:
             return Image.open(d + '/b.png').convert('RGB').copy()
 
     def regions(self):
-        """画像の種類（写真・間取り図・ロゴ）と、写真に統合する半透明を決める"""
+        """画像の種類（写真・間取り図）と、写真に統合する半透明を決める"""
         self.skip, self.place = set(), {}
         photos = []
         for im in self.images:
             o = im['o']
-            if '/SMask' in o: im['kind'] = 'logo'
-            else:
-                a = np.array(pikepdf.PdfImage(o).as_pil_image().convert('RGB').resize((200, 200))).astype(int)
-                im['kind'] = 'plan' if np.median(a.max(2)) > 225 else 'photo'    # 図面は明るい
+            assert '/SMask' not in o, '透過画像はベクターか写真に置き換えてから変換する'
+            a = np.array(pikepdf.PdfImage(o).as_pil_image().convert('RGB').resize((200, 200))).astype(int)
+            im['kind'] = 'plan' if np.median(a.max(2)) > 225 else 'photo'    # 図面は明るい
             if im['kind'] != 'photo': continue
             photos.append(im)
         for i in self.alpha:
@@ -236,20 +234,6 @@ def path_ops(segs, M):
         o.append(' '.join(num(v) for q in p for v in q[:2]) + ' ' + op)
     if o and o[-1] != 'f': o.append('f')
     return ' '.join(x for j, x in enumerate(o))
-
-
-def logo_ops():
-    """公式ロゴ（ベクター）を 1×1 の枠に合わせる"""
-    from fontTools.svgLib.path import parse_path
-    from fontTools.pens.recordingPen import RecordingPen
-    s = open(HERE + '/shinmachi3/img/logo.svg').read()
-    vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', s)[1].split()]
-    pen = RecordingPen(); parse_path(re.search(r' d="([^"]+)"', s)[1], pen)
-    o = []
-    for op, a in pen.value:
-        t = ' '.join('%s %s' % (num(x), num(y)) for x, y in a)
-        o.append({'moveTo': t + ' m', 'lineTo': t + ' l', 'curveTo': t + ' c'}.get(op, 'h'))
-    return 'q %.8f 0 0 %.8f 0 1 cm 0 0 0 0 k %s f Q' % (1 / vb[2], -1 / vb[3], '\n'.join(o))
 
 
 def add_image(pdf, a, jpeg):
@@ -337,7 +321,6 @@ def convert(path, pdf):
             p = next(p for p in P.images if p['i'] == i)
             if i in P.skip: continue
             if p['kind'] == 'plan': out.append(done[p['name']] + ' Do')
-            elif p['kind'] == 'logo': out.append(logo_ops())
             else:                                            # ページ座標で置く
                 inv = np.linalg.inv(ctm)
                 out.append('q %s cm %s Q' % (' '.join('%.8f' % v for v in (inv[0, 0], inv[0, 1], inv[1, 0], inv[1, 1], inv[2, 0], inv[2, 1])), P.place[i]))
