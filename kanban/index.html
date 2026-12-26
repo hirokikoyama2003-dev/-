@@ -19,13 +19,14 @@
 <link rel="stylesheet" href="../flyer/node_modules/@fontsource/noto-serif-jp/700.css">
 <style>
   :root {
-    --navy: #16212c;
-    --ink: #1d242b;
-    --sub: #59626b;
-    --line: #d6d2c9;
-    --cream: #f7f4ee;
-    --gold: #b8995f;
-    --gold-ink: #8a6f3c;
+    /* 現地の色に合わせて調整：外壁・軒下のチャコール、シャッターの木目、玄関袖壁のラスト */
+    --navy: #2a2d33;
+    --ink: #24272c;
+    --sub: #5f636b;
+    --line: #d4d0c9;
+    --cream: #f5efe6;
+    --gold: #b5733a;
+    --gold-ink: #8a4e26;
     --serif: "Noto Serif JP", serif;
     --sans: "Noto Sans JP", sans-serif;
   }
@@ -47,20 +48,27 @@
   .hero h1 { margin-top: 2.6mm; font-family: var(--serif); font-weight: 600; font-size: 40pt; line-height: 1.32; letter-spacing: .1em; }
   .hero img { position: absolute; right: 9mm; bottom: 7mm; height: 10mm; }
 
-  .ph { position: absolute; left: 0; width: 274mm; overflow: hidden; background: var(--cream); }
+  .ph { position: absolute; left: 0; width: 135mm; overflow: hidden; background: var(--cream); }
   .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .ph .cap {
-    position: absolute; left: 0; bottom: 0; background: rgba(22,33,44,.82); color: #fff; padding: 2mm 6mm 2.2mm; line-height: 1.3;
+    position: absolute; left: 0; bottom: 0; background: rgba(42,45,51,.85); color: #fff; padding: 2mm 6mm 2.2mm; line-height: 1.3;
   }
-  .ph .cap b { display: block; font-family: var(--serif); font-size: 24pt; font-weight: 700; letter-spacing: .08em; }
-  .ph .cap span { font-size: 13pt; font-weight: 500; letter-spacing: .04em; }
+  .ph .cap b { display: block; font-family: var(--serif); font-size: 21pt; font-weight: 700; letter-spacing: .08em; }
+  .ph .cap span { font-size: 11.5pt; font-weight: 500; letter-spacing: .04em; }
   .ph .en { position: absolute; left: 6mm; top: 4mm; font-family: var(--serif); font-size: 14pt; font-weight: 600; letter-spacing: .3em; color: #fff; text-shadow: 0 0 2mm rgba(0,0,0,.55); }
-  .ldk { top: 66mm; height: 150mm; }
+  .ldk { top: 66mm; height: 148mm; }
   .ldk img { object-position: 50% 58%; }
-  .garage { top: 220mm; height: 98mm; }
+  .garage { left: 139mm; top: 66mm; height: 148mm; }
   .garage img { object-position: 50% 62%; }
 
-  .outline { position: absolute; left: 0; top: 323mm; width: 274mm; }
+  .plan { position: absolute; left: 0; top: 219mm; width: 274mm; }
+  .plan .hd { display: flex; align-items: center; gap: 3mm; border-bottom: .5mm solid var(--navy); padding-bottom: 1.2mm; margin-bottom: 1.6mm; }
+  .plan .hd b { font-family: var(--serif); font-size: 17pt; font-weight: 700; letter-spacing: .08em; }
+  .plan .hd small { font-family: var(--serif); font-size: 10pt; letter-spacing: .2em; color: var(--gold-ink); }
+  .plan .hd span { margin-left: auto; display: flex; gap: 2mm; }
+  .plan .hd span i { font-style: normal; font-size: 10.5pt; font-weight: 700; border: .35mm solid var(--navy); padding: .3mm 2mm; }
+  .plan img { width: 274mm; height: 92.2mm; display: block; }
+  .outline { position: absolute; left: 0; top: 326mm; width: 274mm; }
   .outline table { width: 100%; border-collapse: collapse; font-size: 11.4pt; line-height: 1.4; }
   .outline th, .outline td { text-align: left; vertical-align: top; padding: .45mm 1.6mm; border-bottom: .25mm solid var(--line); }
   .outline tr:first-child th, .outline tr:first-child td { border-top: .5mm solid var(--navy); }
@@ -140,6 +148,10 @@
    <img src="img/garage.jpg" alt="地下ガレージ">
    <div class="cap"><b>地下ガレージ 2台</b><span>RC造の地下に2台分の駐車スペース（約41㎡）</span></div>
   </figure>
+  <div class="plan">
+   <div class="hd"><b>間取り</b><small>B1F・1F・2F</small><span><i>LDK 約29.0帖</i><i>主寝室 約14.0帖＋WIC</i><i>地下ガレージ 2台</i></span></div>
+   <img src="img/plan-wide.png" alt="間取り図（B1F・1F・2F）">
+  </div>
   <div class="outline">
    <table>
     <tr><th>販売価格</th><td class="num"><b>3億800万円</b>　（取引態様：媒介）</td></tr>
@@ -178,7 +190,7 @@
    <div class="l1">見学のご予約・お問い合わせ <span>（ランディックス 桜新町本店）</span></div>
    <div class="who">担当 <b>加山・齊藤・石川・安斎・古山</b></div>
    <div class="no">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#b8995f"/><path fill="#16212c" d="M9.1 6.3l1.6 2.6c.3.5.2 1.1-.2 1.5l-.9.8c.6 1.4 1.8 2.6 3.2 3.2l.8-.9c.4-.4 1-.5 1.5-.2l2.6 1.6c.5.3.7.9.4 1.4l-.8 1.4c-.4.7-1.2 1-2 .8-3.7-1-6.6-3.9-7.6-7.6-.2-.8.1-1.6.8-2l1.4-.8c.5-.3 1.1-.1 1.4.4z"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#b5733a"/><path fill="#2a2d33" d="M9.1 6.3l1.6 2.6c.3.5.2 1.1-.2 1.5l-.9.8c.6 1.4 1.8 2.6 3.2 3.2l.8-.9c.4-.4 1-.5 1.5-.2l2.6 1.6c.5.3.7.9.4 1.4l-.8 1.4c-.4.7-1.2 1-2 .8-3.7-1-6.6-3.9-7.6-7.6-.2-.8.1-1.6.8-2l1.4-.8c.5-.3 1.1-.1 1.4.4z"/></svg>
     <b class="num">03-3427-7711</b>
    </div>
    <div class="hrs">受付時間 9:30〜18:30 ／ 定休日：火曜日・水曜日</div>
@@ -191,10 +203,10 @@
 
   <div class="flow">
    <div><b>1</b>お電話またはQRで<br>ご予約</div>
-   <div><b>2</b>日程確定<br>最短10分で伺います</div>
+   <div><b>2</b>日程確定<br>お電話なら最短10分</div>
    <div><b>3</b>ご希望の日時に<br>この家をご案内</div>
   </div>
-  <p class="note10">※「最短10分」は受付時間内で、担当の状況によります。ご希望の日時でのご予約も承ります。</p>
+  <p class="note10">※「最短10分」はお電話でご連絡いただいた場合で、受付時間内・担当の状況によります。QRからはご希望の日時でご予約いただけます。</p>
 
   <div class="company">
    <b>株式会社ランディックス 桜新町本店</b>　〒154-0014 東京都世田谷区新町3-22-2　TEL 03-3427-7711<br>

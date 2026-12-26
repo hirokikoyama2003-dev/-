@@ -1,6 +1,7 @@
 """現地看板（A3×2枚 → 横長A2相当）の素材を準備する。
 
-- 写真: LDK（元画像のまま、カラー）
+- 写真: LDK（元画像のまま、カラー）。地下ガレージ写真は配布中チラシPDFから取り出して img/garage.jpg に置く
+- 間取り図: B1F・1F・2F を横一列に組み直す
 - ロゴ: ブランドカラー版（shiryo/scripts/prep.py と同じ作り方）
 - QRコード: 自社ポータルの物件ページ（現地看板経由と分かるパラメータ付き）
 
@@ -24,8 +25,28 @@ PORTAL_URL = ("https://portal-landix.jp/house/fukasawa6-1218"
               "?utm_source=signboard&utm_medium=offline&utm_campaign=fukasawa6-1218")
 
 
+def plan_wide():
+    """間取り図（縦並び）を B1F・1F・2F の横一列に組み直す（看板の横長スペース用）。"""
+    src = Image.open(FLYER_SRC / "floorplan.jpg").convert("RGB")
+    b1 = src.crop((10, 555, 365, 1098))
+    f1 = src.crop((380, 555, 985, 1098))
+    f2 = src.crop((380, 10, 985, 553))
+    compass = src.crop((120, 300, 215, 410))
+    gap = 24
+    w = b1.width + f1.width + f2.width + gap * 2
+    h = max(b1.height, f1.height, f2.height)
+    out = Image.new("RGB", (w, h), "white")
+    x = 0
+    for im in (b1, f1, f2):
+        out.paste(im, (x, h - im.height))
+        x += im.width + gap
+    out.paste(compass, (b1.width - compass.width - 4, 6))
+    out.save(OUT / "plan-wide.png", optimize=True)
+
+
 def main():
     shutil.copy(FLYER_SRC / "kv-poster.jpg", OUT / "ldk.jpg")
+    plan_wide()
 
     w = Image.open(FLYER_SRC / "logo-white.png").convert("RGBA")
     logo = Image.new("RGBA", w.size, BRAND + (0,))
