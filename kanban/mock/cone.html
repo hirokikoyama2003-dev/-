@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>カラーコーン取り付けイメージ</title>
+<link rel="stylesheet" href="../../flyer/node_modules/@fontsource/noto-sans-jp/500.css">
+<link rel="stylesheet" href="../../flyer/node_modules/@fontsource/noto-sans-jp/700.css">
+<link rel="stylesheet" href="../../flyer/node_modules/@fontsource/noto-sans-jp/900.css">
+<style>
+  html, body { margin: 0; background: #fff; font-family: "Noto Sans JP", sans-serif; color: #24272c; }
+  .wrap { width: 1600px; padding: 26px 30px 20px; box-sizing: border-box; }
+  h1 { font-size: 30px; font-weight: 900; margin: 0 0 4px; }
+  .sub { font-size: 16px; color: #5f636b; margin: 0 0 10px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: "Noto Sans JP", sans-serif; }
+  .lb { font-size: 30px; font-weight: 700; fill: #24272c; }
+  .sm { font-size: 24px; font-weight: 500; fill: #5f636b; }
+  .num { font-size: 28px; font-weight: 900; fill: #fff; }
+  body.scene-only { background: transparent; }
+  body.scene-only .wrap { padding: 0; width: auto; }
+  body.scene-only h1, body.scene-only .sub, body.scene-only .ann, body.scene-only .gnd { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>カラーコーンへの取り付けイメージ</h1>
+ <p class="sub">コーン2本＋コーンバーに、プラダンで裏打ちした看板（59.4×42cm）を結束バンドで固定。足元には重り。</p>
+ <svg id="scene" viewBox="-360 -130 2160 1010" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <pattern id="stripe" width="60" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+    <rect width="60" height="40" fill="#f6c400"/><rect width="30" height="40" fill="#1f1f1f"/>
+   </pattern>
+   <linearGradient id="coneShade" x1="0" x2="1">
+    <stop offset="0" stop-color="#d9531b"/><stop offset=".45" stop-color="#f7742d"/><stop offset="1" stop-color="#c84714"/>
+   </linearGradient>
+   <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="6" dy="8" stdDeviation="8" flood-opacity=".28"/></filter>
+   <g id="cone">
+    <!-- base -->
+    <rect x="-190" y="700" width="380" height="50" rx="6" fill="#e2581d"/>
+    <!-- weight (cone bed) -->
+    <rect x="-205" y="722" width="410" height="38" rx="10" fill="#26272b"/>
+    <!-- body -->
+    <polygon points="-150,705 150,705 30,60 -30,60" fill="url(#coneShade)"/>
+    <!-- reflective bands -->
+    <polygon points="-96,415 96,415 81,335 -81,335" fill="#f4f4f2"/>
+    <polygon points="-70,275 70,275 59,215 -59,215" fill="#f4f4f2"/>
+    <ellipse cx="0" cy="60" rx="30" ry="8" fill="#b83f11"/>
+   </g>
+  </defs>
+
+  <!-- ground -->
+  <g class="gnd"><rect x="-360" y="760" width="2160" height="120" fill="#e9eaeb"/>
+  <line x1="-360" y1="760" x2="1800" y2="760" stroke="#b9bcc0" stroke-width="3"/></g>
+
+  <!-- cones -->
+  <use href="#cone" x="260" y="0"/>
+  <use href="#cone" x="1060" y="0"/>
+
+  <!-- bar -->
+  <rect x="225" y="52" width="870" height="30" rx="15" fill="url(#stripe)" stroke="#1f1f1f" stroke-width="2"/>
+
+  <!-- sign on corrugated plastic board -->
+  <g filter="url(#sh)">
+   <rect x="357" y="86" width="606" height="432" rx="4" fill="#ffffff" stroke="#c9ccd0" stroke-width="3"/>
+   <image href="sign.png" x="363" y="92" width="594" height="420" preserveAspectRatio="none"/>
+  </g>
+  <!-- grommets + ties -->
+  <g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round">
+   <path d="M 372 100 C 360 60, 380 40, 392 70"/>
+   <path d="M 948 100 C 960 60, 940 40, 928 70"/>
+   <path d="M 372 506 C 352 500, 352 470, 372 470"/>
+   <path d="M 948 506 C 968 500, 968 470, 948 470"/>
+  </g>
+  <g fill="#fff" stroke="#555" stroke-width="3">
+   <circle cx="372" cy="100" r="7"/><circle cx="948" cy="100" r="7"/>
+   <circle cx="372" cy="506" r="7"/><circle cx="948" cy="506" r="7"/>
+  </g>
+
+  <!-- annotations -->
+  <g class="ann">
+   <g stroke="#8a4e26" stroke-width="3" fill="none">
+    <line x1="1095" y1="66" x2="1190" y2="-40"/>
+    <line x1="950" y1="100" x2="1190" y2="40"/>
+    <line x1="955" y1="490" x2="1190" y2="300"/>
+    <line x1="660" y1="300" x2="1190" y2="180" stroke-dasharray="8 6"/>
+    <line x1="1240" y1="740" x2="1300" y2="620"/>
+   </g>
+   <g>
+    <circle cx="1205" cy="-48" r="20" fill="#8a4e26"/><text class="num" x="1205" y="-38" text-anchor="middle">1</text>
+    <text class="lb" x="1236" y="-38">コーンバー</text>
+    <circle cx="1205" cy="32" r="20" fill="#8a4e26"/><text class="num" x="1205" y="42" text-anchor="middle">2</text>
+    <text class="lb" x="1236" y="42">結束バンド（上）：バーに留める</text>
+    <circle cx="1205" cy="172" r="20" fill="#8a4e26"/><text class="num" x="1205" y="182" text-anchor="middle">3</text>
+    <text class="lb" x="1236" y="182">看板＋プラダン（4〜5mm）</text>
+    <text class="sm" x="1236" y="218">屋外用両面テープで四辺と中央を貼る</text>
+    <circle cx="1205" cy="292" r="20" fill="#8a4e26"/><text class="num" x="1205" y="302" text-anchor="middle">4</text>
+    <text class="lb" x="1236" y="302">結束バンド（下）：コーンに留める</text>
+    <text class="sm" x="1236" y="338">下も留めるとバタつかない</text>
+    <circle cx="1315" cy="606" r="20" fill="#8a4e26"/><text class="num" x="1315" y="616" text-anchor="middle">5</text>
+    <text class="lb" x="1346" y="616">重り（コーンベッド</text>
+    <text class="lb" x="1346" y="652">約2kg）か砂袋</text>
+   </g>
+   <!-- dimensions -->
+   <g stroke="#5f636b" stroke-width="2.5" fill="none">
+    <line x1="-120" y1="66" x2="-120" y2="760"/><line x1="-145" y1="66" x2="-95" y2="66"/><line x1="-145" y1="760" x2="-95" y2="760"/>
+    <line x1="363" y1="560" x2="957" y2="560" stroke-dasharray="6 6"/>
+    <line x1="260" y1="820" x2="1060" y2="820"/><line x1="260" y1="800" x2="260" y2="840"/><line x1="1060" y1="800" x2="1060" y2="840"/>
+   </g>
+   <text class="lb" x="-150" y="420" text-anchor="end">約70cm</text>
+   <text class="sm" x="-150" y="456" text-anchor="end">（バーの高さ）</text>
+   <text class="lb" x="660" y="600" text-anchor="middle">看板 幅59.4cm × 高さ42cm</text>
+   <text class="lb" x="660" y="866" text-anchor="middle">コーンの間隔 約80cm（中心どうし）</text>
+   <!-- hole note -->
+   <rect x="-340" y="-110" width="560" height="150" rx="12" fill="#f5efe6" stroke="#d4d0c9" stroke-width="2"/>
+   <text class="lb" x="-316" y="-64">穴は四隅、紙の外側に</text>
+   <text class="sm" x="-316" y="-26">フィルムだけの縁に開けると水が入らない。</text>
+   <text class="sm" x="-316" y="10">ハトメを付けると裂けにくい。</text>
+  </g>
+ </svg>
+</div>
+</body>
+</html>
