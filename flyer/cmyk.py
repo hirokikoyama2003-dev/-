@@ -188,8 +188,7 @@ class Page:
         for im in self.images:
             o = im['o']
             assert '/SMask' not in o, '透過画像はベクターか写真に置き換えてから変換する'
-            a = np.array(pikepdf.PdfImage(o).as_pil_image().convert('RGB').resize((200, 200))).astype(int)
-            im['kind'] = 'plan' if np.median(a.max(2)) > 225 else 'photo'    # 図面は明るい
+            im['kind'] = 'photo' if o.get('/Filter') == Name.DCTDecode else 'plan'      # 写真はJPEG、間取り図はPNGで置いている
             if im['kind'] != 'photo': continue
             photos.append(im)
         for i in self.alpha:
