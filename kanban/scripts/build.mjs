@@ -1,5 +1,5 @@
 // 現地看板 → PDF 2種
-//  1) A3×2枚の分割PDF（左・右）… 社内プリンター・コンビニで「等倍（100%）」印刷し、のりしろで貼り合わせる
+//  1) A3×2枚の分割PDF（左・右）… 社内プリンター・コンビニで「等倍（100%）」印刷し、端を突き合わせて貼る（切らない）
 //  2) A2 1枚のPDF … 印刷店・大判プリンター用
 // 使い方: node kanban/scripts/build.mjs
 import { createRequire } from 'node:module';
@@ -18,9 +18,11 @@ const out = path.join(root, 'output', 'kanban');
 mkdirSync(out, { recursive: true });
 
 const BOARD_W = 578;   // 看板の幅（mm）
-const SEAM = 289;      // つなぎ目（中央の白い溝）
-const OVERLAP = 16;    // のりしろ：右の紙は看板の x=281 から印刷する
-const RIGHT_FROM = 297 - OVERLAP; // 281
+const SEAM = 289;      // つなぎ目（中央の白い溝 284〜294mm の真ん中）
+// 切らずに突き合わせて貼る：左の紙は看板を右へ8mmずらして x=-8〜289 を、右の紙は x=289〜586 を印刷。
+// 2枚を並べると 594×420mm（A2）。紙の端の印刷できない余白（約4〜5mm）は中央の白い溝に収まる。
+const LEFT_FROM = SEAM - 297;  // -8
+const RIGHT_FROM = SEAM;       // 289
 
 const browser = await chromium.launch();
 
@@ -38,8 +40,8 @@ async function render(setup, pdfPath) {
 // 1) A3×2枚
 const tilePdf = path.join(out, '深沢6丁目_現地看板_A3×2枚_等倍印刷.pdf');
 const tileSetup = {
-  arg: { SEAM, RIGHT_FROM },
-  fn: ({ SEAM, RIGHT_FROM, which }) => {
+  arg: { LEFT_FROM, RIGHT_FROM },
+  fn: ({ LEFT_FROM, RIGHT_FROM, which }) => {
     const board = document.getElementById('board');
     // 元の @page（594×420）を A3縦に置き換える（@page が2つあると縮小して出力されるため）
     const base = document.querySelector('style');
@@ -49,12 +51,6 @@ const tileSetup = {
       .sheet { position: relative; width: 297mm; height: 420mm; overflow: hidden; break-after: page; }
       .sheet:last-child { break-after: auto; }
       .sheet .board { position: absolute; top: 0; }
-      .mk { position: absolute; background: #000; }
-      .guide { position: absolute; top: 0; bottom: 0; border-left: .25mm dashed #9a9a9a; }
-      .vt { position: absolute; writing-mode: vertical-rl; font-family: "Noto Sans JP", sans-serif; font-size: 7pt; font-weight: 700; color: #555; white-space: nowrap; letter-spacing: .05em; }
-      .scale { position: absolute; width: .5mm; height: 50mm; background: #000; }
-      .scale::before, .scale::after { content: ""; position: absolute; left: -1mm; width: 2.5mm; height: .4mm; background: #000; }
-      .scale::before { top: 0; } .scale::after { bottom: 0; }
     `;
     document.head.appendChild(style);
     const mkSheet = (offset, extra) => {
@@ -67,22 +63,9 @@ const tileSetup = {
       s.insertAdjacentHTML('beforeend', extra);
       return s;
     };
-    // 左の紙：x=289 の線に右の紙の切り口を合わせる（289〜297mm は右の紙の下に隠れる）
-    const left = mkSheet(0, `
-      <div class="guide" style="left:${SEAM}mm"></div>
-      <div class="mk" style="left:${SEAM - 0.2}mm; top:5mm; width:.4mm; height:5mm"></div>
-      <div class="mk" style="left:${SEAM - 0.2}mm; top:410mm; width:.4mm; height:5mm"></div>
-      <div class="vt" style="left:291.2mm; top:30mm">【左の紙 1/2】のりしろ：右の紙の切り口を、この破線に合わせて重ねて貼る</div>
-      <div class="vt" style="left:291.2mm; top:250mm">等倍（100%）で印刷。右の黒線が50mmか確認 →</div>
-      <div class="scale" style="left:294.5mm; top:340mm"></div>`);
-    // 右の紙：x=8mm（看板の x=289）で切り落とす
-    const cut = SEAM - RIGHT_FROM; // 8
-    const right = mkSheet(RIGHT_FROM, `
-      <div class="guide" style="left:${cut}mm"></div>
-      <div class="mk" style="left:${cut - 0.2}mm; top:5mm; width:.4mm; height:5mm"></div>
-      <div class="mk" style="left:${cut - 0.2}mm; top:410mm; width:.4mm; height:5mm"></div>
-      <div class="vt" style="left:4.6mm; top:30mm">【右の紙 2/2】✂ 破線で切り落とし、左の紙の破線に重ねる</div>
-      <div class="vt" style="left:4.6mm; top:250mm">切り落とす部分（印刷されなくても問題ありません）</div>`);
+    // 切り取り線・目印は入れない（2枚の端を突き合わせて裏からテープで留めるだけ）
+    const left = mkSheet(LEFT_FROM, '');
+    const right = mkSheet(RIGHT_FROM, '');
     document.body.innerHTML = '';
     // 1ページに2枚並べると Chromium が全体を縮小するため、1枚ずつ書き出して後で結合する
     document.body.append(which === 'left' ? left : right);
