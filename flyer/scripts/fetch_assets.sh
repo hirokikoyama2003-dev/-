@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../src-img" 2>/dev/null || { mkdir -p "$(dirname "$0")/../src-img"; cd "$(dirname "$0")/../src-img"; }
 BASE="https://portal-landix.jp/viewing/fukasawa6-1218"
-for f in exterior kv-poster ldk-main ldk-terrace kitchen terrace bedroom garage-render park floorplan map-osm; do
+for f in exterior kv-poster ldk-main ldk-terrace ldk-tile kitchen terrace bedroom garage-render park floorplan map-osm; do
   curl -fsSL -A "Mozilla/5.0" -o "$f.jpg" "$BASE/$f.jpg"
   echo "ok $f.jpg"
 done

@@ -13,3 +13,7 @@ output/
 shiryo/src-img/
 shiryo/img/*.jpg
 shiryo/img/*.png
+
+# 現地看板の素材
+kanban/img/*.jpg
+kanban/img/*.png
