@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>新町3丁目 一括／分割 チラシ（深沢6丁目 裏面）</title>
+<style>
+:root{--navy:#16212c;--gold:#b8995f;--gold2:#d8c39a;--cream:#f7f4ee;--b:0mm;--L:96mm}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:210mm 297mm;margin:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Noto Sans CJK JP";font-size:7pt;line-height:1.45;color:#1f2a35;font-feature-settings:"palt"}
+.serif{font-family:"Noto Serif CJK JP"}
+.page{position:relative;width:calc(210mm + 2*var(--b));height:calc(297mm + 2*var(--b));overflow:hidden;background:#fff}
+.sheet{position:absolute;left:var(--b);top:var(--b);width:210mm;height:297mm}
+.abs{position:absolute}
+/* 見出し帯 */
+header{position:absolute;left:0;top:0;width:210mm;height:36mm;color:#fff;box-shadow:none}
+.bleed-top{position:absolute;left:-4mm;top:-4mm;width:218mm;height:40mm;background:var(--navy)}
+.eyebrow{position:absolute;left:9mm;top:5.2mm;font-size:7.5pt;letter-spacing:.17em;font-weight:500}
+.eyebrow b{color:var(--gold2);font-weight:500}
+h1{font-feature-settings:"palt" 0;position:absolute;left:9mm;top:10.4mm;font-family:"Noto Serif CJK JP";font-weight:600;font-size:21.5pt;line-height:1.4;letter-spacing:.02em;white-space:nowrap}
+.access{position:absolute;right:9mm;top:6mm;width:47mm;height:24mm;border-left:.25mm solid var(--gold);padding-left:5mm}
+.access .t{font-family:"Noto Serif CJK JP";font-weight:600;font-size:12pt;letter-spacing:.05em;line-height:1.3;white-space:nowrap}
+.access .s{font-size:7.5pt;margin-top:1mm;white-space:nowrap}
+.access .w{font-family:"Noto Serif CJK JP";font-weight:600;color:var(--gold2);font-size:11pt;line-height:1;margin-top:1.2mm;white-space:nowrap}
+.access .w em{font-style:normal;font-size:25pt;line-height:1;margin:0 .8mm}
+/* パネル（上下同寸） */
+.panel{position:absolute;left:0;width:210mm;height:99mm;background:#fff}
+.photo{position:absolute;left:-4mm;top:0;width:calc(var(--L) + 4mm);height:67mm;overflow:hidden;background:#333}
+.photo img{position:absolute;left:4mm;top:0;width:var(--L);height:67mm;object-fit:cover}
+.photo img.ext{left:calc(4mm - var(--L));transform:scaleX(-1)}
+.tag{position:absolute;left:-4mm;top:0;width:24.6mm;height:21.5mm;padding-left:4mm;z-index:2;color:#fff;background:var(--navy);border-bottom:.5mm solid var(--gold)}
+.tag i{position:absolute;left:13mm;top:2.4mm;font-style:normal;color:var(--gold2);font-weight:700;font-size:7pt;letter-spacing:.1em;line-height:1;white-space:nowrap}
+.tag strong{position:absolute;left:14.4mm;top:6mm;writing-mode:vertical-rl;font-family:"Noto Serif CJK JP";font-weight:600;font-size:18pt;letter-spacing:.1em;line-height:1}
+.cap{position:absolute;right:calc(210mm - var(--L));top:62.6mm;z-index:2;background:rgba(10,16,24,.62);color:#fff;font-size:7pt;line-height:1.3;padding:.5mm 2mm}
+.deal{position:absolute;left:0;top:67mm;width:var(--L);height:32mm;color:#fff}
+.deal .bg{position:absolute;left:-4mm;top:0;width:calc(var(--L) + 4mm);height:32mm;background:var(--navy)}
+.deal svg{position:absolute;left:9mm;top:4.4mm;width:29mm;height:23.5mm}
+.pr{position:absolute;left:42mm;top:3.6mm;width:47.5mm}
+.pr .l{font-size:7pt;color:var(--gold2);white-space:nowrap;line-height:1.3}
+.pr .l b{font-weight:700;color:#fff}
+.pr .p{font-family:"Noto Serif CJK JP";font-weight:600;color:var(--gold2);font-size:24pt;line-height:1.12;white-space:nowrap;letter-spacing:.01em}
+.pr .p small{font-size:12pt;margin-left:.6mm}
+.pr .p .e{font-size:10pt;margin-right:1.2mm;vertical-align:.18em;color:#fff}
+.pr dl{margin-top:1mm;display:grid;grid-template-columns:10.5mm 1fr;border-top:.2mm solid rgba(216,195,154,.55)}
+.pr dt,.pr dd{height:4.35mm;line-height:4.35mm;border-bottom:.12mm solid rgba(216,195,154,.35);white-space:nowrap}
+.pr dt{color:var(--gold2);font-size:7pt}
+.pr dd{font-family:"Noto Serif CJK JP";font-weight:600;font-size:8.6pt}
+.pr dd small{font-family:"Noto Sans CJK JP";font-weight:400;font-size:7pt;margin-left:.6mm}
+/* 右：プラン */
+.plan{position:absolute;left:101mm;top:5mm;width:100mm;height:92mm}
+.lead{font-feature-settings:"palt" 0;font-family:"Noto Serif CJK JP";font-weight:600;font-size:14pt;letter-spacing:.03em;line-height:1.3;color:var(--navy);white-space:nowrap}
+.lead span{color:#9a7b40}
+.sub{font-size:7.6pt;line-height:1.5;margin-top:.8mm;color:#33404c}
+.pill{position:absolute;right:0;top:.9mm;border:.25mm solid var(--gold);color:#8a6c35;font-weight:700;font-size:7.4pt;padding:.5mm 2.2mm;line-height:1.35}
+.floors{position:absolute;left:0;top:17.6mm;width:100mm;height:74.4mm}
+.fl{position:absolute}
+.fl b{font-family:"Noto Serif CJK JP";font-weight:700;font-size:10pt;color:#9a7b40;line-height:1;display:block}
+.fl strong{display:block;font-size:7.8pt;font-weight:700;line-height:1.35;color:var(--navy);margin-top:.9mm}
+.fl p{font-size:7pt;line-height:1.42;margin-top:.5mm;color:#3c4853}
+.floors img{position:absolute;display:block}
+.or{position:absolute;left:calc(var(--L) - 6mm);top:129mm;width:12mm;height:12mm;border-radius:50%;background:#fff;border:.35mm solid var(--gold);z-index:5;font-family:"Noto Serif CJK JP";font-weight:700;font-size:7.6pt;color:#8a6c35;display:flex;align-items:center;justify-content:center}
+.rule{position:absolute;left:var(--L);width:calc(210mm - var(--L) + 4mm);height:.3mm;background:var(--gold)}
+/* 概要 */
+.info{position:absolute;left:0;top:234mm;width:210mm;height:38mm}
+.info .bg{position:absolute;left:-4mm;top:0;width:218mm;height:38mm;background:var(--cream);border-top:.3mm solid var(--gold)}
+.tbl{position:absolute;left:9mm;top:2.6mm;width:192mm;display:grid;grid-template-columns:repeat(3,1fr);column-gap:5mm}
+.tbl div{display:flex;height:3.85mm;line-height:3.85mm;border-bottom:.15mm dotted #b3a88f;white-space:nowrap;font-size:7pt}
+.tbl span{width:18mm;color:#6a727a;flex:none}
+.tbl .h span{color:#8a6c35;font-weight:700}
+.note{position:absolute;left:9mm;top:27.6mm;width:192mm;font-size:7pt;line-height:1.4;color:#55606a;text-align:justify}
+/* 会社帯 */
+footer{position:absolute;left:0;top:272mm;width:210mm;height:25mm;color:#fff}
+footer .bg{position:absolute;left:-4mm;top:0;width:218mm;height:29mm;background:linear-gradient(rgba(16,20,25,.84),rgba(16,20,25,.84)),url(img/footer.jpg) center 62%/cover}
+.tel{position:absolute;left:9mm;top:3mm;white-space:nowrap;font-family:"Noto Serif CJK JP"}
+.tel span{color:#e09a68;font-size:8pt;font-weight:600;letter-spacing:.14em;margin-right:2mm}
+.tel b{font-weight:600;font-size:22pt;line-height:1;letter-spacing:.02em}
+.co{position:absolute;left:9mm;top:12.2mm;font-size:7pt;line-height:1.5;white-space:nowrap;letter-spacing:-.012em}
+.co b{font-weight:400;font-size:7.8pt}
+.yt{position:absolute;right:29.5mm;top:3.6mm;text-align:right}
+.yt img{width:26mm;display:block;margin-left:auto}
+.yt p{font-size:7pt;line-height:1.4;margin-top:1.3mm}
+.yt p b{font-size:7.8pt}
+.qr{position:absolute;right:9mm;top:3.5mm;width:18mm;height:18mm;background:#fff;color:#7a2a20;border:.3mm dashed #c23b2a;font-size:7pt;line-height:1.35;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center}
+.qr img{width:100%;height:100%}
+</style></head><body><div class="page"><div class="sheet">
+
+<header><div class="bleed-top"></div>
+ <div class="eyebrow"><b>SETAGAYA</b> SHINMACHI 3-CHOME <b>&nbsp;|&nbsp; LAND FOR SALE</b></div>
+ <h1>新町3丁目の高台を、<br>ひとつの邸宅で。ふたつの住まいで。</h1>
+ <div class="access"><div class="t">世田谷区新町3丁目</div><div class="s">東急田園都市線「桜新町」駅</div><div class="w">徒歩<em>6</em>分</div></div>
+</header>
+
+<section class="panel" style="top:36mm">
+ <div class="photo"><img class="ext" src="img/ikkatsu-exterior.jpg" style="object-position:50% 0"><img src="img/ikkatsu-exterior.jpg" style="object-position:50% 0"></div>
+ <div class="tag"><i>PLAN 1</i><strong>一括</strong></div>
+ <div class="cap">参考プランの完成イメージ（CG）</div>
+ <div class="deal"><div class="bg"></div>
+  <svg viewBox="0 0 290 235" font-family="Noto Sans CJK JP">
+   <rect x="0" y="22" width="50" height="190" fill="#5b646d"/>
+   <text transform="translate(25 117) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="24.7" fill="#fff">私道 約3.7m</text>
+   <rect x="56" y="22" width="232" height="190" fill="#efe6d2"/>
+   <text x="172" y="88" text-anchor="middle" font-size="28" font-weight="700" fill="#16212c">1区画</text>
+   <text x="172" y="131" text-anchor="middle" font-size="34" font-weight="600" font-family="Noto Serif CJK JP" fill="#16212c">155.06㎡</text>
+   <text x="172" y="168" text-anchor="middle" font-size="24.7" fill="#33404c">間口 約10.69m</text>
+   <g transform="translate(276 9)" fill="#d8c39a"><path d="M0 -9 L6 9 L0 5 L-6 9Z"/></g><text x="262" y="17" text-anchor="end" font-size="24.7" fill="#d8c39a">N</text>
+  </svg>
+  <div class="pr"><div class="l">販売価格 <b>土地価格・建物別途</b></div>
+   <div class="p">2億9,800<small>万円</small></div>
+   <dl><dt>土地</dt><dd>約46.90坪<small>（155.06㎡）</small></dd><dt>延床</dt><dd>約62.12坪<small>（205.36㎡）※参考</small></dd><dt>間取り</dt><dd>4LDK＋WIC・車2台<small>※参考</small></dd></dl></div>
+ </div>
+ <div class="plan"><div class="lead"><span>46.90坪</span>を、ひとつの邸宅に。</div>
+  <div class="sub">間口約10.69mだから、車2台を横に並べて。<br>約33.0帖のLDKと、3階の主寝室を備えた4LDKのプランです。</div>
+  <div class="floors">
+   <img src="img/ikkatsu-3f.png" style="left:69.4mm;top:1mm;width:30.6mm">
+   <div class="fl" style="left:0;top:1mm;width:62mm"><b>3F</b><strong>主寝室 約10.0帖＋WIC</strong><p>ひとつの階を、まるごとプライベートな空間に。</p></div>
+   <img src="img/ikkatsu-1f.png" style="left:0;top:26mm;width:49mm">
+   <img src="img/ikkatsu-2f.png" style="left:51mm;top:26mm;width:49mm">
+   <div class="fl" style="left:0;top:61.5mm;width:48mm"><b>1F</b><strong>並列ガレージ2台＋洋室3室</strong><p>並列だから、1台ずつ自由に出し入れ。</p></div>
+   <div class="fl" style="left:51mm;top:61.5mm;width:49mm"><b>2F</b><strong>LDK 約33.0帖＋パントリー</strong><p>水まわりも、同じ階にまとめました。</p></div>
+  </div></div>
+</section>
+
+<section class="panel" style="top:135mm">
+ <div class="photo"><img class="ext" src="img/bunkatsu-exterior.jpg" style="object-position:50% 0"><img src="img/bunkatsu-exterior.jpg" style="object-position:50% 0"></div>
+ <div class="tag"><i>PLAN 2</i><strong>分割</strong></div>
+ <div class="cap">参考プランの完成イメージ（CG）</div>
+ <div class="deal"><div class="bg"></div>
+  <svg viewBox="0 0 290 235" font-family="Noto Sans CJK JP">
+   <rect x="0" y="22" width="50" height="190" fill="#5b646d"/>
+   <text transform="translate(25 117) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="24.7" fill="#fff">私道 約3.7m</text>
+   <rect x="56" y="22" width="232" height="92.5" fill="#efe6d2"/><rect x="56" y="119" width="232" height="93" fill="#efe6d2"/>
+   <g fill="#16212c" font-family="Noto Serif CJK JP" font-weight="700"><text x="84" y="80" text-anchor="middle" font-size="38">A</text><text x="84" y="177" text-anchor="middle" font-size="38">B</text>
+   <text x="194" y="62" text-anchor="middle" font-size="31" font-weight="600">77.53㎡</text><text x="194" y="159" text-anchor="middle" font-size="31" font-weight="600">77.53㎡</text></g>
+   <text x="194" y="96" text-anchor="middle" font-size="24.7" fill="#33404c">間口 約5.30m</text><text x="194" y="193" text-anchor="middle" font-size="24.7" fill="#33404c">間口 約5.39m</text>
+   <g transform="translate(276 9)" fill="#d8c39a"><path d="M0 -9 L6 9 L0 5 L-6 9Z"/></g><text x="262" y="17" text-anchor="end" font-size="24.7" fill="#d8c39a">N</text>
+  </svg>
+  <div class="pr"><div class="l">A・B区画とも <b>土地価格・建物別途</b></div>
+   <div class="p"><span class="e">各</span>1億4,500<small>万円</small></div>
+   <dl><dt>土地</dt><dd>約23.45坪<small>（77.53㎡）</small></dd><dt>延床</dt><dd>約30.39坪<small>（100.46㎡）※参考</small></dd><dt>間取り</dt><dd>3LDK＋ロフト・車1台<small>※参考</small></dd></dl></div>
+ </div>
+ <div class="plan"><div class="lead"><span>23.45坪</span>を、選べる2区画に。</div><div class="pill">建築条件なし</div>
+  <div class="sub">A・B区画とも、同じ広さ・同じ価格。<br>ガレージとロフトを備えた3LDKのプランです。</div>
+  <div class="floors">
+   <div class="fl" style="left:0;top:1mm;width:25mm"><b>Loft</b><strong>約8.6帖</strong><p>階段で上がれる、収納と趣味の場所。</p></div>
+   <img src="img/bunkatsu-loft.png" style="left:26mm;top:0;width:74mm">
+   <div class="fl" style="left:0;top:26mm;width:25mm"><b>2F</b><strong>LDK 約23.7帖</strong><p>吹抜けの下に広がる、ワンフロアのLDK。</p></div>
+   <img src="img/bunkatsu-2f.png" style="left:26mm;top:25mm;width:74mm">
+   <div class="fl" style="left:0;top:51mm;width:25mm"><b>1F</b><strong>洋室3室＋WIC</strong><p>ガレージ1台。玄関には幅広の靴収納。</p></div>
+   <img src="img/bunkatsu-1f.png" style="left:26mm;top:50mm;width:74mm">
+  </div></div>
+</section>
+<div class="rule" style="top:135mm"></div><div class="or">または</div>
+
+<section class="info"><div class="bg"></div>
+ <div class="tbl">
+  <div><span>所在地</span>東京都世田谷区新町3丁目</div><div><span>用途地域</span>第一種低層住居専用地域</div><div><span>現況</span>更地</div>
+  <div><span>交通</span>東急田園都市線「桜新町」駅 徒歩6分</div><div><span>防火／高度</span>準防火地域／第一種高度地区</div><div><span>引渡し</span>相談</div>
+  <div><span>地目／権利</span>宅地／所有権</div><div><span>建ぺい／容積</span>60% ／ 150%</div><div><span>取引態様</span>媒介</div>
+  <div><span>販売区画数</span>一括：1区画　分割：2区画</div><div><span>接道</span>西側 約3.7m 私道</div><div><span>情報有効期限</span>2027年3月31日</div>
+  <div class="h"><span>周辺環境</span>区立松丘小学校 約610m（徒歩8分）</div><div>ピーコックストア桜新町店 約398m（徒歩5分）</div><div>区立新町公園 約333m（徒歩5分）</div>
+  <div class="h"><span></span>区立弦巻中学校 約420m（徒歩6分）</div><div>サミット弦巻通り店 約503m（徒歩7分）</div><div>スギ薬局弦巻店 約232m（徒歩3分）</div>
+ </div>
+ <div class="note">※販売対象は土地です。表示価格に建物代金・諸費用は含まれません。外観・間取り・延床は参考プランの一例で、採用するかどうかは土地購入者の自由です。外観CGは間取り図と一部異なり、車両・植栽は含まれません。徒歩分数は80mを1分として算出（端数切上げ）。図面と現況が異なる場合は現況を優先します。表面の完成内覧会は深沢6丁目の物件です。</div>
+</section>
+
+<footer><div class="bg"></div>
+ <div class="tel"><span>お問い合わせ</span><b>03-3427-7711</b></div>
+ <div class="co"><b>ランディックス 桜新町本店 ／ 受付 9:30〜18:30 ／ 定休日：火曜日・水曜日 ／ https://landix.jp/</b><br>株式会社ランディックス 桜新町本店　〒154-0014 東京都世田谷区新町3-22-2　東京都知事免許(5)第81306号　取引態様：媒介<br>(公社)全日本不動産協会会員／(公財)東日本不動産流通機構会員／(一社)不動産流通経営協会(FRK)／(公社)首都圏不動産公正取引協議会加盟</div>
+ <div class="yt"><img src="img/logo.png"><p><b>YouTubeで見る</b><br>スマホで読み取り</p></div>
+ <div class="qr"><!--QR-->QR<br>差し込み<br>位置（仮）</div>
+</footer>
+</div></div></body></html>
