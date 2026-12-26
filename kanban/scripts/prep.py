@@ -27,6 +27,9 @@ PORTAL_URL = ("https://portal-landix.jp/house/fukasawa6-1218"
 # 年末年始（12/29〜1/6）の連絡用：担当 古山宛ての予約メール（件名で「現地看板」経由と分かる）
 MAIL_URL = ("mailto:h-koyama@landix.jp?subject=" + quote("深沢6丁目 見学のお問い合わせ（現地看板）")
             + "&body=" + quote("お名前：\nご希望日時：\nお電話番号：\n"))
+# iPhoneでGmailアプリを使う人向け：Gmailアプリの作成画面を直接開くURL（googlegmail スキーム）
+GMAIL_URL = ("googlegmail:///co?to=h-koyama@landix.jp&subject=" + quote("深沢6丁目 見学のお問い合わせ（現地看板）")
+             + "&body=" + quote("お名前：\nご希望日時：\nお電話番号：\n"))
 
 
 def plan_wide():
@@ -71,6 +74,13 @@ def main():
     m.make(fit=True)
     m.make_image().save(OUT / "qr-mail.svg")
     print("mail QR version", m.version, "modules", m.modules_count)
+
+    gq = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0,
+                       image_factory=qrcode.image.svg.SvgPathImage)
+    gq.add_data(GMAIL_URL, optimize=20)
+    gq.make(fit=True)
+    gq.make_image().save(OUT / "qr-gmail.svg")
+    print("gmail QR version", gq.version, "modules", gq.modules_count)
 
 
 if __name__ == "__main__":

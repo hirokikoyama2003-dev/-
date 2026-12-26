@@ -115,21 +115,22 @@
   .contact .no b { font-size: 84pt; font-weight: 900; line-height: 1; letter-spacing: .005em; }
   .contact .hrs { margin-top: 2mm; font-size: 15.5pt; font-weight: 500; }
 
-  .qrrow { margin-top: 8mm; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
-  .qrrow .qb { display: flex; gap: 3.4mm; align-items: center; }
-  .qrrow .qr { flex: 0 0 auto; background: #fff; border: .7mm solid var(--navy); padding: 2.2mm; }
-  .qrrow .qr img { width: 50mm; height: 50mm; display: block; }
-  .qrrow .t { font-size: 17pt; font-weight: 900; line-height: 1.35; color: var(--navy); }
-  .qrrow .t em { display: block; font-style: normal; color: var(--gold-ink); }
-  .qrrow .t small { display: block; margin-top: 1.2mm; font-size: 10.6pt; font-weight: 500; color: var(--sub); line-height: 1.5; }
-  .qrrow .t small b { color: var(--ink); font-weight: 700; }
-  .qrrow .hol { border-left: .4mm dashed var(--line); padding-left: 5mm; margin-left: -4mm; }
-
-  .flow { margin-top: 9mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; }
-  .flow div { position: relative; border: .5mm solid var(--navy); padding: 2.4mm 2.4mm 2.4mm 12.5mm; font-size: 14.5pt; font-weight: 700; line-height: 1.35; min-height: 24mm; display: flex; align-items: center; }
+  .qrrow { margin-top: 6mm; display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 6mm; row-gap: 2mm; }
+  .qrrow .qh { font-size: 14.5pt; font-weight: 900; line-height: 1.3; color: var(--navy); align-self: end; }
+  .qrrow .qh.hol { grid-column: 2 / span 2; border-left: .4mm dashed var(--line); padding-left: 5mm; margin-left: -3mm; }
+  .qrrow .qh.hol em { font-style: normal; color: var(--gold-ink); }
+  .qrrow .qh.hol span { display: block; font-size: 11pt; font-weight: 700; color: var(--ink); margin-top: .6mm; }
+  .qrrow .qc { text-align: center; }
+  .qrrow .qc:nth-of-type(2) { border-left: .4mm dashed var(--line); padding-left: 3mm; margin-left: -3mm; }
+  .qrrow .qr { display: inline-block; background: #fff; border: .7mm solid var(--navy); padding: 2mm; }
+  .qrrow .qr img { width: 42mm; height: 42mm; display: block; }
+  .qrrow figcaption { margin-top: 1.2mm; font-size: 10pt; font-weight: 500; color: var(--sub); line-height: 1.35; }
+  .qrrow figcaption b { display: block; font-size: 12.5pt; font-weight: 900; color: var(--navy); }
+  .flow { margin-top: 5mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; }
+  .flow div { position: relative; border: .5mm solid var(--navy); padding: 2.4mm 2.4mm 2.4mm 12.5mm; font-size: 14.5pt; font-weight: 700; line-height: 1.35; min-height: 20mm; display: flex; align-items: center; }
   .flow div b { position: absolute; left: 2.6mm; top: 50%; transform: translateY(-50%); width: 8mm; height: 8mm; border-radius: 50%; background: var(--gold); color: #fff; font-family: var(--serif); font-size: 14pt; text-align: center; line-height: 8mm; }
   .flow div + div::before { content: "▶"; position: absolute; left: -5mm; top: 50%; transform: translateY(-50%); font-size: 10pt; color: var(--gold-ink); }
-  .note10 { margin-top: 2.6mm; font-size: 11.5pt; color: var(--sub); }
+  .note10 { margin-top: 1.8mm; font-size: 11.5pt; color: var(--sub); }
   .company { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9.6pt; line-height: 1.5; color: var(--sub); border-top: .25mm solid var(--line); padding-top: 1.4mm; }
   .company b { color: var(--ink); }
 </style>
@@ -201,14 +202,11 @@
   </div>
 
   <div class="qrrow">
-   <div class="qb">
-    <div class="qr"><img src="img/qr-portal.svg" alt="物件ページのQRコード"></div>
-    <div class="t">室内写真・間取り・<br>見学予約はこちら<small>読み取ると、ランディックスの<br>物件ページが開きます。</small></div>
-   </div>
-   <div class="qb hol">
-    <div class="qr"><img src="img/qr-mail.svg" alt="年末年始のご連絡用メールのQRコード"></div>
-    <div class="t"><em>年末年始（12/29〜1/6）</em>のご連絡はメールで<small>読み取ると、担当 古山宛の<br>メールが開きます。<br><b>h-koyama@landix.jp</b></small></div>
-   </div>
+   <div class="qh"><b>室内写真・間取り・<br>見学予約はこちら</b></div>
+   <div class="qh hol"><b><em>年末年始（12/29〜1/6）</em>のご連絡はメールで</b><span>h-koyama@landix.jp（担当 古山）</span></div>
+   <figure class="qc"><div class="qr"><img src="img/qr-portal.svg" alt="物件ページのQRコード"></div><figcaption>物件ページが開きます</figcaption></figure>
+   <figure class="qc"><div class="qr"><img src="img/qr-mail.svg" alt="メールアプリ用のQRコード"></div><figcaption><b>メールアプリで送る</b>iPhone標準のメール・Android</figcaption></figure>
+   <figure class="qc"><div class="qr"><img src="img/qr-gmail.svg" alt="Gmailアプリ用のQRコード"></div><figcaption><b>Gmailアプリで送る</b>iPhoneでGmailをお使いの方</figcaption></figure>
   </div>
 
   <div class="flow">
