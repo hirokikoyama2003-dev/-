@@ -115,14 +115,17 @@
   .contact .no b { font-size: 84pt; font-weight: 900; line-height: 1; letter-spacing: .005em; }
   .contact .hrs { margin-top: 2mm; font-size: 15.5pt; font-weight: 500; }
 
-  .qrrow { margin-top: 7mm; display: flex; gap: 6mm; align-items: center; }
-  .qrrow .qr { flex: 0 0 auto; background: #fff; border: .7mm solid var(--navy); padding: 2.6mm; }
-  .qrrow .qr img { width: 56mm; height: 56mm; display: block; }
-  .qrrow .t { font-size: 24pt; font-weight: 900; line-height: 1.35; color: var(--navy); }
-  .qrrow .t small { display: block; margin-top: 1.4mm; font-size: 13.5pt; font-weight: 500; color: var(--sub); line-height: 1.5; }
-  .qrrow .t small b { color: var(--ink); }
+  .qrrow { margin-top: 8mm; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .qrrow .qb { display: flex; gap: 3.4mm; align-items: center; }
+  .qrrow .qr { flex: 0 0 auto; background: #fff; border: .7mm solid var(--navy); padding: 2.2mm; }
+  .qrrow .qr img { width: 50mm; height: 50mm; display: block; }
+  .qrrow .t { font-size: 17pt; font-weight: 900; line-height: 1.35; color: var(--navy); }
+  .qrrow .t em { display: block; font-style: normal; color: var(--gold-ink); }
+  .qrrow .t small { display: block; margin-top: 1.2mm; font-size: 10.6pt; font-weight: 500; color: var(--sub); line-height: 1.5; }
+  .qrrow .t small b { color: var(--ink); font-weight: 700; }
+  .qrrow .hol { border-left: .4mm dashed var(--line); padding-left: 5mm; margin-left: -4mm; }
 
-  .flow { margin-top: 7mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; }
+  .flow { margin-top: 9mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; }
   .flow div { position: relative; border: .5mm solid var(--navy); padding: 2.4mm 2.4mm 2.4mm 12.5mm; font-size: 14.5pt; font-weight: 700; line-height: 1.35; min-height: 24mm; display: flex; align-items: center; }
   .flow div b { position: absolute; left: 2.6mm; top: 50%; transform: translateY(-50%); width: 8mm; height: 8mm; border-radius: 50%; background: var(--gold); color: #fff; font-family: var(--serif); font-size: 14pt; text-align: center; line-height: 8mm; }
   .flow div + div::before { content: "▶"; position: absolute; left: -5mm; top: 50%; transform: translateY(-50%); font-size: 10pt; color: var(--gold-ink); }
@@ -198,8 +201,14 @@
   </div>
 
   <div class="qrrow">
-   <div class="qr"><img src="img/qr-portal.svg" alt="物件ページのQRコード"></div>
-   <div class="t">室内写真・間取り・<br>見学予約はこちら<small>スマートフォンのカメラで読み取ると、<br>ランディックスの物件ページが開きます。</small></div>
+   <div class="qb">
+    <div class="qr"><img src="img/qr-portal.svg" alt="物件ページのQRコード"></div>
+    <div class="t">室内写真・間取り・<br>見学予約はこちら<small>読み取ると、ランディックスの<br>物件ページが開きます。</small></div>
+   </div>
+   <div class="qb hol">
+    <div class="qr"><img src="img/qr-mail.svg" alt="年末年始のご連絡用メールのQRコード"></div>
+    <div class="t"><em>年末年始（12/29〜1/6）</em>のご連絡はメールで<small>読み取ると、担当 古山宛の<br>メールが開きます。<br><b>h-koyama@landix.jp</b></small></div>
+   </div>
   </div>
 
   <div class="flow">

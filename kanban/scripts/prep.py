@@ -3,13 +3,14 @@
 - 写真: LDK（元画像のまま、カラー）。地下ガレージ写真は配布中チラシPDFから取り出して img/garage.jpg に置く
 - 間取り図: B1F・1F・2F を横一列に組み直す
 - ロゴ: ブランドカラー版（shiryo/scripts/prep.py と同じ作り方）
-- QRコード: 自社ポータルの物件ページ（現地看板経由と分かるパラメータ付き）
+- QRコード: 自社ポータルの物件ページ（現地看板経由と分かるパラメータ付き）、年末年始の連絡用メール（mailto）
 
 前提: flyer/scripts/fetch_assets.sh で元画像を取得済み
 使い方: python3 kanban/scripts/prep.py
 """
 import shutil
 from pathlib import Path
+from urllib.parse import quote
 
 import qrcode
 import qrcode.image.svg
@@ -23,6 +24,9 @@ OUT.mkdir(parents=True, exist_ok=True)
 BRAND = (254, 53, 0)  # #FE3500
 PORTAL_URL = ("https://portal-landix.jp/house/fukasawa6-1218"
               "?utm_source=signboard&utm_medium=offline&utm_campaign=fukasawa6-1218")
+# 年末年始（12/29〜1/6）の連絡用：担当 古山宛ての予約メール（件名で「現地看板」経由と分かる）
+MAIL_URL = ("mailto:h-koyama@landix.jp?subject=" + quote("深沢6丁目 見学のお問い合わせ（現地看板）")
+            + "&body=" + quote("お名前：\nご希望日時：\nお電話番号：\n"))
 
 
 def plan_wide():
@@ -60,6 +64,13 @@ def main():
     q.make(fit=True)
     q.make_image().save(OUT / "qr-portal.svg")
     print("QR version", q.version, "modules", q.modules_count, "->", PORTAL_URL)
+
+    m = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0,
+                      image_factory=qrcode.image.svg.SvgPathImage)
+    m.add_data(MAIL_URL, optimize=20)
+    m.make(fit=True)
+    m.make_image().save(OUT / "qr-mail.svg")
+    print("mail QR version", m.version, "modules", m.modules_count)
 
 
 if __name__ == "__main__":
