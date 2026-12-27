@@ -60,7 +60,9 @@ yy = np.linspace(0, 1, H)[:, None, None]
 hz = (0.53 * 1902 + DP) / (1902 + DP)                                     # 地平線付近（画像高さ比）
 t = np.clip(yy / hz, 0, 1)
 BRIGHT = '--bright' in sys.argv
-if BRIGHT:   # 日没直後の明るい薄暮（参考写真の明るさ）
+if '--bluesky' in sys.argv:   # 青い晴天（現況写真の空の色を基準に、天頂の濃い青→地平線の淡い青）
+    top = to_lin(np.array([50, 116, 204]) / 255.0); mid = to_lin(np.array([92, 164, 234]) / 255.0); low = to_lin(np.array([196, 220, 238]) / 255.0)
+elif BRIGHT:   # 日没直後の明るい薄暮（参考写真の明るさ）
     top = to_lin(np.array([112, 160, 202]) / 255.0); mid = to_lin(np.array([168, 200, 222]) / 255.0); low = to_lin(np.array([222, 226, 224]) / 255.0)
 else:
     top = to_lin(np.array([38, 62, 112]) / 255.0); mid = to_lin(np.array([96, 118, 160]) / 255.0); low = to_lin(np.array([196, 160, 150]) / 255.0)
@@ -68,6 +70,8 @@ g1 = np.clip(t / 0.65, 0, 1); g2 = np.clip((t - 0.65) / 0.35, 0, 1)
 skycol = (top * (1 - g1) + mid * g1) * (1 - g2) + low * g2
 skycol = skycol * SKYK
 skyn = skycol * ratio
+DAY = '--day' in sys.argv          # 晴天の昼景：写真（空も含め）はそのまま、レンダーを写真に合わせる
+if DAY: skyn = lin * SKYK
 # 電線は空より暗く
 # ---- 地上部: 暗く・青く・コントラストを圧縮（日向/日陰の差を弱める）
 Y = (lin * np.array([0.2126, 0.7152, 0.0722])).sum(2, keepdims=True)
@@ -75,7 +79,7 @@ GAM = arg('--gam', 0.72)
 Yc = 0.18 * (np.maximum(Y, 1e-5) / 0.18) ** GAM
 satk = arg('--sat', 0.62)
 col = Yc + (lin * (Yc / np.maximum(Y, 1e-5)) - Yc) * satk
-ground = col * BGK * (np.array([0.94, 0.98, 1.04]) if BRIGHT else np.array([0.80, 0.92, 1.16]))
+ground = col * BGK * (np.array([1.0, 1.0, 1.0]) if DAY else np.array([0.94, 0.98, 1.04]) if BRIGHT else np.array([0.80, 0.92, 1.16]))
 bgd = ground * (1 - skym) + skyn * skym
 
 import json
@@ -188,7 +192,7 @@ if CLEAN:
     asp = tex_pyr('clean_asphalt_Diffuse.jpg')
     det = 1 + (tex_sample(asp, gxw, gyw, 2.1, road) - 1) * arg('--asd', 0.075)
     det *= mottle(gxw, gyw, road, 0.35, 0.025, 11)
-    tint = colr / max(colr.mean(), 1e-6); tint = 1 + (tint - 1) * 0.5
+    tint = colr / max(colr.mean(), 1e-6); tint = 1 + (tint - 1) * arg('--rtint', 0.5)
     clean = np.zeros_like(bgd); cleanG = np.zeros_like(bgd)
     clean[road] = (Lr * arg('--roadk', 1.0) * shade * det)[:, None] * tint[None, :]
     # -- L型側溝: 写真の横断断面の明暗だけ使う（縦方向の汚れ・欠けは消す）。前面はRB沿いに移設
@@ -307,6 +311,7 @@ if BGFX != 'none':
         flat = (f8.astype(np.float32) / 255) ** 2.2 * mref
         # 近景の路面は質感を残し、遠景・隣家ほど平らに
         kf = np.clip(ndimage.gaussian_filter(np.clip((np.where(okg, tt * np.linalg.norm(d, axis=-1), 1e9) - 3.5) / 9.0, 0, 1), 8 * sx), 0, 1)[..., None] * 0.85 + 0.15
+        if DAY: kf = kf * (1 - skym)          # 昼景は写真の空をそのまま（電線のにじみを出さない）
         src = np.where(src > mref, src, src * (1 - kf) + flat * kf)
     # 背景だけでぼかす（建物の下の写真は混ぜない＝正規化畳み込み）
     wbg = np.clip(1.0 - a[..., 0] * 1.5, 0, 1).astype(np.float32)
@@ -341,12 +346,16 @@ if BGFX != 'none':
     hk = HZ * (0.35 + 0.65 * kd[..., None]) * nsky
     bgd = res * (1 - hk) + hzc * hk
 # ---- 合成（Alpha Over: Combined + (1-α)·背景·ShadowCatcher）
-SCe = np.where(SCt < 1, 1 - 0.55 * (1 - SCt), 1 + arg('--pool', 1.0) * (SCt - 1))          # 建物による空の遮蔽で路面が暗くなる効果は控えめに
-comp = rgb + (1 - a) * bgd * SCe
+SCe = np.where(SCt < 1, 1 - arg('--scs', 0.55) * (1 - SCt), 1 + arg('--pool', 1.0) * (SCt - 1))          # 建物による空の遮蔽で路面が暗くなる効果は控えめに
+RCON = arg('--rcon', 1.0)
+if RCON != 1.0:   # レンダー部分だけ中間調まわりのコントラストを上げる（アルファを外してから）
+    au = np.maximum(a, 1e-4); cu = np.maximum(rgb / au, 0)
+    rgb = np.where(a > 1e-4, 0.18 * (cu / 0.18) ** RCON * a, rgb)
+comp = rgb * arg('--rk', 1.0) + (1 - a) * bgd * SCe
 comp *= EXP
 
 # ---- ブルーム（灯具・窓まわりのにじみ）
-br = np.clip(comp - 1.3, 0, None)
+br = np.clip(comp - arg('--bth', 1.3), 0, None)
 bl = np.zeros_like(comp)
 for s, w in ((3, 0.25), (10, 0.18), (28, 0.10)):
     bl += np.stack([ndimage.gaussian_filter(br[..., c], s * sx * 2) for c in range(3)], 2) * w
@@ -357,7 +366,11 @@ def tone(x):
     x = np.maximum(x, 0)
     a_, b_, c_, d_, e_ = 2.51, 0.03, 2.43, 0.59, 0.14          # ACES近似
     return np.clip((x * (a_ * x + b_)) / (x * (c_ * x + d_) + e_), 0, 1)
-out = to_srgb(tone(comp * 0.8))
+if DAY:   # 写真の階調はそのまま（0.8 まで線形）、それより明るいところだけ柔らかく丸める
+    k0 = 0.8; xx_ = np.maximum(comp, 0)
+    out = to_srgb(np.where(xx_ < k0, xx_, k0 + (1 - k0) * (1 - np.exp(-(xx_ - k0) / (1 - k0)))))
+else:
+    out = to_srgb(tone(comp * 0.8))
 # ビネット
 yy2, xx2 = np.mgrid[0:H, 0:W]
 r2 = ((xx2 - W / 2) / (W / 2)) ** 2 + ((yy2 - H / 2) / (H / 2)) ** 2

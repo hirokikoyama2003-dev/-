@@ -760,6 +760,15 @@ so = link(bpy.data.objects.new('sun', sun))
 az, el = 252.0, 2.0
 dv = Vector((math.sin(math.radians(az)) * math.cos(math.radians(el)), math.cos(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el))))
 so.rotation_euler = (-dv).to_track_quat('-Z', 'Y').to_euler()
+if '--day' in sys.argv:   # 晴天の昼景：現況写真の撮影時刻（冬の午後・西南西の低い日差し）に合わせる
+    skyn_ = wn.new('ShaderNodeTexSky'); skyn_.sky_type = 'MULTIPLE_SCATTERING'
+    az, el = 248.0, 24.0
+    skyn_.sun_elevation = math.radians(el); skyn_.sun_rotation = math.radians(90 - az); skyn_.sun_disc = False
+    wl.new(skyn_.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = float(sys.argv[sys.argv.index('--daysky') + 1]) if '--daysky' in sys.argv else 0.17
+    sun.energy = float(sys.argv[sys.argv.index('--sunk') + 1]) if '--sunk' in sys.argv else 4.6
+    sun.angle = math.radians(0.6); sun.color = (1.0, 0.94, 0.86)
+    dv = Vector((math.sin(math.radians(az)) * math.cos(math.radians(el)), math.cos(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el))))
+    so.rotation_euler = (-dv).to_track_quat('-Z', 'Y').to_euler()
 
 # ---------------------------------------------------------------- カメラ（消失点キャリブレーション）
 W_IMG, H_IMG = 2336, 1752
