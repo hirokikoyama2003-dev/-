@@ -21,12 +21,13 @@ def tone(im, sat, gamma, gain=1., deep=.16):
     return Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.uint8))
 
 
-def cut(im, box, mm, name, sat=1., gamma=1., gain=1.):
-    w, h = (round(v / 25.4 * 350) for v in mm)
-    c = im.crop(tuple(round(v) for v in box)); a = w / h
-    assert abs(c.width / c.height - a) / a < .01, (name, c.width / c.height, a)
-    c = tone(c.resize((w, h), Image.LANCZOS), sat, gamma, gain)
-    c.save(os.path.join(OUT, name), quality=93, subsampling=0); print(name, c.size)
+def edge(im, w, h, top, name, sat, gamma, gain, zoom=1.):
+    """右の紙端まで届かせるCG。仕上がり w×h mm に絵の横幅を全部入れ、塗り足し4mmは端を折り返して足す。top＝上下のはみ出しのうち上を切る割合"""
+    W, H = round(w * 350 / 25.4), round(h * 350 / 25.4); k = max(W / im.width, H / im.height) * zoom
+    c = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    x, y = c.width - W, round((c.height - H) * top); c = tone(c.crop((x, y, x + W, y + H)), sat, gamma, gain)
+    a = np.pad(np.asarray(c), ((0, 0), (0, round(4 * 350 / 25.4)), (0, 0)), 'reflect')
+    Image.fromarray(a).save(os.path.join(OUT, name), quality=93, subsampling=0); print(name, a.shape[1::-1])
 
 
 NAVY = np.array([19, 26, 34], np.float32) / 255
@@ -58,17 +59,16 @@ def clean_sky(a):
 
 
 def hero(im, H, name):
-    """紙面上部 218×H mm（塗り足し込み）。現地の空と緑を全幅で大きく置く。空は上ほど深い紺に沈め、下端は価格帯の紺へ溶かす（明るさ・色調の調整だけ）"""
+    """紙面上部 218×H mm（塗り足し込み）。現地の空と緑を全幅で大きく置く。空は上ほど深い紺に沈め、下端は価格帯の紺へなじませる（明るさ・色調の調整だけ）"""
     w, h = round(218 * MM), round(H * MM)
     cv = clean_sky(np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255)
     y = (np.arange(h) / MM - 4)[:, None, None]; x = (np.arange(w) / MM - 4)[None, :, None]
     Y = cv @ np.array([.299, .587, .114], np.float32); Y = Y[..., None]
-    L = 1 - smooth(x, 88, 150)                                                       # 左は見出しと添え書きの地になるので、少し下まで沈める
-    d = np.maximum((1 - smooth(y, 44, 72)) * (.86 + .14 * L), L * .80 * (1 - smooth(y, 66, 80)))
+    d = (1 - smooth(y, 42, 66)) * (.84 + .16 * (1 - smooth(x, 100, 190)))
     cv = cv * (1 - d * .56) * (1 + d * np.array([-.15, -.03, .12], np.float32))         # 掛け算で沈めるので雲の表情が残る
     cv = cv + (NAVY * 1.2 - cv) * (.46 * (1 - smooth(y, -4, 34)))
-    g = smooth(y, 46, 68) * smooth(Y, .55, .9); cv = cv * (1 + g * np.array([.03, -.005, -.07], np.float32))   # 地平線近くの明るい雲だけ、ほんのり暖かく
-    cv = cv + (NAVY - cv) * smooth(y, 80, 94)
+    g = smooth(y, 42, 60) * smooth(Y, .55, .9); cv = cv * (1 + g * np.array([.03, -.005, -.07], np.float32))   # 地平線近くの明るい雲だけ、ほんのり暖かく
+    cv = cv + (NAVY - cv) * (.6 * smooth(y, H - 14, H - 3))
     cv += cv2.GaussianBlur(np.random.default_rng(1).normal(0, 1, cv.shape[:2]), (0, 0), .8)[..., None] * .010   # 階調の縞を防ぐ
     Image.fromarray((np.clip(cv, 0, 1) * 255).round().astype(np.uint8)).save(os.path.join(OUT, name), quality=94, subsampling=0); print(name, (w, h))
 
@@ -89,8 +89,7 @@ def kukaku(path):
 if __name__ == '__main__':
     g, e, l = (Image.open(p).convert('RGB') for p in sys.argv[1:4])
     s = g.width / 1079; k = e.width / 494
-    H = 116.2; hero(tone(g.crop(tuple(round(v * s) for v in (200, 13, 905, 13 + 705 * H / 218))), 1.24, .86, 1.04, .05), H, 'hero.jpg')
-    W, h = 108.7, 61                                                                 # CGは紙幅いっぱいに2枚（外側4mmは塗り足し）
-    cut(e, (0, 0, e.width, e.width * h / W), (W, h), 'gaikan.jpg', 1.0, .80, 1.05)
-    y = (l.height - l.width * h / W) * .35; cut(l, (0, y, l.width, y + l.width * h / W), (W, h), 'living.jpg', .95, .78, 1.05)
+    H = 90; hero(tone(g.crop(tuple(round(v * s) for v in (200, 40, 905, 40 + 705 * H / 218))), 1.24, .86, 1.04, .05), H, 'hero.jpg')
+    edge(e, 86.4, 54, .5, 'gaikan.jpg', 1.0, .80, 1.05, 1.03)              # 3%だけ寄せて左端の電柱を外す
+    edge(l, 71, 38.4, .4, 'living.jpg', .95, .78, 1.05)
     kukaku(sys.argv[4])
