@@ -7,7 +7,7 @@
 import math, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 WOOD, WATER, STORE, LDK = '#f3e6c0', '#d1eae4', '#f0ddc6', '#f7dbd6'
-FLOOR = '#f7f4ee'                                           # 床・図面カードの地（白は使わない）
+FLOOR = '#f4ecdc'                                           # 床（透かしの下地と同じ色。白は使わない）
 LEAF, LEAF2 = '#bcd0ac', '#90a893'
 WALL, LINE, THIN, BOARD, RED, NAVY = '#a7abae', '#39414a', '#5d6670', '#e7d6a8', '#e73c17', '#16212c'
 SANS, SERIF = 'Noto Sans CJK JP', 'Noto Serif CJK JP'

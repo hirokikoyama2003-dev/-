@@ -9,7 +9,7 @@ import pikepdf
 from PIL import Image, ImageCms
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, '../common')]
 import cmyk
-from gazou import MM, NAVY, edge, ji, kami, save, smooth, tone
+from gazou import MM, NAVY, edge, ji, kami, save, shiku, smooth, sukashi, tone
 OUT, MOTO = os.path.join(HERE, 'img'), os.path.join(HERE, 'img/moto')
 
 
@@ -47,22 +47,23 @@ def michi(im, w, h, road, curb=685, keep=704, lw=50, rx=967):
     return Image.fromarray(np.clip(o * (1 - m) + r * m, 0, 255).round().astype(np.uint8))
 
 
-def kukaku(pdf):
+def kukaku(pdf, m):
     """区画図は、入稿済みチラシに載っている図をインキ量のまま取り出して使う"""
     icc = ImageCms.getOpenProfile(cmyk.ICC); t = ImageCms.buildTransform(icc, ImageCms.createProfile('sRGB'), 'CMYK', 'RGB', renderingIntent=1, flags=0x2000)
     doc = pikepdf.open(pdf)
     for o in list(doc.pages[1].Resources.XObject.values()):
-        im = pikepdf.PdfImage(o).as_pil_image(); name = {(628, 515): 'kukaku-ikkatsu', (774, 515): 'kukaku-bunkatsu'}.get(im.size)
-        if not name: continue
+        im = pikepdf.PdfImage(o).as_pil_image(); z = {(628, 515): ('kukaku-ikkatsu', 13, 1.3, 42), (774, 515): ('kukaku-bunkatsu', 111.6, 2.2, 48.6)}.get(im.size)
+        if not z: continue
         a = np.asarray(im).astype(np.float32) / 2.55; a = np.where(a.sum(2, keepdims=True) < 7, 0, a)          # 白地のごく薄いむらだけを白に戻す
-        kami(ImageCms.applyTransform(Image.fromarray((a * 2.55).round().astype(np.uint8), 'CMYK'), t), a, os.path.join(OUT, name + '.png'))
+        kami(ImageCms.applyTransform(Image.fromarray((a * 2.55).round().astype(np.uint8), 'CMYK'), t), a, os.path.join(OUT, z[0] + '.png'), m, *z[1:])
 
 
-def madori():
-    """間取り図。印刷時の差し替えを画素数で見分けるので、同じ大きさの図は下端の白の行数を変えておく"""
-    for n, f in enumerate(('ikkatsu-1f', 'ikkatsu-2f', 'ikkatsu-3f', 'bunkatsu-1f', 'bunkatsu-2f', 'bunkatsu-loft')):
+def madori(m1, m2):
+    """間取り図。位置は図面カードの左上から(mm)。印刷時の差し替えを画素数で見分けるので、同じ大きさの図は下端の白の行数を変えておく"""
+    for n, (f, m, x, y, w) in enumerate((('ikkatsu-1f', m1, 1.6, 4.8, 33.4), ('ikkatsu-2f', m1, 36.8, 4.8, 33.4), ('ikkatsu-3f', m1, 71.6, 4.8, 20.5),
+                                         ('bunkatsu-1f', m2, 7, 1.2, 39.6), ('bunkatsu-2f', m2, 52.4, 1.2, 39.6), ('bunkatsu-loft', m2, 7, 15.2, 39.6))):
         im = Image.open(os.path.join(MOTO, f + '.png')).convert('RGB'); c = Image.new('RGB', (im.width, im.height + 2 * n + 1), 'white'); c.paste(im, (0, 0))
-        kami(c, cmyk.plan(c, 1000), os.path.join(OUT, f + '.png'))
+        kami(c, cmyk.plan(c, 1000), os.path.join(OUT, f + '.png'), m, x, y, w)
 
 
 if __name__ == '__main__':
@@ -72,4 +73,7 @@ if __name__ == '__main__':
     edge(michi(e1, 105, 67, 6.4), 105, 67, 0, f('ikkatsu-exterior.jpg'), 1., 1., 1., side='left')
     edge(e2, 105, 67, .45, f('bunkatsu-exterior.jpg'), 1., 1., 1.)
     ji([e1, e2], 40, f('ji.jpg'))
-    kukaku(sys.argv[2]); madori()
+    a, b = sukashi(e1, 109, 37, .5, .55, .92, .72), sukashi(e2, 109, 37, .5, .42, .92, .72)          # 左＝一括、右＝分割の外観をそれぞれの下に透かす
+    m = np.concatenate([a, b], 1); shiku(m, f('sk-land.png')); kukaku(sys.argv[2], m)
+    m1, m2 = sukashi(e1, 93.4, 29, .5, .30, .9, .70), sukashi(e2, 93.4, 29, .5, .30, .9, .70); shiku(m1, f('sk-plan1.png')); shiku(m2, f('sk-plan2.png'), 2); madori(m1, m2)
+    shiku(sukashi(e2, 218, 32, .5, .45, 1., .56, .3), f('sk-info.png'))

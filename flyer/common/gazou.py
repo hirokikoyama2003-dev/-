@@ -3,12 +3,11 @@
 import os, sys
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageCms
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import cmyk
 MM = 350 / 25.4
 NAVY = np.array([19, 26, 34], np.float32) / 255
-KAMI = '#f7f4ee'                                                   # 生成りの地
 
 
 def tone(im, sat, gamma, gain=1., deep=.16):
@@ -52,9 +51,45 @@ def ji(ims, h, path, dark=.80, blur=9.):
     save(a, path)
 
 
-def kami(rgb, ink, path):
-    """白地の図を生成りの紙に置いた状態にする。画面用PNGと、下地の生成りと同じ配合の印刷用CMYK（.tif）を同じ形で作る。ink＝図そのもののインキ量(%)"""
-    k = np.array([int(KAMI[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
-    a = np.asarray(rgb.convert('RGB')).astype(np.float32); Image.fromarray((a * k).round().astype(np.uint8)).save(path)
-    c = 100 - (100 - ink) * (1 - np.array(cmyk.FILL[KAMI], np.float32) / 100)
-    Image.fromarray(cmyk.u8(cmyk.limit(c)), 'CMYK').save(path[:-4] + '.tif', compression='tiff_deflate'); print(os.path.basename(path), rgb.size)
+# 透かし：明るい面に建物のCGを淡い金茶で敷く（売却チラシの「高める」と同じ手法）。SHITA＝下地、KAGE＝透かしの一番濃い所（どちらもCMYK%）
+SHITA, KAGE = np.array([5, 7, 15, 0], np.float32), np.array([21, 28, 44, 6], np.float32)
+PPI = 250
+
+
+def gin(m, ink=None):
+    """透かしの濃さ m(0〜1) → インキ量(%)。ink＝上に刷る図のインキ量"""
+    c = SHITA + (KAGE - SHITA) * m[..., None]
+    return c if ink is None else 100 - (100 - ink) * (1 - c / 100)
+
+
+def dump(c, path):
+    """画面用PNGと、同じ画素数の印刷用CMYK（.tif）を並べて書き出す。印刷時は nyuko.py が .tif に差し替える"""
+    q = Image.fromarray(cmyk.u8(cmyk.limit(c)), 'CMYK'); q.save(path[:-4] + '.tif', compression='tiff_deflate')
+    ImageCms.applyTransform(q, cmyk._back).save(path); print(os.path.basename(path), q.size)
+
+
+def sukashi(im, w, h, cx, cy, zoom, power, blur=.2):
+    """写真から w×h mm の透かしの濃さを作る。cx,cy＝切り出しの中心(0〜1)、zoom＝写真の横幅のうち使う割合、power＝濃さ、blur＝ぼかしmm"""
+    W, H = round(w / 25.4 * PPI), round(h / 25.4 * PPI); cw = im.width * zoom; ch = cw * h / w; assert ch <= im.height, (cw, ch, im.size)
+    x, y = min(max(cx * im.width - cw / 2, 0), im.width - cw), min(max(cy * im.height - ch / 2, 0), im.height - ch)
+    a = np.asarray(im.convert('L').resize((W, H), Image.LANCZOS, box=(x, y, x + cw, y + ch))).astype(np.float32) / 255
+    lo, hi = np.percentile(a, [2, 97]); a = np.clip((a - lo) / (hi - lo), 0, 1) ** .62                     # 夜景のCGでも明暗が出るように広げる
+    return cv2.GaussianBlur((1 - a) * power, (0, 0), blur / 25.4 * PPI)
+
+
+def shiku(m, path, rows=0):
+    """透かしの面を書き出す。ごく弱い粒子で階調の縞を防ぐ。rows＝同じ大きさの面を画素数で見分けるために足す行数（貼る寸法は変わらない）"""
+    if rows: m = cv2.resize(m, (m.shape[1], m.shape[0] + rows), interpolation=cv2.INTER_LINEAR)
+    dump(gin(np.clip(m + np.random.default_rng(4).normal(0, .012, m.shape).astype(np.float32), 0, 1)), path)
+
+
+def kami(rgb, ink, path, m, x, y, w):
+    """白地の図を透かしの面に刷った状態にする。図の外側の紙だけに透かしを通し、図の中は無地の下地にして見やすく保つ。
+    m＝敷く面の濃さ、x,y,w＝その面の左上から図までの位置と図の幅(mm。flyer.html と同じ値)、ink＝図そのもののインキ量(%)"""
+    a = np.asarray(rgb.convert('RGB')); H, W = a.shape[:2]
+    s = (a.min(2) >= 247).astype(np.uint8); s = cv2.copyMakeBorder(s, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=1); f = np.zeros((H + 4, W + 4), np.uint8)
+    cv2.floodFill(s, f, (0, 0), 2); k = W / w
+    out = np.clip((cv2.GaussianBlur((s == 2).astype(np.float32), (0, 0), .2 * k) - .5) * 5 + .55, 0, 1)[1:-1, 1:-1]          # 境目のギザギザをならす
+    X = ((np.arange(W) + .5) / k + x) / 25.4 * PPI - .5; Y = ((np.arange(H) + .5) / k + y) / 25.4 * PPI - .5
+    g = cv2.remap(m, np.repeat(X[None], H, 0).astype(np.float32), np.repeat(Y[:, None], W, 1).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    dump(gin(g * out, ink), path)

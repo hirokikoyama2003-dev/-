@@ -1,6 +1,6 @@
 /* 売地チラシの共通部品（岡本3丁目・新町3丁目）。寸法と配色は深沢6丁目のチラシに合わせ、
-   下半分は売却チラシ（A4両面）と同じく「明るい面」と「写真をぼかした暗い地」を交互に置く */
-:root{--red:#e73c17;--navy:#16212c;--gold:#b8995f;--gold2:#d8c39a;--cream:#f7f4ee;--b:0mm}
+   下半分は売却チラシ（A4両面）と同じく「写真を淡く透かした明るい面」と「写真をぼかした暗い地」を交互に置く */
+:root{--red:#e73c17;--navy:#16212c;--gold:#b8995f;--gold2:#d8c39a;--cream:#f7f4ee;--shita:#f4ecdc;--b:0mm}
 *{box-sizing:border-box;margin:0;padding:0}
 @page{size:210mm 297mm;margin:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -55,11 +55,12 @@ h2{font-size:13pt;line-height:1;letter-spacing:.06em}
 .sp i{display:block;font-style:normal;color:var(--gold2);font-size:7pt;line-height:1.2}
 .sp i s{text-decoration:none;color:#fff;margin-left:1.4mm}
 .sp b{display:block;font-family:"Noto Serif CJK JP";font-weight:600;line-height:1.25}
-.card{background:var(--cream);border:.25mm solid var(--gold2)}
+.card{background:var(--shita) center/100% 100%;outline:.25mm solid var(--gold2);outline-offset:-.25mm}   /* 枠を border にすると透かしの画像が切られ、印刷用に差し替わらない */
 /* 概要（6段・3列の点線表） */
-.info .bg{background:var(--cream)}
+/* 透かしの面：建物のCGを淡い金茶で敷く（prep_images.py で作る） */
+.land .bg,.info .bg{background:var(--shita) center/100% 100%}
 .tbl{left:9mm;top:.6mm;width:192mm;display:grid;column-gap:3mm}
-.tbl div{display:flex;height:13px;line-height:13px;border-bottom:.15mm dotted #b3a88f;white-space:nowrap;font-size:7pt}
-.tbl span{width:16mm;color:#6a727a;flex:none}
+.tbl div{display:flex;height:13px;line-height:13px;border-bottom:.2mm dotted var(--gold);white-space:nowrap;font-size:7pt}
+.tbl span{width:16mm;color:#39414a;flex:none}
 .tbl .h span{color:var(--navy);font-weight:700}
-.note{left:9mm;top:21.5mm;width:192mm;font-size:7pt;line-height:1.3;color:#55606a;text-align:justify}
+.note{left:9mm;top:21.5mm;width:192mm;font-size:7pt;line-height:1.3;color:#39414a;text-align:justify}

@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, '../common')]
 import cmyk
-from gazou import MM, NAVY, edge, ji, kami, save, smooth, tone
+from gazou import MM, NAVY, edge, ji, kami, save, shiku, smooth, sukashi, tone
 OUT = os.path.join(HERE, 'img')
 
 
@@ -47,7 +47,7 @@ def hero(im, H, name):
     save(cv, os.path.join(OUT, name))
 
 
-def kukaku(path):
+def kukaku(path, sk):
     """販売資料の区画図をそのまま使う。Wordの改行マーク（編集記号）と画像左端の線だけを消す"""
     a = cv2.imread(path); assert a.shape[:2] == (638, 871), a.shape
     m = np.zeros(a.shape[:2], np.uint8)
@@ -57,7 +57,7 @@ def kukaku(path):
     bg = f(g * ok[..., None]) / np.maximum(f(ok), 1e-4)[..., None]; a = np.where(m[..., None] > 0, bg, g).round().astype(np.uint8)
     a = a[12:614, 6:851]
     a = cv2.resize(a, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); a = (255 - np.clip(255. - a - 3, 0, 255)).round().astype(np.uint8)   # 白地のごく薄いむらだけを白に戻す
-    im = Image.fromarray(cv2.cvtColor(a, cv2.COLOR_BGR2RGB)); kami(im, cmyk.zu(im), os.path.join(OUT, 'kukaku.png'))
+    im = Image.fromarray(cv2.cvtColor(a, cv2.COLOR_BGR2RGB)); kami(im, cmyk.zu(im), os.path.join(OUT, 'kukaku.png'), sk, 13, 1.6, 66.2)
 
 
 if __name__ == '__main__':
@@ -67,4 +67,6 @@ if __name__ == '__main__':
     edge(e, 86.4, 50, .5, f('gaikan.jpg'), 1.0, .80, 1.05, 1.03)              # 3%だけ寄せて左端の電柱を外す
     edge(l, 68.8, 37.1, .4, f('living.jpg'), .95, .78, 1.05)
     ji([l], 77, f('ji.jpg'))
-    kukaku(sys.argv[4])
+    m = sukashi(e, 127.6, 50, .42, .45, .80, .72); shiku(m, f('sk-land.png')); kukaku(sys.argv[4], m)
+    shiku(sukashi(l, 130, 63.9, .5, .45, .98, .70), f('sk-plan.png')); shiku(sukashi(l, 59.8, 25.2, .62, .25, .7, .70), f('sk-plan3.png'))
+    shiku(sukashi(e, 218, 32, .5, .42, 1., .58, .3), f('sk-info.png'))
