@@ -9,14 +9,14 @@ from PIL import Image
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'img')
 
 
-def tone(im, sat, gamma, gain=1.):
+def tone(im, sat, gamma, gain=1., deep=.16):
     """深沢・新町のチラシと写真の調子をそろえる：鮮やかさを抑え、暗部を紺、明部を生成りに寄せる"""
     a = np.asarray(im).astype(np.float32) / 255
     y = (a @ np.array([.299, .587, .114], np.float32))[..., None]
     a = y + (a - y) * sat
     a = np.clip(a, 0, 1) ** gamma * gain
     navy, warm = np.array([22, 33, 44]) / 255, np.array([1.02, .992, .952])
-    a = a + (navy - a) * .16 * (1 - y) ** 2                       # 暗部
+    a = a + (navy - a) * deep * (1 - y) ** 2                       # 暗部
     a = a * (1 + (warm - 1) * np.clip(y * 1.3 - .2, 0, 1))        # 明部
     return Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.uint8))
 
@@ -46,24 +46,27 @@ def guided(I, p, r, eps):
 def clean_sky(a):
     """空に残ったJPEGのまだら・色むらだけをならす（輪郭と木々・建物はそのまま。描き足しはしない）"""
     lab = cv2.cvtColor(a, cv2.COLOR_RGB2LAB); L = lab[..., 0] / 100
-    for c in (1, 2): lab[..., c] = guided(L, cv2.GaussianBlur(lab[..., c], (0, 0), 14), 40, 2e-3)
     s = guided(L, L, 14, 1.2e-3)
     dark = cv2.erode(cv2.GaussianBlur(L, (0, 0), 3), np.ones((17, 17)))             # 近くに暗い物（木・屋根）がある所は元のまま
     m = np.clip((dark - .38) / .14, 0, 1); m = cv2.GaussianBlur(m, (0, 0), 5)
     lab[..., 0] = (L + (s - L) * m) * 100
+    t = cv2.GaussianBlur(np.clip((L - .50) / .16, 0, 1), (0, 0), 2.5)                # 色は空だけをならす。木々は元の緑を残し、すき間の紫のにじみだけ抑える
+    for c in (1, 2):
+        o = cv2.GaussianBlur(lab[..., c], (0, 0), 5); o = np.minimum(o, 0) if c == 1 else np.maximum(o, 1.5)
+        lab[..., c] = o * (1 - t) + guided(L, cv2.GaussianBlur(lab[..., c], (0, 0), 14), 40, 2e-3) * t
     return np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
 
 
-def hero(im, y0, fade, H, name):
-    """紙面上部 218×H mm（塗り足し込み）。外観パースを全幅で置く。写真の上端は y0 mm、その上は空を延ばして紺へ、下端は fade mm の範囲で紺へ溶かす"""
-    w, h, p = round(218 * MM), round(H * MM), round((y0 + 4) * MM)
-    a = np.asarray(im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)).astype(np.float32) / 255
-    cv = np.concatenate([np.flipud(a[:p]), a])[:h].copy()
-    soft = cv2.GaussianBlur(cv, (0, 0), 70); y = (np.arange(h) / MM - 4)[:, None, None]
-    k = smooth(y, y0 - 1, y0 + 9); cv = soft * (1 - k) + cv * k                      # 延ばした空は形の残らないぼかしにする
-    cv = cv + (NAVY - cv) * (.80 * (1 - smooth(y, -2, y0 + 17)))                     # 見出しの地
-    cv = cv + (NAVY - cv) * smooth(y, *fade)
-    cv += cv2.GaussianBlur(np.random.default_rng(1).normal(0, 1, cv.shape[:2]), (0, 0), .8)[..., None] * .008   # 階調の縞を防ぐ
+def hero(im, H, name):
+    """紙面上部 218×H mm（塗り足し込み）。現地の空と緑を全幅で置く。上と左は見出しの地になるよう沈め、下端は価格帯の紺へなじませる"""
+    w, h = round(218 * MM), round(H * MM)
+    cv = clean_sky(np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255)
+    y = (np.arange(h) / MM - 4)[:, None, None]; x = (np.arange(w) / MM - 4)[None, :, None]
+    d = (1 - smooth(y, 30, 54)) * (.62 + .38 * (1 - smooth(x, 96, 150)))
+    cv = cv * (1 - d * .50) * (1 + d * np.array([-.15, -.02, .11], np.float32))        # 掛け算で沈めるので雲の表情が残る
+    cv = cv + (NAVY * 1.25 - cv) * (.36 * (1 - smooth(y, -4, 26)))
+    cv = cv + (NAVY - cv) * (.6 * smooth(y, H - 11, H - 3))
+    cv += cv2.GaussianBlur(np.random.default_rng(1).normal(0, 1, cv.shape[:2]), (0, 0), .8)[..., None] * .010   # 階調の縞を防ぐ
     Image.fromarray((np.clip(cv, 0, 1) * 255).round().astype(np.uint8)).save(os.path.join(OUT, name), quality=94, subsampling=0); print(name, (w, h))
 
 
@@ -83,9 +86,7 @@ def kukaku(path):
 if __name__ == '__main__':
     g, e, l = (Image.open(p).convert('RGB') for p in sys.argv[1:4])
     s = g.width / 1079; k = e.width / 494
-    hero(tone(e.crop((round(18 * k), 0, e.width, e.height)), 1.0, .84, 1.05), 31 - 40 * 218 / 476, (110, 116.6), 120, 'hero.jpg')
-    cut(l, (0, 0, l.width, l.height), (32 * l.width / l.height, 32), 'living.jpg', .95, .78, 1.05)
-    w = 65.4                                                                         # 空と緑（塗り足し込みの幅）。空の色むらをならしてから切り出す
-    c = tone(g.crop(tuple(round(v * s) for v in (200, 48, 905, 48 + 705 * 32 / w))), 1.08, .9, 1.02).resize((round(w * MM), round(32 * MM)), Image.LANCZOS)
-    Image.fromarray((clean_sky(np.asarray(c).astype(np.float32) / 255) * 255).round().astype(np.uint8)).save(os.path.join(OUT, 'genkyo.jpg'), quality=94, subsampling=0); print('genkyo.jpg', c.size)
+    H = 82; hero(tone(g.crop(tuple(round(v * s) for v in (200, 76, 905, 76 + 705 * H / 218))), 1.22, .84, 1.04, .05), H, 'hero.jpg')
+    cut(e, (18 * k, 0, e.width, (494 - 18) * k * 37.6 / 58), (58, 37.6), 'gaikan.jpg', 1.0, .80, 1.05)
+    cut(l, (0, 0, l.width, l.height), (58, 58 * l.height / l.width), 'living.jpg', .95, .78, 1.05)
     kukaku(sys.argv[4])
