@@ -6,9 +6,9 @@
 """
 import math, os
 HERE = os.path.dirname(os.path.abspath(__file__))
-WOOD, WATER, STORE, LDK = '#f4e6b4', '#cfe8e3', '#eedcbd', '#f8dad2'
-LEAF, LEAF2 = '#a9cf8f', '#7fb08a'
-WALL, LINE, THIN, BOARD, RED, NAVY = '#8e959b', '#39414a', '#5d6670', '#dccb95', '#e73c17', '#16212c'
+WOOD, WATER, STORE, LDK = '#f3e6c0', '#d1eae4', '#f0ddc6', '#f7dbd6'
+LEAF, LEAF2 = '#bcd0ac', '#90a893'
+WALL, LINE, THIN, BOARD, RED, NAVY = '#a7abae', '#39414a', '#5d6670', '#e7d6a8', '#e73c17', '#16212c'
 SANS, SERIF = 'Noto Sans CJK JP', 'Noto Serif CJK JP'
 
 

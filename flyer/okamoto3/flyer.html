@@ -12,7 +12,7 @@ body{font-family:"Noto Sans CJK JP";font-size:7pt;line-height:1.45;color:#1f2a35
 .serif{font-family:"Noto Serif CJK JP"}
 /* 空と緑（現況写真） */
 .hero{position:absolute;left:-4mm;top:-4mm;width:218mm;height:90mm;background:#0e151c url(img/hero.jpg) center/100% 100%}
-.shade{position:absolute;left:-4mm;top:-4mm;width:218mm;height:90mm;background:linear-gradient(100deg,rgba(14,30,54,.62) 0%,rgba(14,30,54,.42) 40%,rgba(14,30,54,0) 70%)}
+.shade{position:absolute;left:-4mm;top:-4mm;width:218mm;height:90mm;background:linear-gradient(100deg,rgba(22,33,44,.66) 0%,rgba(22,33,44,.44) 42%,rgba(22,33,44,0) 74%)}
 .eyebrow{position:absolute;left:9mm;top:8.8mm;font-size:8pt;letter-spacing:.17em;font-weight:500;color:#fff;white-space:nowrap}
 .eyebrow b{color:var(--gold2);font-weight:500}
 h1{position:absolute;left:9mm;top:15mm;font-family:"Noto Serif CJK JP";font-weight:700;font-size:37pt;line-height:1.32;letter-spacing:.03em;color:#fff;white-space:nowrap;font-feature-settings:"palt"}
@@ -72,11 +72,12 @@ h1{position:absolute;left:9mm;top:15mm;font-family:"Noto Serif CJK JP";font-weig
 .ptitle .d{font-size:7.1pt;line-height:1.42;margin-top:.5mm;white-space:nowrap;color:#33404c}
 .pers{position:absolute;left:154mm;width:47mm;height:20.6mm;background-size:100% 100%}
 .pers p{position:absolute;left:0;bottom:0;background:rgba(10,16,24,.62);color:#fff;font-size:7pt;line-height:1.3;padding:.3mm 1.4mm;white-space:nowrap}
-.fl{position:absolute;font-family:"Noto Serif CJK JP";font-weight:700;font-size:12pt;line-height:1;color:var(--red)}
-.tip{position:absolute;background:var(--red);color:#fff;font-weight:700;font-size:7.2pt;line-height:1.35;padding:.6mm 1.5mm;white-space:nowrap;text-align:center}
-.tip::after{content:"";position:absolute;border:1.3mm solid #e73c17;border-color:transparent}
-.tip.r::after{left:100%;top:50%;margin-top:-1.3mm;border-left-color:var(--red)}
-.tip.u::after{left:50%;bottom:100%;margin-left:-1.3mm;border-bottom-color:var(--red)}
+.fl{position:absolute;font-family:"Noto Serif CJK JP";font-weight:700;font-size:11pt;line-height:1;color:var(--navy);white-space:nowrap}
+.fl::before{content:"";display:inline-block;width:1.7mm;height:1.7mm;background:var(--red);margin-right:1.1mm;vertical-align:.2em}
+.tip{position:absolute;background:var(--navy);color:#fff;border-left:.9mm solid var(--red);font-weight:700;font-size:7.2pt;line-height:1.35;padding:.6mm 1.1mm;white-space:nowrap;text-align:center}
+.tip::after{content:"";position:absolute;border:1.3mm solid #16212c;border-color:transparent}
+.tip.r::after{left:100%;top:50%;margin-top:-1.3mm;border-left-color:var(--navy)}
+.tip.u::after{left:50%;bottom:100%;margin-left:-1.3mm;border-bottom-color:var(--navy)}
 .tip.a::after{left:19%}
 /* 概要 */
 .info{position:absolute;left:0;top:235mm;width:210mm;height:37mm}
@@ -112,9 +113,9 @@ h1{position:absolute;left:9mm;top:15mm;font-family:"Noto Serif CJK JP";font-weig
 
 <section class="plan"><img src="img/plan.svg">
  <div class="ptitle"><div class="h">参考プラン</div><div class="k">50帖のLDKに、サウナ。<br>車は最大4台。</div><div class="d">4LDK＋書斎2室／3階建て<br>延床 約119.92坪（396.46㎡）<br>※車庫40.58㎡を含む</div></div>
- <div class="fl" style="left:83.4mm;top:61.5mm">1F</div><div class="fl" style="left:106.5mm;top:22mm">2F</div><div class="fl" style="left:193.4mm;top:22.5mm">3F</div>
+ <div class="fl" style="left:82.6mm;top:61.5mm">1F</div><div class="fl" style="left:103.4mm;top:22mm">2F</div><div class="fl" style="left:192.4mm;top:22.5mm">3F</div>
  <div class="tip u" style="left:9.8mm;top:61.6mm">車は最大4台</div>
- <div class="tip" style="left:30.6mm;top:63.6mm">車庫から使える収納<br>アウトドア用品などに</div>
+ <div class="tip" style="left:29.8mm;top:63.6mm">車庫から使える収納<br>アウトドア用品などに</div>
  <div class="tip u a" style="left:77.1mm;top:42mm">玄関の先に<br>中庭が見える<br>広々ホール</div>
  <div class="tip r" style="left:91mm;top:3.6mm">サウナ・水風呂と<br>屋根付きの<br>休憩スペース</div>
  <div class="tip u" style="left:95.6mm;top:63.6mm">広々パントリー</div>
@@ -133,7 +134,7 @@ h1{position:absolute;left:9mm;top:15mm;font-family:"Noto Serif CJK JP";font-weig
   <div><span>地目</span>宅地</div><div><span>接道</span>約5.8m公道・約5.0m公道</div><div><span>情報有効期限</span>2027年1月31日</div>
   <div><span>周辺環境</span>岡本こもれび保育園 約400m（徒歩5分）</div><div>聖ドミニコ学園 約980m（徒歩13分）</div><div>岡本静嘉堂緑地 約950m（徒歩12分）</div>
  </div>
- <div class="note">※価格は土地のみで、建物代金・諸費用は含みません。参考プランは建物の一例で、採用するかどうかは土地購入者の自由です。測量・構造計算・行政指導等により変更になる場合があります。建物イメージは図面や実際と異なります。富士山は天候や周辺の建物等により見えない場合があり、将来の眺望を保証するものではありません。徒歩分数は80mを1分として算出（端数切上げ）。通学区域は変更される場合があります。写真は明るさ等を調整しています。図面と現況が異なる場合は現況を優先します。</div>
+ <div class="note">※価格は土地のみで、建物代金・諸費用は含みません。参考プランは建物の一例で、採用するかどうかは土地購入者の自由です。測量・構造計算・行政指導等により変更になる場合があります。建物イメージは図面や実際と異なります。富士山は天候や周辺の建物等により見えない場合があり、将来の眺望を保証するものではありません。徒歩分数は80mを1分として算出（端数切上げ）。通学区域は変更される場合があります。写真は明るさ・色合いを調整しています。図面と現況が異なる場合は現況を優先します。</div>
 </section>
 
 <footer data-obi="okamoto"></footer>
