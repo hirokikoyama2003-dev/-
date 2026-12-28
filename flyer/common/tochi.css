@@ -1,0 +1,57 @@
+/* 売地チラシの共通部品（岡本3丁目・新町3丁目）。寸法と配色は深沢6丁目のチラシに合わせ、
+   下半分は売却チラシ（A4両面）と同じく「明るい面」と「写真をぼかした暗い地」を交互に置く */
+:root{--red:#e73c17;--navy:#16212c;--gold:#b8995f;--gold2:#d8c39a;--cream:#f7f4ee;--b:0mm}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:210mm 297mm;margin:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Noto Sans CJK JP";font-size:7pt;line-height:1.45;color:#1f2a35;font-feature-settings:"palt"}
+.page{position:relative;width:calc(210mm + 2*var(--b));height:calc(297mm + 2*var(--b));overflow:hidden;background:var(--cream)}
+.sheet{position:absolute;left:var(--b);top:var(--b);width:210mm;height:297mm}
+section{position:absolute;left:0;width:210mm}
+section>*{position:absolute}
+.bg{left:-4mm;top:0;width:218mm;height:100%}
+h1,h2,h3{font-family:"Noto Serif CJK JP";font-weight:600;white-space:nowrap}
+.cap{background:rgba(10,16,24,.62);color:#fff;font-size:7pt;line-height:1.3;padding:.5mm 2mm;white-space:nowrap}
+/* 上部：紙幅いっぱいの現況写真。英字・大見出し・金の丸は深沢と同じ位置 */
+.top{top:0;color:#fff}
+.top .bg{top:-4mm;height:calc(100% + 4mm);background:#0e151c center/100% 100%}
+.eyebrow{left:9mm;top:7.6mm;font-size:7.5pt;letter-spacing:.2em;font-weight:500;white-space:nowrap}
+.eyebrow b{color:var(--gold2);font-weight:500}
+h1{line-height:1}
+.maru{left:176.2mm;top:7.6mm;width:24.8mm;height:24.8mm;border-radius:50%;border:.3mm solid var(--gold2);background:rgba(10,16,24,.55);text-align:center;font-family:"Noto Serif CJK JP";font-weight:600;white-space:nowrap}
+.maru i{display:block;font-style:normal;color:var(--gold2);font-size:7pt;line-height:1;margin-top:4.7mm;letter-spacing:.14em;padding-left:.14em}
+.maru b{display:block;font-weight:600;font-size:17pt;line-height:1;margin-top:1.9mm;letter-spacing:.12em;padding-left:.12em}
+.maru u{display:block;text-decoration:none;color:var(--gold2);font-size:7.6pt;line-height:1;margin-top:1.9mm}
+.top .cap{right:9mm;bottom:1.8mm}
+/* 価格帯 */
+.deal{color:#fff}
+.deal .bg{background:var(--navy)}
+.tag{background:var(--red);color:#fff;font-weight:700;font-size:8pt;line-height:4.4mm;height:4.6mm;padding:.35mm 2mm 0;letter-spacing:.08em;white-space:nowrap}
+.pp{font-family:"Noto Serif CJK JP";font-weight:600;color:var(--gold2);line-height:1;letter-spacing:.01em;white-space:nowrap}
+.pp small{font-size:.5em;margin-left:.8mm}
+.box{width:18.6mm;height:15mm;border:.2mm solid #6a727a;text-align:center;white-space:nowrap}
+.box i{display:block;font-style:normal;color:var(--gold2);font-size:7pt;line-height:1;margin-top:1.7mm}
+.box b{display:block;font-family:"Noto Serif CJK JP";font-weight:600;font-size:12pt;line-height:1;margin-top:1.4mm}
+.box b small{font-size:7.6pt}
+.box u{display:block;text-decoration:none;font-size:7pt;line-height:1;margin-top:1.4mm;letter-spacing:-.02em}
+/* 小見出し：深沢の OPEN HOUSE と同じ、金の札＋明朝 */
+.gold{background:var(--gold);color:#fff;font-weight:700;font-size:7pt;line-height:3.9mm;height:3.9mm;padding:0 1.6mm;letter-spacing:.14em;white-space:nowrap}
+h2{font-size:13pt;line-height:1;letter-spacing:.06em}
+/* 条件表 */
+.facts div{display:flex;border-bottom:.15mm solid var(--gold);white-space:nowrap;font-weight:700;letter-spacing:-.02em}
+.facts span{font-weight:400;font-size:7pt;color:#33404c;flex:none}
+/* 参考プラン：ぼかした写真の地と、金の細枠の図面カード */
+.dark{color:#fff}
+.dark .bg{background:#0e151c center/100% 100%}
+.sp{display:flex;justify-content:space-between;white-space:nowrap}
+.sp i{display:block;font-style:normal;color:var(--gold2);font-size:7pt;line-height:1.2}
+.sp i s{text-decoration:none;color:#fff;margin-left:1.4mm}
+.sp b{display:block;font-family:"Noto Serif CJK JP";font-weight:600;line-height:1.25}
+.card{background:var(--cream);border:.25mm solid var(--gold2)}
+/* 概要（6段・3列の点線表） */
+.info .bg{background:var(--cream)}
+.tbl{left:9mm;top:.6mm;width:192mm;display:grid;column-gap:3mm}
+.tbl div{display:flex;height:13px;line-height:13px;border-bottom:.15mm dotted #b3a88f;white-space:nowrap;font-size:7pt}
+.tbl span{width:16mm;color:#6a727a;flex:none}
+.tbl .h span{color:var(--navy);font-weight:700}
+.note{left:9mm;top:21.5mm;width:192mm;font-size:7pt;line-height:1.3;color:#55606a;text-align:justify}

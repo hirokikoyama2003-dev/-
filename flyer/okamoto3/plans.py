@@ -6,10 +6,10 @@
 """
 import math, os
 HERE = os.path.dirname(os.path.abspath(__file__))
-WOOD, WATER, STORE, LDK = '#dcc594', '#b9d0c8', '#d9bd98', '#e6bfb2'
-FLOOR, CREAM = '#efe6d2', '#f7f4ee'                         # 床（白は使わない）・濃紺の地に置く文字
+WOOD, WATER, STORE, LDK = '#f3e6c0', '#d1eae4', '#f0ddc6', '#f7dbd6'
+FLOOR = '#f7f4ee'                                           # 床・図面カードの地（白は使わない）
 LEAF, LEAF2 = '#bcd0ac', '#90a893'
-WALL, LINE, THIN, BOARD, RED, NAVY = '#a0978a', '#39414a', '#5d6670', '#cbb27c', '#e73c17', '#16212c'
+WALL, LINE, THIN, BOARD, RED, NAVY = '#a7abae', '#39414a', '#5d6670', '#e7d6a8', '#e73c17', '#16212c'
 SANS, SERIF = 'Noto Sans CJK JP', 'Noto Serif CJK JP'
 SCALE = 1.12
 
@@ -171,7 +171,7 @@ def f1(dx, dy):
     s.text(1380, 775, 'ホール', 12.5); s.text(1016, 775, '玄関', 13); s.text(712, 775, 'ポーチ', 11); s.text(440, 775, 'アプローチ', 11.4)
     s.text(1091, 985, 'SIC', 8.6, None); s.text(1093, 1300, '収納', 9.6, '約3.0帖'); s.text(1388, 1245, 'ゲストルーム', 13.4, '約13.7帖', 700)
     s.text(1445, 935, '洗面', 10); s.text(1541, 935, 'トイレ', 7.6); s.text(735, 1165, 'ガレージ 2台', 13, None, 700); s.text(1438, 1508, 'ウッドデッキ', 11.5, bg=FLOOR)
-    s.text(240, 1165, '屋外 2台', 11.5, c=CREAM)
+    s.text(240, 1165, '屋外 2台', 11.5)
     return s
 
 
@@ -248,14 +248,14 @@ def f3(dx, dy):
 def note(o, x, y, lines, pts, size=13.8, anchor='start'):
     """注記：太字の短い文＋赤い細線（先端に点）"""
     for k, v in enumerate(lines):
-        o.append(f'<text x="{x}" y="{y + k * size * 1.32:.1f}" font-size="{size}" font-weight="700" font-family="{SANS}" fill="{CREAM}" text-anchor="{anchor}">{v}</text>')
+        o.append(f'<text x="{x}" y="{y + k * size * 1.32:.1f}" font-size="{size}" font-weight="700" font-family="{SANS}" fill="{NAVY}" text-anchor="{anchor}">{v}</text>')
     o.append(f'<polyline points="{" ".join("%g,%g" % p for p in pts)}" fill="none" stroke="{RED}" stroke-width="1.1"/><circle cx="{pts[-1][0]}" cy="{pts[-1][1]}" r="2.6" fill="{RED}"/>')
 
 
 def svg(W, H, floors, label, notes=(), x0=0):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} 0 {W} {H}" width="{W}" height="{H}">'] + [v for f in floors for v in f.o]
     for x, y, v in label:
-        o.append(f'<text x="{x}" y="{y}" font-size="21" font-weight="700" font-family="{SERIF}" fill="{CREAM}">{v}</text>')
+        o.append(f'<text x="{x}" y="{y}" font-size="21" font-weight="700" font-family="{SERIF}" fill="{NAVY}">{v}</text>')
     for a, k in notes: note(o, *a, **k)
     return o
 
@@ -268,7 +268,7 @@ def plan():
         ((438, 262, ['玄関の先に', '中庭'], [(424, 246), (424, 200)]), m),
         ((236, 380, ['車庫から', '使える収納'], [(267, 364), (267, 338)]), m),
         ((486, 380, ['広々パントリー'], [(530, 364), (530, 344)]), {})])
-    o.append(compass(448, 338, 12, 155.2, CREAM, '#21303e'))                    # 方位: 元図の方位記号と同じ向き（北は左やや上）
+    o.append(compass(448, 338, 12, 155.2, NAVY, FLOOR))                    # 方位: 元図の方位記号と同じ向き（北は左やや上）
     return '\n'.join(o + ['</svg>'])
 
 
