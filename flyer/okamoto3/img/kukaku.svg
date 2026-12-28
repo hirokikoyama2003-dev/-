@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 1740 1330">
+<polygon points="20,1213 1035,35 1690,35 1687,257 1232,248 1165,296 385,1213" fill="#d6dadf"/>
+<polygon points="385,1213 1165,296 1232,248 1687,257 1666,1213" fill="#efe6d2" stroke="#16212c" stroke-width="9" stroke-linejoin="round"/>
+<text x="1440" y="168" font-size="68" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="middle">約5.0m 公道</text>
+<text x="735" y="640" font-size="68" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="middle" transform="rotate(-49.6 735 640)">約5.8m 公道</text>
+<text x="1245" y="640" font-size="66" font-weight="500" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="middle">土地面積</text>
+<text x="1245" y="800" font-size="152" font-weight="700" font-family="Noto Serif CJK JP" fill="#e73c17" text-anchor="middle"><tspan font-size="84">約</tspan>139.71<tspan font-size="84">坪</tspan></text>
+<text x="1245" y="900" font-size="72" font-weight="500" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="middle">461.87㎡（公簿）</text>
+<polygon points="985,1262 1045,1262 1015,1308" fill="#e73c17"/>
+<text x="1068" y="1310" font-size="66" font-weight="700" font-family="Noto Sans CJK JP" fill="#e73c17" text-anchor="start">富士山の方角</text>
+<circle cx="330" cy="560" r="63.96" fill="#ffffff" stroke="#16212c" stroke-width="4.68"/><polygon points="248.57,522.38 396.85,554.80 361.86,574.72 369.36,614.28" fill="#16212c"/><text x="206.09" y="530.82" font-size="78.0" text-anchor="middle" font-family="Noto Sans CJK JP" font-weight="700" fill="#16212c">N</text>
+</svg>
