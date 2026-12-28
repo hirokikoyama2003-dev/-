@@ -94,6 +94,19 @@ def plan(im, ppi):
     return out
 
 
+ZU = set()   # 販売資料の図（ぼかしのある絵＋黒い文字）として扱うPNGの画素数
+
+
+def zu(im):
+    """販売資料の図: 絵や薄い地色は写真と同じICC変換、黒・灰色の文字と線だけKで刷る（版ずれでにじまない）"""
+    a = np.array(im.convert('RGB')).astype(np.float32); mx, sat = a.max(2), a.max(2) - a.min(2)
+    w = (np.clip((44 - sat) / 16, 0, 1) * np.clip((228 - mx) / 40, 0, 1))[..., None]
+    k = np.zeros(a.shape[:2] + (4,), np.float32); k[..., 3] = grey_curve()[mx.round().astype(int)]
+    out = cmyk(im) * (1 - w) + k * w
+    out[a.min(2) >= 254] = 0
+    return out
+
+
 def mat(o):
     return np.array([[float(o[0]), float(o[1]), 0], [float(o[2]), float(o[3]), 0], [float(o[4]), float(o[5]), 1]])
 
@@ -282,7 +295,7 @@ def convert(path, pdf):
                 im = pikepdf.PdfImage(p['o']).as_pil_image()
                 done[p['name']] = '/Pl%d' % len(done)
                 ppi = im.width / (np.hypot(*p['ctm'][0, :2]) / 72)
-                xobj[done[p['name']]] = add_image(pdf, u8(limit(plan(im, ppi))), False)
+                xobj[done[p['name']]] = add_image(pdf, u8(limit(zu(im) if im.size in ZU else plan(im, ppi))), False)
                 info.append(('間取り', im.width, im.height, round(ppi)))
 
     # ---- 2回目: 書き出し

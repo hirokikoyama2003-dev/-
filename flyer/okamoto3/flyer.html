@@ -10,57 +10,61 @@ body{font-family:"Noto Sans CJK JP";font-size:7pt;line-height:1.45;color:#1f2a35
 .sheet{position:absolute;left:var(--b);top:var(--b);width:210mm;height:297mm}
 .sheet>*,.sheet section>*{position:absolute}
 .serif,h1,h2{font-family:"Noto Serif CJK JP"}
-/* 上部 0–146：現況写真を一枚絵に */
-.top{left:-4mm;top:-4mm;width:218mm;height:150mm;background:#0e151c url(img/top.jpg) center/100% 100%}
-.label{left:var(--m);top:12mm;background:var(--red);color:#fff;font-family:"Noto Serif CJK JP";font-weight:600;font-size:13pt;line-height:1;letter-spacing:.04em;padding:2.1mm 3.4mm 2.3mm;white-space:nowrap}
-.logo{right:var(--m);top:11.4mm;width:34mm}
-h1{left:var(--m);top:24mm;color:#fff;font-weight:600;font-size:46pt;line-height:1.23;letter-spacing:.015em;white-space:nowrap}
+/* 上部 0–91：現況写真（空と緑） */
+.top{left:-4mm;top:-4mm;width:218mm;height:95mm;background:#0e151c url(img/top.jpg) center/100% 100%}
+.label{left:var(--m);top:9.4mm;background:var(--red);color:#fff;font-family:"Noto Serif CJK JP";font-weight:600;font-size:12.4pt;line-height:1;letter-spacing:.04em;padding:2mm 3.2mm 2.2mm;white-space:nowrap}
+.logo{right:var(--m);top:9mm;width:32mm}
+h1{left:var(--m);top:19.4mm;color:#fff;font-weight:600;font-size:43.6pt;line-height:1.2;letter-spacing:.015em;white-space:nowrap}
 .cap{color:#fff;font-size:7.4pt;font-weight:500;line-height:1.35;white-space:nowrap}
-.top-cap{left:var(--m);top:107.6mm}
-/* 価格・距離・区画図 */
-.price{left:var(--m);top:115.4mm;color:#fff;white-space:nowrap}
+.top-cap{right:var(--m);top:57.2mm}
+/* 価格・土地・距離 */
+.price{left:var(--m);top:61.6mm;color:#fff;white-space:nowrap}
 .price .l{font-size:9.4pt;font-weight:500;line-height:1.3}
-.price .p{font-family:"Noto Serif CJK JP";font-weight:700;color:var(--gold2);font-size:42pt;line-height:1.1;margin-left:-.5mm}
-.price .p small{font-size:19pt;margin-left:.8mm}
-.price .u{font-size:9.4pt;font-weight:500;line-height:1.5;margin-top:.2mm}
-.walk{left:100mm;top:117.2mm;width:47mm;color:#fff;border-left:.2mm solid #b8995f;padding-left:5mm}
-.walk div{display:flex;align-items:baseline;justify-content:space-between;white-space:nowrap;height:6.2mm;font-size:8.8pt;font-weight:500}
-.walk b{font-family:"Noto Serif CJK JP";font-weight:600;font-size:8.8pt}
-.walk b em{font-style:normal;font-size:17pt;line-height:1;margin:0 .5mm 0 .8mm}
-.ku{left:151.4mm;top:106mm;width:46.6mm}
-/* 参考プラン 146–225 */
-.plan{left:0;top:146mm;width:210mm;height:79mm}
-.plan .tag{left:var(--m);top:4.6mm;background:var(--red);color:#fff;font-weight:700;font-size:8.4pt;line-height:1;padding:1.1mm 1.9mm 1.25mm;white-space:nowrap}
-.plan h2{left:var(--m);top:11mm;font-weight:700;font-size:14pt;line-height:1.24;letter-spacing:.01em;color:var(--navy);white-space:nowrap}
-.plan .svg{left:12mm;top:4.6mm;width:184mm}
-.area{left:var(--m);top:66mm;font-size:7pt;line-height:1.36;color:#33404c;white-space:nowrap}
-.area b{display:block;font-size:7.6pt;color:var(--navy);line-height:1.4}
-.ph{left:152mm;width:62mm;background-size:100% 100%}
-.ph1{top:37.4mm;height:24mm;background-image:url(img/gaikan.jpg)}
-.ph2{top:61.4mm;height:17.6mm;background-image:url(img/living.jpg)}
-.ph p{position:absolute;left:2mm;bottom:.9mm}
-/* 概要 225–263 */
-.info{left:0;top:225mm;width:210mm;height:38mm}
-.info .bg{left:-4mm;top:0;width:218mm;height:38.4mm;background:var(--cream)}
-.tbl{left:var(--m);top:2.4mm;width:186mm;display:grid;grid-template-columns:67.6mm 70.6mm 1fr;column-gap:0}
-.tbl div{display:flex;height:3.55mm;line-height:3.55mm;white-space:nowrap;font-size:7.4pt}
+.price .p{font-family:"Noto Serif CJK JP";font-weight:700;color:var(--gold2);font-size:41pt;line-height:1.08;margin-left:-.5mm}
+.price .p small{font-size:18.5pt;margin-left:.8mm}
+.price .u{font-size:9.2pt;font-weight:500;line-height:1.4;margin-top:1.2mm}
+.land{left:97.4mm;top:64mm;height:23mm;color:#fff;border-left:.2mm solid #b8995f;padding-left:4.6mm;white-space:nowrap;font-size:9pt;font-weight:500;line-height:1.45}
+.land b{display:block;font-family:"Noto Serif CJK JP";font-weight:700;font-size:21pt;line-height:1.24}
+.land b small{font-size:11pt;margin-left:.4mm}
+.walk{left:148.6mm;top:64mm;width:49.4mm;height:23mm;color:#fff;border-left:.2mm solid #b8995f;padding-left:4.6mm}
+.walk div{display:flex;align-items:baseline;justify-content:space-between;white-space:nowrap;height:5.75mm;font-size:8.8pt;font-weight:500}
+.walk b{font-family:"Noto Serif CJK JP";font-weight:600;font-size:8.6pt}
+.walk b em{font-style:normal;font-size:15.5pt;line-height:1;margin:0 .4mm 0 .7mm}
+/* 建物イメージ 91–156.4：切らずに全体を載せる */
+.cg{top:91mm;height:65.4mm;width:108.7mm;background-size:100% 100%}
+.cg1{left:-4mm;background-image:url(img/cg_gaikan.jpg)}
+.cg2{left:105.3mm;background-image:url(img/cg_living.jpg)}
+.cg p{position:absolute;bottom:1.6mm;right:3mm}
+.cg2 p{right:16mm}
+/* 参考プラン 156.4–234 */
+.plan{left:0;top:156.4mm;width:210mm;height:77.6mm}
+.plan .tag{left:var(--m);top:4.2mm;background:var(--red);color:#fff;font-weight:700;font-size:8.4pt;line-height:1;padding:1.1mm 1.9mm 1.25mm;white-space:nowrap}
+.plan h2{left:var(--m);top:10mm;font-weight:700;font-size:13.4pt;line-height:1.24;letter-spacing:.01em;color:var(--navy);white-space:nowrap}
+.plan .svg{left:12mm;top:4.2mm;width:173mm}
+.area{left:var(--m);top:72.2mm;font-size:7.4pt;line-height:1.4;color:#33404c;white-space:nowrap}
+.area b{font-size:9pt;color:var(--navy);margin-right:2mm}
+.ku{left:136mm;top:31.2mm;width:64mm}
+/* 概要 234–270.4 */
+.info{left:0;top:234mm;width:210mm;height:36.4mm}
+.info .bg{left:-4mm;top:0;width:218mm;height:36.8mm;background:var(--cream)}
+.tbl{left:var(--m);top:1.9mm;width:186mm;display:grid;grid-template-columns:67.6mm 70.6mm 1fr;column-gap:0}
+.tbl div{display:flex;height:3.45mm;line-height:3.45mm;white-space:nowrap;font-size:7.4pt}
 .tbl span{width:15.4mm;color:#6a727a;flex:none}
-  .tbl div:nth-child(3n+2) span{width:16.4mm}
-.note{left:var(--m);top:24.4mm;width:186mm;font-size:7pt;line-height:1.3;color:#55606a;text-align:justify}
-/* 問い合わせ 263–297 */
-.co{left:0;top:263mm;width:94mm;height:34mm;color:#fff}
-.co .bg{left:-4mm;top:0;width:98.4mm;height:38mm;background:var(--navy)}
-.co h2{left:var(--m);top:4mm;font-weight:600;font-size:15pt;line-height:1.2;letter-spacing:.02em;white-space:nowrap}
-.co p{left:var(--m);top:11mm;font-size:7pt;font-weight:500;line-height:1.44;white-space:nowrap}
-.co p b{font-size:8.6pt;font-weight:700;line-height:1.6}
-.cta{left:94mm;top:263mm;width:116mm;height:34mm;color:#fff}
-.cta .bg{left:0;top:0;width:120mm;height:38mm;background:var(--red)}
-.cta .l{left:6mm;top:5mm;font-size:10pt;font-weight:700;line-height:1.3;white-space:nowrap}
-.cta .t{left:5.6mm;top:10mm;font-weight:700;font-size:31.5pt;line-height:1.1;letter-spacing:.01em;white-space:nowrap}
-.cta .h{left:6mm;top:23.6mm;font-size:9pt;font-weight:500;line-height:1.4;white-space:nowrap}
-.cta .q{right:var(--m);top:5.4mm;width:19mm;height:19mm;background:#fff;padding:1.3mm}
+.tbl div:nth-child(3n+2) span{width:16.4mm}
+.note{left:var(--m);top:23.2mm;width:186mm;font-size:7pt;line-height:1.28;color:#55606a;text-align:justify}
+/* 問い合わせ 270.4–297 */
+.co{left:0;top:270.4mm;width:94mm;height:26.6mm;color:#fff}
+.co .bg{left:-4mm;top:0;width:98.4mm;height:31mm;background:var(--navy)}
+.co p{left:var(--m);top:2.9mm;font-size:7pt;font-weight:500;line-height:1.42;white-space:nowrap}
+.co p b{font-size:9pt;font-weight:700;line-height:1.55}
+.cta{left:94mm;top:270.4mm;width:116mm;height:26.6mm;color:#fff}
+.cta .bg{left:0;top:0;width:120mm;height:31mm;background:var(--red)}
+.cta .l{left:6mm;top:3mm;font-size:9.6pt;font-weight:700;line-height:1.3;white-space:nowrap}
+.cta .t{left:5.6mm;top:6.6mm;font-weight:700;font-size:31.5pt;line-height:1.1;letter-spacing:.01em;white-space:nowrap}
+.cta .h{left:6mm;top:18.8mm;font-size:8.8pt;font-weight:500;line-height:1.4;white-space:nowrap}
+.cta .q{right:var(--m);top:3mm;width:17mm;height:17mm;background:#fff;padding:1.2mm}
 .cta .q img{display:block;width:100%}
-.cta .c{right:var(--m);top:25mm;width:19mm;font-size:7pt;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap}
+.cta .c{right:var(--m);top:20.2mm;width:17mm;font-size:7pt;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap}
 </style></head><body><div class="page"><div class="sheet">
 
 <div class="top"></div>
@@ -70,14 +74,16 @@ h1{left:var(--m);top:24mm;color:#fff;font-weight:600;font-size:46pt;line-height:
 <div class="cap top-cap">現地から見た空と緑（現況写真・富士山は写っていません）</div>
 
 <div class="price"><div class="l">販売価格（土地のみ・建物別途）</div><div class="p">2億7,900<small>万円</small></div><div class="u">坪単価 約199.7万円／お好きな住宅会社で建てられます</div></div>
+<div class="land">土地面積<b>139.71<small>坪</small></b>461.87㎡（公簿）<br>2つの公道に面した角地</div>
 <div class="walk"><div>区立砧南小学校<b>徒歩<em>8</em>分</b></div><div>区立砧南中学校<b>徒歩<em>9</em>分</b></div><div>岡本公園<b>徒歩<em>9</em>分</b></div><div>都立砧公園<b>徒歩<em>17</em>分</b></div></div>
-<img class="ku" src="img/kukaku.svg">
+
+<div class="cg cg1"><p class="cap">外観イメージ（CG）</p></div><div class="cg cg2"><p class="cap">室内イメージ（CG）</p></div>
 
 <section class="plan">
+ <img class="ku" src="img/kukaku.png">
  <img class="svg" src="img/plan.svg">
  <div class="tag">参考プラン</div><h2>50帖のLDKに、<br>サウナ。<br>車は最大4台。</h2>
- <div class="area"><b>4LDK＋書斎2室</b>延床 396.46㎡（約119.92坪）<br>※車庫40.58㎡を含む</div>
- <div class="ph ph1"><p class="cap">建物イメージ（CG）</p></div><div class="ph ph2"><p class="cap">建物イメージ（CG）</p></div>
+ <div class="area"><b>4LDK＋書斎2室</b>延床 396.46㎡（約119.92坪）　※車庫40.58㎡を含む</div>
 </section>
 
 <section class="info"><div class="bg"></div>
@@ -89,14 +95,13 @@ h1{left:var(--m);top:24mm;color:#fff;font-weight:600;font-size:46pt;line-height:
   <div><span>高速道路</span>東名 東京IC 約1.7km／首都高 用賀 約2.2km</div><div><span>地区計画</span>大蔵・岡本・鎌田・瀬田地区地区計画</div><div><span>取引態様</span>媒介</div>
   <div><span>土地面積</span>461.87㎡（約139.71坪）公簿</div><div><span>接道</span>約5.8m公道・約5.0m公道（角地）</div><div><span>有効期限</span>2027年1月31日</div>
  </div>
- <div class="note">※価格に建物代金・諸費用は含みません。参考プランは建物の一例で、採用するかどうかは土地購入者の自由です。測量・構造計算・行政指導等により変更になる場合があります。建物イメージは図面や実際と異なり、車・家具・植栽は含みません。富士山は天候や周辺の建物等により見えない場合があり、将来の眺望を保証するものではありません。徒歩分数は80mを1分として算出（端数切上げ）：小学校約650m、中学校約710m、岡本公園約700m、砧公園約1.3km。通学区域は変更される場合があります。写真は明るさ・色合いを調整しています。図面と現況が異なる場合は現況を優先します。</div>
+ <div class="note">※価格に建物代金・諸費用は含みません。区画図の土地面積は462.00㎡（約139.75坪）の表記で、公簿面積と異なります。参考プランは建物の一例で、採用するかどうかは土地購入者の自由です。測量・構造計算・行政指導等により変更になる場合があります。建物イメージは図面や実際と異なり、車・家具・植栽は含みません。富士山は天候や周辺の建物等により見えない場合があり、将来の眺望を保証するものではありません。徒歩分数は80mを1分として算出（端数切上げ）。通学区域は変更される場合があります。写真は明るさ・色合いを調整しています。図面・区画図と現況が異なる場合は現況を優先します。</div>
 </section>
 
 <section class="co"><div class="bg"></div>
- <h2>更地です。現地案内、受付中。</h2>
  <p><b>株式会社ランディックス 桜新町本店</b><br>〒154-0014 東京都世田谷区新町3-22-2　東京都知事免許(5)第81306号<br>(公社)全日本不動産協会会員／(一社)不動産流通経営協会(FRK)<br>(公財)東日本不動産流通機構会員　取引態様：媒介<br>(公社)首都圏不動産公正取引協議会加盟　https://landix.jp/</p></section>
 <section class="cta"><div class="bg"></div>
- <div class="l">土地のご相談・現地案内のご予約</div><div class="t">03-3427-7711</div><div class="h">受付 9:30〜18:30　定休日 火曜・水曜</div>
+ <div class="l">更地です。現地案内のご予約はこちら</div><div class="t">03-3427-7711</div><div class="h">受付 9:30〜18:30　定休日 火曜・水曜</div>
  <div class="q"><img src="../common/qr_tel.svg"></div><div class="c">QRから電話</div>
 </section>
 </div></div></body></html>
