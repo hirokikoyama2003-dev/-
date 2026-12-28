@@ -10,11 +10,11 @@ module.exports = async ({ dir, name }) => {
     const mm = 96 / 25.4, r = [], rg = e => { const x = document.createRange(); x.selectNodeContents(e); return x.getBoundingClientRect(); };
     const cg = [...document.querySelectorAll('.cg .cap,.gai .cap')];
     const box = s => [...document.querySelectorAll(s)].map(e => [s + ':' + e.textContent.trim().slice(0, 14), e.matches('img,.box,.cap,.tag,.gold,.qr,.maru') ? e.getBoundingClientRect() : rg(e), e]);
-    const all = ['.eyebrow', 'h1', '.ac', '.maru', '.cap', '.ad', '.tag', '.fr', '.ld', '.pp', '.un', '.box', '.gold', 'h2', '.hs', 'h3', '.facts div', '.sp p', '.t3', '.fl', '.tbl div', '.note', '.tel', '.cta', '.yt', '.qr'].flatMap(box);
+    const all = ['.eyebrow', 'h1', '.ts', '.ac', '.maru', '.cap', '.ad', '.tag', '.fr', '.ld', '.pp', '.un', '.box', '.gold', 'h2', '.hs', 'h3', '.facts div', '.sp p', '.t3', '.fl', '.tbl div', '.note', '.tel', '.cta', '.yt', '.qr'].flatMap(box);
     all.forEach(([n, q, e]) => { if (!cg.includes(e) && (q.left < 7.9 * mm || q.right > 201.2 * mm)) r.push(['余白', n, (q.left / mm).toFixed(1), (q.right / mm).toFixed(1)]); });
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const [m, a] = all[i], [n, c] = all[j];
       const w = Math.min(a.right, c.right) - Math.max(a.left, c.left), h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
-      const yurusu = [['.pp', '.un'], ['.tag', '.pp'], ['.ld', '.pp'], ['.fr', '.pp'], ['h1', 'h1'], ['h1', '.ac']].some(([x, y]) => (m.startsWith(x) && n.startsWith(y)) || (m.startsWith(y) && n.startsWith(x)));   // 行の高さだけが重なる組
+      const yurusu = [['.pp', '.un'], ['.tag', '.pp'], ['.ld', '.pp'], ['.fr', '.pp'], ['h1', 'h1'], ['h1', '.ac'], ['h1', '.ts'], ['h1', '.maru']].some(([x, y]) => (m.startsWith(x) && n.startsWith(y)) || (m.startsWith(y) && n.startsWith(x)));   // 行の高さだけが重なる組
       if (w > 1 && h > (yurusu ? 14 : 2)) r.push(['重なり', m, n, (w / mm).toFixed(1), (h / mm).toFixed(1)]); }
     document.querySelectorAll('.box,.maru').forEach(e => { const q = e.getBoundingClientRect(); [...e.children].forEach((c, k) => { const t = rg(c);
       let half = q.width / 2 - 2; if (e.matches('.maru')) { const R = q.width / 2, d = Math.max(Math.abs(t.top - q.top - R), Math.abs(t.bottom - q.top - R)); half = Math.sqrt(Math.max(R * R - d * d, 0)) - 2; }

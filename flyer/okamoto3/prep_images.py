@@ -38,7 +38,7 @@ def hero(im, H, name):
     cv = clean_sky(np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255)
     y = (np.arange(h) / MM - 4)[:, None, None]; x = (np.arange(w) / MM - 4)[None, :, None]
     Y = cv @ np.array([.299, .587, .114], np.float32); Y = Y[..., None]
-    d = (1 - smooth(y, 42, 66)) * (.84 + .16 * (1 - smooth(x, 100, 190)))
+    d = (1 - smooth(y, 50, 68)) * (.84 + .16 * (1 - smooth(x, 100, 190)))
     cv = cv * (1 - d * .56) * (1 + d * np.array([-.15, -.03, .12], np.float32))         # 掛け算で沈めるので雲の表情が残る
     cv = cv + (NAVY * 1.2 - cv) * (.46 * (1 - smooth(y, -4, 34)))
     g = smooth(y, 42, 60) * smooth(Y, .55, .9); cv = cv * (1 + g * np.array([.03, -.005, -.07], np.float32))   # 地平線近くの明るい雲だけ、ほんのり暖かく

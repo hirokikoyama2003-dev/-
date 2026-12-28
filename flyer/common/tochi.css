@@ -37,6 +37,14 @@ h1{line-height:1}
 /* 小見出し：深沢の OPEN HOUSE と同じ、金の札＋明朝 */
 .gold{background:var(--gold);color:#fff;font-weight:700;font-size:7pt;line-height:3.9mm;height:3.9mm;padding:0 1.6mm;letter-spacing:.14em;white-space:nowrap}
 h2{font-size:13pt;line-height:1;letter-spacing:.06em}
+/* 面積の表記：㎡を大きく、続けて坪を小さく（例 155.06㎡（約46.90坪）） */
+.t{font-weight:400;font-size:7pt;letter-spacing:-.05em}
+.box b.m{font-size:13pt;margin-top:1.3mm;letter-spacing:-.01em}
+.box b.m+u{margin-top:1.1mm}
+.facts em{font-style:normal;font-size:8.9pt;letter-spacing:-.02em}
+.sp em{font-style:normal;font-size:1.15em;line-height:1}
+.sp .t{font-family:"Noto Serif CJK JP";font-weight:600;font-size:.76em}
+.tbl em{font-style:normal;font-weight:700;font-size:8.2pt}
 /* 条件表 */
 .facts div{display:flex;border-bottom:.15mm solid var(--gold);white-space:nowrap;font-weight:700;letter-spacing:-.02em}
 .facts span{font-weight:400;font-size:7pt;color:#33404c;flex:none}
