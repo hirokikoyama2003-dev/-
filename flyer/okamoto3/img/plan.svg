@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 792 390" width="792" height="390">
 <rect x="115.25" y="219.0" width="130.75" height="128.75" fill="#ffffff"/>
 <rect x="153.25" y="160.25" width="237.0" height="55.0" fill="#ffffff"/>
 <rect x="287.75" y="112.75" width="64.25" height="142.5" fill="#ffffff"/>
@@ -184,25 +184,24 @@
 <ellipse cx="419.0" cy="187.0" rx="0.75" ry="0.75" fill="#5d6670" stroke="#5d6670" stroke-width="0.1"/>
 <ellipse cx="424.5" cy="204.0" rx="7.0" ry="7.0" fill="#bcd0ac" stroke="#5d6670" stroke-width="0.4"/>
 <ellipse cx="424.5" cy="204.0" rx="0.75" ry="0.75" fill="#5d6670" stroke="#5d6670" stroke-width="0.1"/>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="294.25" y="36.68" font-size="13.44">WIC</text><text x="294.25" y="52.81" font-size="13.44">約7.0帖</text></g>
-<rect x="322.61" y="36.18" width="98.78" height="40.65" fill="#f3e6c0"/>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="372.0" y="52.97" font-size="16.8">主寝室</text><text x="372.0" y="73.13" font-size="16.8">約13.7帖</text></g>
-<rect x="422.57" y="42.80" width="37.87" height="31.40" fill="#ffffff"/>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="441.5" y="55.80" font-size="12.88">ウッド</text><text x="441.5" y="71.25" font-size="12.88">デッキ</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="299.5" y="86.23" font-size="11.76">トイレ</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="385.5" y="136.68" font-size="13.44">書斎</text><text x="385.5" y="152.81" font-size="13.44">約4.3帖</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="339.0" y="192.79" font-size="14.0">ホール</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="248.0" y="192.99" font-size="14.56">玄関</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="172.0" y="192.19" font-size="12.32">ポーチ</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="104.0" y="192.35" font-size="12.77">アプローチ</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="266.75" y="243.72" font-size="9.63">SIC</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="267.25" y="316.74" font-size="10.75">収納</text><text x="267.25" y="329.64" font-size="10.75">約3.0帖</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="341.0" y="302.10" font-size="15.01">ゲストルーム</text><text x="341.0" y="320.11" font-size="15.01">約13.7帖</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="355.25" y="231.78" font-size="11.2">洗面</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="177.75" y="290.49" font-size="14.56">ガレージ 2台</text></g>
-<rect x="315.63" y="362.90" width="75.73" height="16.20" fill="#ffffff"/>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="353.5" y="375.64" font-size="12.88">ウッドデッキ</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="54.0" y="289.89" font-size="12.88">屋外 2台</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="294.25" y="36.66" font-size="13.5">WIC</text><text x="294.25" y="52.87" font-size="13.5">約7.0帖</text></g>
+<rect x="322.75" y="36.23" width="98.49" height="40.53" fill="#f3e6c0"/>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="372.0" y="52.98" font-size="16.75">主寝室</text><text x="372.0" y="73.08" font-size="16.75">約13.7帖</text></g>
+<rect x="422.39" y="42.66" width="38.22" height="31.68" fill="#ffffff"/>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="441.5" y="55.77" font-size="13.0">ウッド</text><text x="441.5" y="71.37" font-size="13.0">デッキ</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="299.5" y="86.72" font-size="13.12">トイレ</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="385.5" y="136.35" font-size="15.0">書斎</text><text x="385.5" y="154.35" font-size="15.0">約4.3帖</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="339.0" y="193.37" font-size="15.62">ホール</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="248.0" y="193.60" font-size="16.25">玄関</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="172.0" y="192.70" font-size="13.75">ポーチ</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="104.0" y="192.43" font-size="13.0">アプローチ</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="267.25" y="323.32" font-size="12.0">収納</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="341.0" y="301.73" font-size="16.75">ゲストルーム</text><text x="341.0" y="321.83" font-size="16.75">約13.7帖</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="355.25" y="232.25" font-size="12.5">洗面</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="177.75" y="291.10" font-size="16.25">ガレージ 2台</text></g>
+<rect x="311.22" y="362.02" width="84.55" height="17.97" fill="#ffffff"/>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="353.5" y="376.18" font-size="14.38">ウッドデッキ</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="54.0" y="290.43" font-size="14.38">屋外 2台</text></g>
 <rect x="621.0" y="6.0" width="55.0" height="37.0" fill="#d1eae4"/>
 <rect x="678.4" y="20.0" width="64.6" height="23.0" fill="#d1eae4"/>
 <rect x="659.0" y="44.6" width="37.0" height="65.0" fill="#d1eae4"/>
@@ -339,8 +338,8 @@
 <polyline points="634,111.4 634,156.4" fill="none" stroke="#5d6670" stroke-width="0.45"/>
 <rect x="648.0" y="6.4" width="13.6" height="13.2" fill="#ffffff" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="1.6 1.2"/>
 <rect x="661.6" y="6.4" width="14.0" height="13.2" fill="#ffffff" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="1.6 1.2"/>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="654.8" y="16.83" font-size="10.08">W</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="668.6" y="16.83" font-size="10.08">D</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="654.8" y="17.25" font-size="11.25">W</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="668.6" y="17.25" font-size="11.25">D</text></g>
 <ellipse cx="768.4" cy="25.2" rx="17.6" ry="17.6" fill="#ffffff" stroke="#5d6670" stroke-width="0.45"/>
 <ellipse cx="768.4" cy="25.2" rx="14.8" ry="14.8" fill="#ffffff" stroke="#5d6670" stroke-width="0.45"/>
 <ellipse cx="768.4" cy="25.2" rx="12.0" ry="12.0" fill="#ffffff" stroke="#5d6670" stroke-width="0.45"/>
@@ -370,46 +369,38 @@
 <rect x="487.0" y="195.0" width="14.0" height="80.0" fill="#f0ddc6" stroke="#5d6670" stroke-width="0.45"/>
 <polyline points="494.8,195 494.8,275" fill="none" stroke="#5d6670" stroke-width="0.4" stroke-dasharray="1.6 1.2"/>
 <rect x="487.6" y="295.0" width="12.8" height="15.0" fill="#ffffff" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="1.6 1.2"/>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="494.0" y="306.23" font-size="10.08">R</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="494.0" y="306.65" font-size="11.25">R</text></g>
 <polyline points="620.4,179 620.4,291.4" fill="none" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="2.4 1.8"/>
 <polyline points="622,160 761.6,291" fill="none" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="2.4 1.8"/>
 <polyline points="622,291 761.6,160" fill="none" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="2.4 1.8"/>
 <polyline points="736,111.6 789.6,156.4" fill="none" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="2.4 1.8"/>
 <polyline points="736,156.4 789.6,111.6" fill="none" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="2.4 1.8"/>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="648.4" y="35.87" font-size="10.75">ランドリー</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="710.6" y="36.23" font-size="11.76">脱衣室</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="638.6" y="60.65" font-size="11.2">FCL</text><text x="638.6" y="74.09" font-size="11.2">約2.0帖</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="760.4" y="63.04" font-size="12.88">浴室</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="715.2" y="102.03" font-size="11.2">サウナ</text></g>
-<rect x="735.90" y="88.54" width="53.80" height="26.91" fill="#ffffff"/>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="762.8" y="99.69" font-size="10.98">バスコート</text><text x="762.8" y="112.87" font-size="10.98">約6.7帖</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="696.0" y="133.04" font-size="12.88">ホール</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="505.0" y="172.63" font-size="11.2">収納</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="541.6" y="172.63" font-size="11.2">収納</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="590.8" y="172.63" font-size="11.2">収納</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="648.4" y="35.96" font-size="11.0">ランドリー</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="710.6" y="36.72" font-size="13.12">脱衣室</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="638.6" y="67.50" font-size="12.5">FCL</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="760.4" y="63.58" font-size="14.38">浴室</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="715.2" y="102.14" font-size="11.5">サウナ</text></g>
+<rect x="744.42" y="86.75" width="36.75" height="30.50" fill="#ffffff"/>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="762.8" y="99.38" font-size="12.5">バス</text><text x="762.8" y="114.38" font-size="12.5">コート</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="696.0" y="133.58" font-size="14.38">ホール</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="505.0" y="173.10" font-size="12.5">収納</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="541.6" y="173.10" font-size="12.5">収納</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="590.8" y="173.10" font-size="12.5">収納</text></g>
 <rect x="562.0" y="206.0" width="92.0" height="50.0" fill="#f7dbd6"/>
 <polyline points="620.4,179 620.4,206" fill="none" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="2.4 1.8"/>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Serif CJK JP" font-weight="700"><text x="606.0" y="230.89" font-size="30.24">LDK</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Serif CJK JP" font-weight="700"><text x="606.0" y="253.26" font-size="21.28">約50.7帖</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="524.0" y="319.79" font-size="10.53">パントリー</text><text x="524.0" y="332.42" font-size="10.53">約6.0帖</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="596.0" y="323.30" font-size="12.88">書斎</text><text x="596.0" y="338.75" font-size="12.88">約4.5帖</text></g>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="692.0" y="320.31" font-size="15.68">バルコニー</text><text x="692.0" y="339.12" font-size="15.68">約15.0帖</text></g>
-<rect x="652.58" y="206.60" width="76.83" height="38.00" fill="#f7dbd6"/>
-<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="691.0" y="222.31" font-size="15.68">天井高</text><text x="691.0" y="241.12" font-size="15.68">約4.1m</text></g>
-<g text-anchor="middle" fill="#e73c17" font-family="Noto Sans CJK JP" font-weight="700"><text x="691.6" y="358.04" font-size="14.0">▼ 富士山の方角</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Serif CJK JP" font-weight="700"><text x="600.0" y="232.15" font-size="33.75">LDK</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Serif CJK JP" font-weight="700"><text x="600.0" y="254.15" font-size="23.75">約50.7帖</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="524.0" y="319.53" font-size="11.75">パントリー</text><text x="524.0" y="333.63" font-size="11.75">約6.0帖</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="596.0" y="323.38" font-size="12.5">書斎</text><text x="596.0" y="338.38" font-size="12.5">約4.5帖</text></g>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="692.0" y="319.93" font-size="17.5">バルコニー</text><text x="692.0" y="340.93" font-size="17.5">約15.0帖</text></g>
+<rect x="667.79" y="205.92" width="79.62" height="39.35" fill="#f7dbd6"/>
+<g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="707.6" y="222.19" font-size="16.25">天井高</text><text x="707.6" y="241.69" font-size="16.25">約4.1m</text></g>
+<g text-anchor="middle" fill="#e73c17" font-family="Noto Sans CJK JP" font-weight="700"><text x="691.6" y="358.62" font-size="15.62">▼ 富士山の方角</text></g>
 <text x="3" y="186" font-size="21" font-weight="700" font-family="Noto Serif CJK JP" fill="#16212c">1F</text>
 <text x="486" y="146" font-size="21" font-weight="700" font-family="Noto Serif CJK JP" fill="#16212c">2F</text>
-<text x="486" y="18.0" font-size="13.8" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="start">サウナ・水風呂と</text>
-<text x="486" y="36.2" font-size="13.8" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="start">屋根付きの</text>
-<text x="486" y="54.4" font-size="13.8" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="start">休憩スペース</text>
-<polyline points="574,41 592,41 592,81 702,81 702,87" fill="none" stroke="#e73c17" stroke-width="1.1"/><circle cx="702" cy="87" r="2.6" fill="#e73c17"/>
-<text x="438" y="262.0" font-size="13.8" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="middle">玄関の先に</text>
-<text x="438" y="280.2" font-size="13.8" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="middle">中庭</text>
-<polyline points="424,246 424,200" fill="none" stroke="#e73c17" stroke-width="1.1"/><circle cx="424" cy="200" r="2.6" fill="#e73c17"/>
-<text x="236" y="380.0" font-size="13.8" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="middle">車庫から</text>
-<text x="236" y="398.2" font-size="13.8" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="middle">使える収納</text>
-<polyline points="267,364 267,338" fill="none" stroke="#e73c17" stroke-width="1.1"/><circle cx="267" cy="338" r="2.6" fill="#e73c17"/>
-<text x="486" y="380.0" font-size="13.8" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="start">広々パントリー</text>
-<polyline points="530,364 530,344" fill="none" stroke="#e73c17" stroke-width="1.1"/><circle cx="530" cy="344" r="2.6" fill="#e73c17"/>
+<text x="486" y="18.0" font-size="15" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="start">サウナ・水風呂と</text>
+<text x="486" y="37.8" font-size="15" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="start">屋根付きの</text>
+<text x="486" y="57.6" font-size="15" font-weight="700" font-family="Noto Sans CJK JP" fill="#16212c" text-anchor="start">休憩スペース</text>
+<polyline points="584,44 598,44 598,81 702,81 702,87" fill="none" stroke="#e73c17" stroke-width="1.1"/><circle cx="702" cy="87" r="2.6" fill="#e73c17"/>
 <circle cx="448" cy="338" r="9.84" fill="#ffffff" stroke="#16212c" stroke-width="0.72"/><polygon points="435.47,332.21 458.28,337.20 452.90,340.27 454.06,346.35" fill="#16212c"/><text x="428.94" y="333.51" font-size="12.0" text-anchor="middle" font-family="Noto Sans CJK JP" font-weight="700" fill="#16212c">N</text>
 </svg>
