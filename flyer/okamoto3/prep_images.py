@@ -5,7 +5,9 @@
 import os, sys
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import cmyk
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'img')
 
 
@@ -83,7 +85,33 @@ def kukaku(path):
     bg = f(g * ok[..., None]) / np.maximum(f(ok), 1e-4)[..., None]; a = np.where(m[..., None] > 0, bg, g).round().astype(np.uint8)
     a = a[12:614, 6:851]
     a = cv2.resize(a, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); a = (255 - np.clip(255. - a - 3, 0, 255)).round().astype(np.uint8)   # 白地のごく薄いむらだけを白に戻す
-    cv2.imwrite(os.path.join(OUT, 'kukaku.png'), a); print('kukaku.png', a.shape)
+    dark(cv2.cvtColor(a, cv2.COLOR_BGR2RGB).astype(np.float32))
+
+
+PANEL, ROAD, CREAM = '#21303e', ('#34424f', (54, 34, 22, 60)), '#f7f4ee'
+
+
+def dark(a):
+    """濃紺の面に置く区画図。線・文字・方位・樹木は資料のまま、敷地の外の紙色→濃紺、道路の薄灰→明るい紺、外の黒文字→生成りに置き換える。
+    RGB版（kukaku.png）と、下地の濃紺と配合をそろえた印刷用CMYK版（kukaku.tif）を同じ形で作る"""
+    h, w = a.shape[:2]
+    def mask(pts):
+        m = Image.new('L', (w * 4, h * 4)); ImageDraw.Draw(m).polygon([(x * 4, y * 4) for x, y in pts], fill=255)
+        return np.asarray(m.resize((w, h), Image.BOX)).astype(np.float32)[..., None] / 255
+    lot = [(1220, 223), (1676, 232), (1656, 1191), (372, 1191), (1152, 270)]
+    inn, road = mask(lot), mask([(1025, 12), (1676, 12), (1676, 232), (1220, 223), (1152, 270), (372, 1191), (8, 1191)])
+    near = cv2.dilate((inn[..., 0] > 0).astype(np.uint8), np.ones((13, 13)))[..., None]               # 敷地の外形線の外側にはみ出した分
+    paper = 255 + (244 - 255) * road; ink = np.clip((paper * .955 - a.max(2, keepdims=True)) / (paper * .955 - 40), 0, 1) * (1 - near)
+    warm = a * np.array([.975, .945, .875], np.float32)                                                # 敷地の白は、まぶしくないよう生成りに寄せる
+    hx = lambda c: np.array([int(c[k:k + 2], 16) for k in (1, 3, 5)], np.float32)
+    def comp(panel, rd, cream, inside):
+        out = panel + (rd - panel) * road; out = out + (cream - out) * ink
+        return out * (1 - inn) + inside * inn
+    rgb = comp(hx(PANEL), hx(ROAD[0]), hx(CREAM), warm)
+    f = lambda c: np.array(c, np.float32)
+    c = comp(f(cmyk.FILL[PANEL]), f(ROAD[1]), f(cmyk.FILL[CREAM]), cmyk.zu(Image.fromarray(warm.round().astype(np.uint8))))
+    Image.fromarray(rgb.round().astype(np.uint8)).save(os.path.join(OUT, 'kukaku.png'))
+    Image.fromarray(cmyk.u8(cmyk.limit(c)), 'CMYK').save(os.path.join(OUT, 'kukaku.tif'), compression='tiff_deflate'); print('kukaku', (w, h))
 
 
 if __name__ == '__main__':

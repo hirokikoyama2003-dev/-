@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><title>岡本3丁目 土地チラシ（A4片面・深沢6丁目／新町3丁目のチラシと両面で組む）</title>
 <link rel="stylesheet" href="../common/obi.css">
 <style>
-:root{--red:#e73c17;--navy:#16212c;--gold:#b8995f;--gold2:#d8c39a;--cream:#f7f4ee;--b:0mm}
+:root{--red:#e73c17;--navy:#16212c;--gold:#b8995f;--gold2:#d8c39a;--cream:#f7f4ee;--panel:#21303e;--b:0mm}
 *{box-sizing:border-box;margin:0;padding:0}
 @page{size:210mm 297mm;margin:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -44,13 +44,15 @@ h1.b{left:8mm;top:35.6mm;font-size:62pt;letter-spacing:.01em}
 .box b small{font-size:7.6pt}
 .box u{display:block;text-decoration:none;font-size:7pt;line-height:1;margin-top:1.4mm;letter-spacing:-.02em}
 /* 区画図・土地の条件・外観 108–162（外観は右の紙端まで） */
-.land{top:108mm;height:54mm;color:var(--navy)}
+.rule{height:.25mm;background:var(--gold);z-index:2}
+.panel{left:-4mm;top:0;width:218mm;background:var(--panel)}
+.land{top:108mm;height:54mm;color:#fff}
 .ku{left:9mm;top:2.8mm;width:70.4mm}
-.pill{left:81.8mm;top:3.6mm;border:.25mm solid var(--red);color:var(--red);font-weight:700;font-size:7.8pt;padding:.5mm 2.4mm;line-height:1.35}
+.pill{left:81.8mm;top:3.6mm;border:.25mm solid var(--gold2);color:var(--gold2);font-weight:700;font-size:7.8pt;padding:.5mm 2.4mm;line-height:1.35}
 .land h3{left:81.8mm;top:9.8mm;font-size:13pt;line-height:1.36;letter-spacing:0}
 .facts{left:81.8mm;top:28.8mm;width:40mm}
-.facts div{display:flex;height:4.5mm;line-height:4.4mm;border-bottom:.2mm solid var(--gold2);white-space:nowrap;font-size:7.6pt;font-weight:700;letter-spacing:-.02em}
-.facts span{width:16mm;font-weight:400;font-size:7pt;color:#33404c;flex:none;letter-spacing:-.02em}
+.facts div{display:flex;height:4.5mm;line-height:4.4mm;border-bottom:.15mm solid var(--gold);white-space:nowrap;font-size:7.6pt;font-weight:700;letter-spacing:-.02em}
+.facts span{width:16mm;font-weight:400;font-size:7pt;color:var(--gold2);flex:none;letter-spacing:-.02em}
 .cg{background-size:100% 100%}
 .cg p{position:absolute;right:4mm;bottom:0;padding-right:9mm}
 .cg1{left:123.6mm;top:0;width:90.4mm;height:54mm;background-image:url(img/gaikan.jpg)}
@@ -65,20 +67,19 @@ h2::before{content:"";width:1.8mm;height:1.8mm;background:var(--red);margin-righ
 .sp i s{text-decoration:none;color:#fff;margin-left:1.4mm}
 .sp b{display:block;font-family:"Noto Serif CJK JP";font-weight:600;font-size:11.5pt;line-height:1.25}
 /* 間取り・室内 173–240（室内は右の紙端まで） */
-.plan{top:173mm;height:67mm;color:var(--navy)}
+.plan{top:173mm;height:67mm;color:#fff}
 h3{left:9mm;top:1.8mm;font-weight:600;font-size:13pt;line-height:1.32;letter-spacing:.02em;white-space:nowrap}
-h3 span{color:var(--red)}
+h3 span{color:var(--gold2)}
 .svg{left:9mm;top:1.6mm;width:128mm}
 .svg3{left:139mm;top:1.6mm;width:40.96mm;height:25.9mm}
 .cg2{left:139mm;top:28.6mm;width:75mm;height:38.4mm;background-image:url(img/living.jpg)}
 /* 概要 240–272 */
-.info{top:240mm;height:32mm}
-.info .bg{left:-4mm;top:0;width:218mm;height:32.4mm;background:var(--cream)}
+.info{top:240mm;height:32mm;color:#fff}
+.info .bg{left:-4mm;top:0;width:218mm;height:32.4mm;background:var(--navy)}
 .tbl{left:9mm;top:.6mm;width:192mm;display:grid;grid-template-columns:67mm 65mm 1fr;column-gap:3mm}
 .tbl div{display:flex;height:13px;line-height:13px;border-bottom:.15mm dotted #b3a88f;white-space:nowrap;font-size:7pt}
-.tbl span{width:16mm;color:#6a727a;flex:none}
-.tbl .h span{color:var(--navy);font-weight:700}
-.note{left:9mm;top:21.5mm;width:192mm;font-size:7pt;line-height:1.3;color:#55606a;text-align:justify}
+.tbl span{width:16mm;color:var(--gold2);flex:none}
+.note{left:9mm;top:21.5mm;width:192mm;font-size:7pt;line-height:1.3;color:#cfd3d6;text-align:justify}
 </style></head><body><div class="page"><div class="sheet">
 
 <section class="top"><div class="bg"></div>
@@ -99,24 +100,24 @@ h3 span{color:var(--red)}
  <div class="box" style="left:182.4mm"><i>岡本公園</i><b><small>徒歩</small>9<small>分</small></b><u>約700m</u></div>
 </section>
 
-<section class="land">
+<section class="land"><div class="panel" style="height:54mm"></div><div class="rule" style="left:-4mm;top:0;width:127.6mm"></div>
  <img class="ku" src="img/kukaku.png"><h2 style="left:9mm;top:3.4mm">区画図</h2>
  <div class="pill">建築条件なし</div><h3><span>139.71坪</span>、<br>2つの公道に<br>面した角地。</h3>
  <div class="facts"><div><span>土地面積</span>461.87㎡（公簿）</div><div><span>接道</span>約5.8m・約5.0m</div><div><span>用途地域</span>第一種低層住居専用</div><div><span>建ぺい／容積</span>40％／80％</div><div><span>高低差</span>あり（最大約4.1m）</div></div>
  <div class="cg cg1"><p class="cap">参考プランの完成イメージ（CG）※建物は販売対象外</p></div>
 </section>
 
-<section class="spec"><div class="bg"></div>
+<section class="spec"><div class="bg"></div><div class="rule" style="left:-4mm;top:0;width:218mm"></div><div class="rule" style="left:-4mm;top:10.8mm;width:218mm"></div>
  <h2 style="left:9mm;top:1.2mm">参考プラン</h2><p class="hs" style="left:9mm;top:6.7mm">この土地に建てられる建物の一例</p>
  <div class="sp"><p><i>延床面積<s>※車庫40.58㎡を含む</s></i><b>396.46㎡（約119.92坪）</b></p><p><i>間取り</i><b>4LDK＋書斎2室</b></p><p><i>LDK</i><b>約50.7帖</b></p><p><i>駐車</i><b>最大4台</b></p><p><i>階数</i><b>3階建</b></p></div>
 </section>
 
-<section class="plan">
+<section class="plan"><div class="panel" style="height:67mm"></div>
  <img class="svg" src="img/plan.svg"><img class="svg3" src="img/plan3.svg"><div class="cg cg2"><p class="cap">参考プランの完成イメージ（CG）</p></div>
  <h3><span>50帖</span>のLDKに、<br>サウナ。<br>車は<span>最大4台</span>。</h3>
 </section>
 
-<section class="info"><div class="bg"></div>
+<section class="info"><div class="bg"></div><div class="rule" style="left:-4mm;top:0;width:218mm"></div><div class="rule" style="left:-4mm;top:31.8mm;width:218mm"></div>
  <div class="tbl">
   <div><span>所在地</span>東京都世田谷区岡本3丁目</div><div><span>用途地域</span>第一種低層住居専用地域</div><div><span>販売区画数</span>1区画</div>
   <div><span>交通</span>東急バス「岡本三丁目」停 徒歩5分</div><div><span>建ぺい／容積</span>40％／80％</div><div><span>現況／引渡し</span>更地／相談</div>

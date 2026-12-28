@@ -1,81 +1,81 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 162" width="256" height="162">
-<rect x="83.5" y="6.5" width="53.83" height="89.17" fill="#f3e6c0"/>
-<polyline points="89.48,6.5 89.48,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="95.46,6.5 95.46,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="101.44,6.5 101.44,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="107.43,6.5 107.43,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="113.41,6.5 113.41,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="119.39,6.5 119.39,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="125.37,6.5 125.37,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="131.35,6.5 131.35,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<rect x="141.0" y="6.5" width="54.33" height="70.0" fill="#f3e6c0"/>
-<polyline points="147.04,6.5 147.04,76.5" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="153.07,6.5 153.07,76.5" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="159.11,6.5 159.11,76.5" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="165.15,6.5 165.15,76.5" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="171.19,6.5 171.19,76.5" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="177.22,6.5 177.22,76.5" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="183.26,6.5 183.26,76.5" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="189.3,6.5 189.3,76.5" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<rect x="199.0" y="6.5" width="54.5" height="89.17" fill="#f3e6c0"/>
-<polyline points="205.06,6.5 205.06,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="211.11,6.5 211.11,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="217.17,6.5 217.17,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="223.22,6.5 223.22,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="229.28,6.5 229.28,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="235.33,6.5 235.33,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="241.39,6.5 241.39,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<polyline points="247.44,6.5 247.44,95.67" fill="none" stroke="#e7d6a8" stroke-width="0.35"/>
-<rect x="121.5" y="90.67" width="84.17" height="65.83" fill="#ffffff"/>
-<rect x="45.67" y="111.17" width="73.67" height="45.33" fill="#ffffff"/>
-<rect x="178.17" y="76.5" width="17.17" height="15.83" fill="#ffffff"/>
-<rect x="199.0" y="93.17" width="18.33" height="16.17" fill="#ffffff"/>
-<rect x="207.33" y="93.17" width="9.33" height="2.83" fill="#f3e6c0"/>
-<rect x="83.5" y="96.0" width="35.83" height="13.33" fill="#f0ddc6" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="141.0" y="77.33" width="37.67" height="13.33" fill="#f0ddc6" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="217.33" y="96.0" width="36.17" height="13.33" fill="#f0ddc6" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="208.5" y="112.67" width="48.0" height="46.0" fill="#ffffff" stroke="#5d6670" stroke-width="0.5"/>
+<rect x="83.5" y="6.5" width="53.83" height="89.17" fill="#dcc594"/>
+<polyline points="89.48,6.5 89.48,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="95.46,6.5 95.46,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="101.44,6.5 101.44,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="107.43,6.5 107.43,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="113.41,6.5 113.41,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="119.39,6.5 119.39,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="125.37,6.5 125.37,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="131.35,6.5 131.35,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<rect x="141.0" y="6.5" width="54.33" height="70.0" fill="#dcc594"/>
+<polyline points="147.04,6.5 147.04,76.5" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="153.07,6.5 153.07,76.5" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="159.11,6.5 159.11,76.5" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="165.15,6.5 165.15,76.5" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="171.19,6.5 171.19,76.5" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="177.22,6.5 177.22,76.5" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="183.26,6.5 183.26,76.5" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="189.3,6.5 189.3,76.5" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<rect x="199.0" y="6.5" width="54.5" height="89.17" fill="#dcc594"/>
+<polyline points="205.06,6.5 205.06,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="211.11,6.5 211.11,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="217.17,6.5 217.17,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="223.22,6.5 223.22,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="229.28,6.5 229.28,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="235.33,6.5 235.33,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="241.39,6.5 241.39,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<polyline points="247.44,6.5 247.44,95.67" fill="none" stroke="#cbb27c" stroke-width="0.35"/>
+<rect x="121.5" y="90.67" width="84.17" height="65.83" fill="#efe6d2"/>
+<rect x="45.67" y="111.17" width="73.67" height="45.33" fill="#efe6d2"/>
+<rect x="178.17" y="76.5" width="17.17" height="15.83" fill="#efe6d2"/>
+<rect x="199.0" y="93.17" width="18.33" height="16.17" fill="#efe6d2"/>
+<rect x="207.33" y="93.17" width="9.33" height="2.83" fill="#dcc594"/>
+<rect x="83.5" y="96.0" width="35.83" height="13.33" fill="#d9bd98" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="141.0" y="77.33" width="37.67" height="13.33" fill="#d9bd98" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="217.33" y="96.0" width="36.17" height="13.33" fill="#d9bd98" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="208.5" y="112.67" width="48.0" height="46.0" fill="#efe6d2" stroke="#5d6670" stroke-width="0.5"/>
 <polyline points="209,113 253.33,155.67" fill="none" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="2.4 1.8"/>
 <polyline points="209,155.67 253.33,113" fill="none" stroke="#5d6670" stroke-width="0.45" stroke-dasharray="2.4 1.8"/>
 <polyline points="253.5,112.67 253.5,155.67 208.5,155.67" fill="none" stroke="#5d6670" stroke-width="0.45"/>
-<rect x="80.33" y="3.17" width="176.17" height="3.33" fill="#a7abae"/>
-<rect x="80.33" y="3.17" width="3.17" height="108.33" fill="#a7abae"/>
-<rect x="253.5" y="3.17" width="3.0" height="109.5" fill="#a7abae"/>
-<rect x="137.33" y="6.5" width="3.67" height="85.83" fill="#a7abae"/>
-<rect x="195.33" y="6.5" width="3.67" height="86.67" fill="#a7abae"/>
-<rect x="42.0" y="108.17" width="41.5" height="3.0" fill="#a7abae"/>
-<rect x="42.0" y="108.17" width="3.67" height="50.83" fill="#a7abae"/>
-<rect x="42.0" y="156.0" width="185.67" height="3.0" fill="#a7abae"/>
-<rect x="119.33" y="90.67" width="2.5" height="21.67" fill="#a7abae"/>
-<rect x="119.33" y="132.33" width="2.5" height="24.17" fill="#a7abae"/>
-<rect x="195.67" y="109.33" width="60.83" height="3.33" fill="#a7abae"/>
-<rect x="205.67" y="110.67" width="2.83" height="45.83" fill="#a7abae"/>
-<rect x="137.33" y="90.67" width="61.67" height="2.0" fill="#a7abae"/>
-<rect x="80.33" y="109.33" width="41.5" height="1.83" fill="#a7abae"/>
-<rect x="104.0" y="3.5" width="33.0" height="2.83" fill="#ffffff" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="80.33" y="3.17" width="176.17" height="3.33" fill="#a0978a"/>
+<rect x="80.33" y="3.17" width="3.17" height="108.33" fill="#a0978a"/>
+<rect x="253.5" y="3.17" width="3.0" height="109.5" fill="#a0978a"/>
+<rect x="137.33" y="6.5" width="3.67" height="85.83" fill="#a0978a"/>
+<rect x="195.33" y="6.5" width="3.67" height="86.67" fill="#a0978a"/>
+<rect x="42.0" y="108.17" width="41.5" height="3.0" fill="#a0978a"/>
+<rect x="42.0" y="108.17" width="3.67" height="50.83" fill="#a0978a"/>
+<rect x="42.0" y="156.0" width="185.67" height="3.0" fill="#a0978a"/>
+<rect x="119.33" y="90.67" width="2.5" height="21.67" fill="#a0978a"/>
+<rect x="119.33" y="132.33" width="2.5" height="24.17" fill="#a0978a"/>
+<rect x="195.67" y="109.33" width="60.83" height="3.33" fill="#a0978a"/>
+<rect x="205.67" y="110.67" width="2.83" height="45.83" fill="#a0978a"/>
+<rect x="137.33" y="90.67" width="61.67" height="2.0" fill="#a0978a"/>
+<rect x="80.33" y="109.33" width="41.5" height="1.83" fill="#a0978a"/>
+<rect x="104.0" y="3.5" width="33.0" height="2.83" fill="#efe6d2" stroke="#5d6670" stroke-width="0.4"/>
 <polyline points="104,4.92 137,4.92" fill="none" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="141.5" y="3.5" width="15.0" height="2.83" fill="#ffffff" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="141.5" y="3.5" width="15.0" height="2.83" fill="#efe6d2" stroke="#5d6670" stroke-width="0.4"/>
 <polyline points="141.5,4.92 156.5,4.92" fill="none" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="162.0" y="3.5" width="32.83" height="2.83" fill="#ffffff" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="162.0" y="3.5" width="32.83" height="2.83" fill="#efe6d2" stroke="#5d6670" stroke-width="0.4"/>
 <polyline points="162,4.92 194.83,4.92" fill="none" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="199.33" y="3.5" width="34.67" height="2.83" fill="#ffffff" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="199.33" y="3.5" width="34.67" height="2.83" fill="#efe6d2" stroke="#5d6670" stroke-width="0.4"/>
 <polyline points="199.33,4.92 234,4.92" fill="none" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="80.5" y="56.5" width="2.83" height="33.33" fill="#ffffff" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="80.5" y="56.5" width="2.83" height="33.33" fill="#efe6d2" stroke="#5d6670" stroke-width="0.4"/>
 <polyline points="81.92,56.5 81.92,89.83" fill="none" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="253.67" y="55.67" width="2.67" height="34.17" fill="#ffffff" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="253.67" y="55.67" width="2.67" height="34.17" fill="#efe6d2" stroke="#5d6670" stroke-width="0.4"/>
 <polyline points="255,55.67 255,89.83" fill="none" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="46.5" y="108.33" width="15.0" height="2.67" fill="#ffffff" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="46.5" y="108.33" width="15.0" height="2.67" fill="#efe6d2" stroke="#5d6670" stroke-width="0.4"/>
 <polyline points="46.5,109.67 61.5,109.67" fill="none" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="205.83" y="125.67" width="2.5" height="22.5" fill="#ffffff" stroke="#5d6670" stroke-width="0.4"/>
+<rect x="205.83" y="125.67" width="2.5" height="22.5" fill="#efe6d2" stroke="#5d6670" stroke-width="0.4"/>
 <polyline points="207.08,125.67 207.08,148.17" fill="none" stroke="#5d6670" stroke-width="0.4"/>
-<rect x="121.83" y="90.83" width="15.5" height="1.67" fill="#ffffff"/>
-<rect x="179.33" y="90.83" width="15.67" height="1.67" fill="#ffffff"/>
-<rect x="195.5" y="93.5" width="3.33" height="15.5" fill="#ffffff"/>
-<path d="M137.33 92.33L137.33 75.67A16.66 16.66 0 0 0 122.0 92.33Z" fill="#ffffff" stroke="none"/><path d="M137.33 92.33L137.33 75.67A16.66 16.66 0 0 0 122.0 92.33" fill="none" stroke="#5d6670" stroke-width=".5"/>
-<path d="M195.33 92.33L195.33 75.67A16.66 16.66 0 0 0 179.33 92.33Z" fill="#ffffff" stroke="none"/><path d="M195.33 92.33L195.33 75.67A16.66 16.66 0 0 0 179.33 92.33" fill="none" stroke="#5d6670" stroke-width=".5"/>
-<path d="M197.33 109.33L212.67 109.33A15.34 15.34 0 0 0 197.33 93.5Z" fill="#ffffff" stroke="none"/><path d="M197.33 109.33L212.67 109.33A15.34 15.34 0 0 0 197.33 93.5" fill="none" stroke="#5d6670" stroke-width=".5"/>
-<rect x="119.5" y="112.33" width="2.17" height="20.0" fill="#ffffff"/>
-<path d="M120.67 112.33L100.67 112.33A20.00 20.00 0 0 0 120.67 132.33Z" fill="#ffffff" stroke="none"/><path d="M120.67 112.33L100.67 112.33A20.00 20.00 0 0 0 120.67 132.33" fill="none" stroke="#5d6670" stroke-width=".5"/>
+<rect x="121.83" y="90.83" width="15.5" height="1.67" fill="#efe6d2"/>
+<rect x="179.33" y="90.83" width="15.67" height="1.67" fill="#efe6d2"/>
+<rect x="195.5" y="93.5" width="3.33" height="15.5" fill="#efe6d2"/>
+<path d="M137.33 92.33L137.33 75.67A16.66 16.66 0 0 0 122.0 92.33Z" fill="#efe6d2" stroke="none"/><path d="M137.33 92.33L137.33 75.67A16.66 16.66 0 0 0 122.0 92.33" fill="none" stroke="#5d6670" stroke-width=".5"/>
+<path d="M195.33 92.33L195.33 75.67A16.66 16.66 0 0 0 179.33 92.33Z" fill="#efe6d2" stroke="none"/><path d="M195.33 92.33L195.33 75.67A16.66 16.66 0 0 0 179.33 92.33" fill="none" stroke="#5d6670" stroke-width=".5"/>
+<path d="M197.33 109.33L212.67 109.33A15.34 15.34 0 0 0 197.33 93.5Z" fill="#efe6d2" stroke="none"/><path d="M197.33 109.33L212.67 109.33A15.34 15.34 0 0 0 197.33 93.5" fill="none" stroke="#5d6670" stroke-width=".5"/>
+<rect x="119.5" y="112.33" width="2.17" height="20.0" fill="#efe6d2"/>
+<path d="M120.67 112.33L100.67 112.33A20.00 20.00 0 0 0 120.67 132.33Z" fill="#efe6d2" stroke="none"/><path d="M120.67 112.33L100.67 112.33A20.00 20.00 0 0 0 120.67 132.33" fill="none" stroke="#5d6670" stroke-width=".5"/>
 <polyline points="62.33,111.17 62.33,129.33" fill="none" stroke="#5d6670" stroke-width="0.45"/>
 <polyline points="62.33,138.17 62.33,156" fill="none" stroke="#5d6670" stroke-width="0.45"/>
 <polyline points="68,111.17 68,129.33" fill="none" stroke="#5d6670" stroke-width="0.45"/>
@@ -90,13 +90,13 @@
 <polyline points="90.67,138.17 90.67,156" fill="none" stroke="#5d6670" stroke-width="0.45"/>
 <polyline points="96.33,111.17 96.33,129.33" fill="none" stroke="#5d6670" stroke-width="0.45"/>
 <polyline points="96.33,138.17 96.33,156" fill="none" stroke="#5d6670" stroke-width="0.45"/>
-<rect x="63.67" y="129.83" width="34.5" height="7.83" fill="#ffffff" stroke="#5d6670" stroke-width="0.45"/>
+<rect x="63.67" y="129.83" width="34.5" height="7.83" fill="#efe6d2" stroke="#5d6670" stroke-width="0.45"/>
 <polyline points="45.67,133.67 63.67,133.67" fill="none" stroke="#5d6670" stroke-width="0.45"/>
 <polyline points="96.5,120.67 54,120.67 54,148.5 96.5,148.5" fill="none" stroke="#5d6670" stroke-width="0.5"/>
 <polyline points="96.83,111.17 96.83,156" fill="none" stroke="#5d6670" stroke-width="0.45"/>
-<rect x="86.0" y="29.0" width="49.0" height="36.67" fill="#f3e6c0"/>
-<rect x="143.33" y="20.67" width="49.67" height="36.67" fill="#f3e6c0"/>
-<rect x="201.33" y="29.0" width="49.83" height="36.67" fill="#f3e6c0"/>
+<rect x="86.0" y="29.0" width="49.0" height="36.67" fill="#dcc594"/>
+<rect x="143.33" y="20.67" width="49.67" height="36.67" fill="#dcc594"/>
+<rect x="201.33" y="29.0" width="49.83" height="36.67" fill="#dcc594"/>
 <g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="110.33" y="44.51" font-size="13.44">洋室</text><text x="110.33" y="60.64" font-size="13.44">約7.7帖</text></g>
 <g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="168.17" y="36.18" font-size="13.44">洋室</text><text x="168.17" y="52.31" font-size="13.44">約6.7帖</text></g>
 <g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="700"><text x="226.17" y="44.51" font-size="13.44">洋室</text><text x="226.17" y="60.64" font-size="13.44">約8.2帖</text></g>
@@ -104,7 +104,7 @@
 <g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="159.83" y="88.00" font-size="10.64">収納</text></g>
 <g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="235.33" y="106.66" font-size="10.64">収納</text></g>
 <g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="163.5" y="127.48" font-size="11.2">フリースペース</text><text x="163.5" y="140.92" font-size="11.2">約7.6帖</text></g>
-<rect x="213.88" y="126.89" width="34.57" height="14.88" fill="#ffffff"/>
+<rect x="213.88" y="126.89" width="34.57" height="14.88" fill="#efe6d2"/>
 <g text-anchor="middle" fill="#16212c" font-family="Noto Sans CJK JP" font-weight="500"><text x="231.17" y="138.56" font-size="11.76">吹抜け</text></g>
-<text x="3" y="18" font-size="21" font-weight="700" font-family="Noto Serif CJK JP" fill="#16212c">3F</text>
+<text x="3" y="18" font-size="21" font-weight="700" font-family="Noto Serif CJK JP" fill="#f7f4ee">3F</text>
 </svg>

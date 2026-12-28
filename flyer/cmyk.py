@@ -35,7 +35,10 @@ FILL = {'#ffffff': (0, 0, 0, 0), '#000000': (0, 0, 0, 100), '#16212c': NAVY, '#1
         # ベクターの間取り図・区画図（岡本3丁目）。深沢・新町の間取り図の実測インキ値にそろえる
         '#f3e6c0': (5, 9, 30, 0), '#d1eae4': (20, 0, 12, 0), '#f0ddc6': (6, 14, 24, 0), '#f7dbd6': (2, 18, 12, 0),
         '#a7abae': (0, 0, 0, 42), '#e7d6a8': (10, 15, 40, 0),
-        '#bcd0ac': (28, 6, 38, 4), '#90a893': (42, 16, 42, 14)}
+        '#bcd0ac': (28, 6, 38, 4), '#90a893': (42, 16, 42, 14),
+        # 岡本3丁目：濃紺の面と、その上に置く間取り図（白を使わず生成り〜砂色にする）
+        '#21303e': (66, 44, 30, 70), '#dcc594': (10, 19, 44, 3), '#b9d0c8': (28, 6, 20, 5), '#d9bd98': (9, 24, 40, 5),
+        '#e6bfb2': (5, 28, 24, 3), '#a0978a': (0, 6, 14, 42), '#cbb27c': (13, 24, 52, 9)}
 # 10pt未満の文字だけ差し替え
 SMALL = {'#16212c': (0, 0, 0, 100), '#1f2a35': (0, 0, 0, 100), '#1d232a': (0, 0, 0, 100)}
 
@@ -94,6 +97,7 @@ def plan(im, ppi):
     return out
 
 
+SWAP = {}    # 画素数 → 印刷用に作っておいたCMYK画像（TIFF）。下地の濃色とぴったり同じ配合にしたい図に使う
 ZU = set()   # 販売資料の図（ぼかしのある絵＋黒い文字）として扱うPNGの画素数
 
 
@@ -295,7 +299,7 @@ def convert(path, pdf):
                 im = pikepdf.PdfImage(p['o']).as_pil_image()
                 done[p['name']] = '/Pl%d' % len(done)
                 ppi = im.width / (np.hypot(*p['ctm'][0, :2]) / 72)
-                xobj[done[p['name']]] = add_image(pdf, u8(limit(zu(im) if im.size in ZU else plan(im, ppi))), False)
+                xobj[done[p['name']]] = add_image(pdf, np.array(Image.open(SWAP[im.size])) if im.size in SWAP else u8(limit(zu(im) if im.size in ZU else plan(im, ppi))), False)
                 info.append(('間取り', im.width, im.height, round(ppi)))
 
     # ---- 2回目: 書き出し
