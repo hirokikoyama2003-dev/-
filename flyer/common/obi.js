@@ -3,6 +3,7 @@
   const dir = document.currentScript.src.replace(/[^/]+$/, '');
   const text = {
     omote: { label: '内覧会のご予約・お問い合わせ', cta: ['各日6組限定・ご予約優先', '空きがあれば当日も可'], cap: ['内覧会のご予約', 'QRから電話できます'], qr: 'qr_tel.svg' },
+    okamoto: { label: '土地のご相談・お問い合わせ', cta: ['現地をご案内します', 'お気軽にお電話ください'], cap: ['現地案内のご予約', 'QRから電話できます'], qr: 'qr_tel.svg' },
     ura: { label: '土地のご相談・お問い合わせ', cta: ['一括・分割のどちらも', 'お気軽にご相談ください'], cap: ['会社紹介ムービー', 'YouTubeで公開中'], qr: 'qr_youtube.svg' },
   };
   document.querySelectorAll('footer[data-obi]').forEach(f => {

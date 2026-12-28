@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""写真を印刷サイズに切り出し、紙面上部の一枚絵（写真が紺に溶け込む背景）を作る。
+"""写真を印刷サイズに切り出し、紙面上部の一枚絵を作る。
   python3 prep_images.py <現況写真4倍> <外観パース4倍> <リビングパース4倍> <販売資料の区画図>
 現況写真は景色の加筆・消去をせず、切り抜き・明るさと色合いの調整・上下のぼかし込みだけを行う。"""
 import os, sys
@@ -54,29 +54,17 @@ def clean_sky(a):
     return np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
 
 
-def backdrop(im, name, fade, H):
-    """紙面上部 218×H mm（塗り足し込み）。写真を全幅で上端から置き、上は夕方のように沈め（見出しの地）、下は fade(mm) で紺へ溶かす"""
-    w, h = round(218 * MM), round(H * MM)
-    im = im.convert('RGB').resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-    a = clean_sky(np.asarray(im).astype(np.float32) / 255)
-    cv = np.tile(NAVY, (h, w, 1)).astype(np.float32); n = min(h, a.shape[0]); cv[:n] = a[:n]
-    y = (np.arange(h) / MM - 4)[:, None, None]; x = (np.arange(w) / MM - 4)[None, :, None]
-    d = 1 - smooth(y, 26, 60)                                                       # 上ほど濃い
-    d = d * (.80 + .20 * (1 - smooth(x, 95, 200)))
-    cv = cv * (1 - d * .46) * (1 + d * np.array([-.16, -.02, .14], np.float32))        # 掛け算で沈めるので雲の表情が残る
-    cv = cv + (NAVY * 1.25 - cv) * (.42 * (1 - smooth(y, -4, 34)))
+def hero(im, y0, fade, H, name):
+    """紙面上部 218×H mm（塗り足し込み）。外観パースを全幅で置く。写真の上端は y0 mm、その上は空を延ばして紺へ、下端は fade mm の範囲で紺へ溶かす"""
+    w, h, p = round(218 * MM), round(H * MM), round((y0 + 4) * MM)
+    a = np.asarray(im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)).astype(np.float32) / 255
+    cv = np.concatenate([np.flipud(a[:p]), a])[:h].copy()
+    soft = cv2.GaussianBlur(cv, (0, 0), 70); y = (np.arange(h) / MM - 4)[:, None, None]
+    k = smooth(y, y0 - 1, y0 + 9); cv = soft * (1 - k) + cv * k                      # 延ばした空は形の残らないぼかしにする
+    cv = cv + (NAVY - cv) * (.80 * (1 - smooth(y, -2, y0 + 17)))                     # 見出しの地
     cv = cv + (NAVY - cv) * smooth(y, *fade)
-    cv += cv2.GaussianBlur(np.random.default_rng(1).normal(0, 1, cv.shape[:2]), (0, 0), .8)[..., None] * .012   # 細かい粒子でなじませ、階調の縞も防ぐ
+    cv += cv2.GaussianBlur(np.random.default_rng(1).normal(0, 1, cv.shape[:2]), (0, 0), .8)[..., None] * .008   # 階調の縞を防ぐ
     Image.fromarray((np.clip(cv, 0, 1) * 255).round().astype(np.uint8)).save(os.path.join(OUT, name), quality=94, subsampling=0); print(name, (w, h))
-
-
-def whole(im, name, side, sat, gamma, gain, w=104.7, h=65.4):
-    """パースを切らずに全体を載せる。仕上がりの外（塗り足し4mm）だけ、端の折り返しで延ばす。side: 外側になる辺"""
-    c = np.asarray(tone(im.resize((round(w * MM), round(h * MM)), Image.LANCZOS), sat, gamma, gain)); n = round(4 * MM)
-    k = smooth(np.arange(c.shape[0]) / c.shape[0], .84, 1)[:, None, None]           # 下端だけ少し暗く（写真の上の小さな文字のため）
-    c = (c * (1 - k * .45)).round().astype(np.uint8)
-    c = np.pad(c, ((0, 0), (n, 0) if side == 'left' else (0, n), (0, 0)), mode='symmetric')
-    Image.fromarray(c).save(os.path.join(OUT, name), quality=93, subsampling=0); print(name, c.shape)
 
 
 def kukaku(path):
@@ -94,8 +82,10 @@ def kukaku(path):
 
 if __name__ == '__main__':
     g, e, l = (Image.open(p).convert('RGB') for p in sys.argv[1:4])
-    s = g.width / 1079
-    backdrop(tone(g.crop(tuple(round(v * s) for v in (200, 80, 905, 440))), 1.12, .88, 1.03), 'top.jpg', (46, 71), 95)
-    whole(e, 'cg_gaikan.jpg', 'left', 1.0, .82, 1.05)
-    whole(l, 'cg_living.jpg', 'right', .95, .80, 1.05)
+    s = g.width / 1079; k = e.width / 494
+    hero(tone(e.crop((round(18 * k), 0, e.width, e.height)), 1.0, .84, 1.05), 31 - 40 * 218 / 476, (110, 116.6), 120, 'hero.jpg')
+    cut(l, (0, 0, l.width, l.height), (32 * l.width / l.height, 32), 'living.jpg', .95, .78, 1.05)
+    w = 65.4                                                                         # 空と緑（塗り足し込みの幅）。空の色むらをならしてから切り出す
+    c = tone(g.crop(tuple(round(v * s) for v in (200, 48, 905, 48 + 705 * 32 / w))), 1.08, .9, 1.02).resize((round(w * MM), round(32 * MM)), Image.LANCZOS)
+    Image.fromarray((clean_sky(np.asarray(c).astype(np.float32) / 255) * 255).round().astype(np.uint8)).save(os.path.join(OUT, 'genkyo.jpg'), quality=94, subsampling=0); print('genkyo.jpg', c.size)
     kukaku(sys.argv[4])

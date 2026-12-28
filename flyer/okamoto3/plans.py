@@ -250,18 +250,29 @@ def note(o, x, y, lines, pts, size=13.8, anchor='start'):
     o.append(f'<polyline points="{" ".join("%g,%g" % p for p in pts)}" fill="none" stroke="{RED}" stroke-width="1.1"/><circle cx="{pts[-1][0]}" cy="{pts[-1][1]}" r="2.6" fill="{RED}"/>')
 
 
+def svg(W, H, floors, label, notes=(), x0=0):
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} 0 {W} {H}" width="{W}" height="{H}">'] + [v for f in floors for v in f.o]
+    for x, y, v in label:
+        o.append(f'<text x="{x}" y="{y}" font-size="21" font-weight="700" font-family="{SERIF}" fill="{NAVY}">{v}</text>')
+    for a, k in notes: note(o, *a, **k)
+    return o
+
+
 def plan():
-    W, H = 1030, 400
-    A, B, C = f1(-6, -6), f2(474, -6), f3(806, -6)
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">', *A.o, *B.o, *C.o]
+    """1階・2階"""
+    m = dict(anchor='middle')
+    o = svg(800, 400, [f1(-6, -6), f2(474, -6)], [(3, 186, '1F'), (486, 146, '2F')], [
+        ((486, 18, ['サウナ・水風呂と', '屋根付きの', '休憩スペース'], [(574, 41), (592, 41), (592, 81), (702, 81), (702, 87)]), {}),
+        ((438, 262, ['玄関の先に', '中庭'], [(424, 246), (424, 200)]), m),
+        ((236, 380, ['車庫から', '使える収納'], [(267, 364), (267, 338)]), m),
+        ((486, 380, ['広々パントリー'], [(530, 364), (530, 344)]), {})])
     o.append(compass(448, 338, 12, 155.2))                    # 方位: 元図の方位記号と同じ向き（北は左やや上）
-    for x, y, v in ((16, 186, '1F'), (499, 146, '2F'), (819, 20, '3F')):
-        o.append(f'<rect x="{x-14}" y="{y-9}" width="9" height="9" fill="{RED}"/><text x="{x}" y="{y}" font-size="20" font-weight="700" font-family="{SERIF}" fill="{NAVY}">{v}</text>')
-    note(o, 486, 18, ['サウナ・水風呂と', '屋根付きの', '休憩スペース'], [(574, 41), (592, 41), (592, 81), (702, 81), (702, 87)])
-    note(o, 438, 262, ['玄関の先に', '中庭'], [(424, 246), (424, 200)], anchor='middle')
-    note(o, 236, 380, ['車庫から', '使える収納'], [(267, 364), (267, 338)], anchor='middle')
-    note(o, 486, 380, ['広々パントリー'], [(530, 364), (530, 344)])
     return '\n'.join(o + ['</svg>'])
+
+
+def plan3():
+    """3階"""
+    return '\n'.join(svg(256, 162, [f3(34, -6)], [(3, 18, '3F')]) + ['</svg>'])
 
 
 def compass(cx, cy, r, deg, c=NAVY, bg='#ffffff'):
@@ -275,4 +286,4 @@ def compass(cx, cy, r, deg, c=NAVY, bg='#ffffff'):
 
 if __name__ == '__main__':
     os.makedirs(HERE + '/img', exist_ok=True)
-    open(HERE + '/img/plan.svg', 'w').write(plan())
+    open(HERE + '/img/plan.svg', 'w').write(plan()); open(HERE + '/img/plan3.svg', 'w').write(plan3())

@@ -8,13 +8,15 @@ const out = path.join(__dirname, 'out'); fs.mkdirSync(out, { recursive: true });
   // 検査：紙面の余白・要素どうしの重なり・7pt未満の文字
   const bad = await p.evaluate(() => {
     const mm = 96 / 25.4, r = [], rg = e => { const x = document.createRange(); x.selectNodeContents(e); return x.getBoundingClientRect(); };
-    const box = s => [...document.querySelectorAll(s)].map(e => [s + ':' + e.textContent.trim().slice(0, 14), e.tagName === 'IMG' || e.matches('.q,.cg') ? e.getBoundingClientRect() : rg(e)]);
-    const all = ['.label', '.logo', 'h1', '.top-cap', '.price .l', '.price .p', '.price .u', '.walk div', '.land', '.cg', '.tag', '.plan h2', '.area', '.tbl div', '.note', '.co p', '.cta .l', '.cta .t', '.cta .h', '.cta .q', '.cta .c'].flatMap(box);
-    all.forEach(([n, q]) => { if (!n.startsWith('.cg') && (q.left < 11 * mm || q.right > 199.2 * mm)) r.push(['余白', n, (q.left / mm).toFixed(1), (q.right / mm).toFixed(1)]); });
+    const box = s => [...document.querySelectorAll(s)].map(e => [s + ':' + e.textContent.trim().slice(0, 14), e.tagName === 'IMG' || e.matches('.box,.cap,.pill,.qr') ? e.getBoundingClientRect() : rg(e)]);
+    const all = ['.eyebrow', 'h1', '.access', '.top .cap', '.pl', '.pp', '.box', '.ph .cap', 'h2', '.hs', '.pill', '.spec p', 'h3', '.inc', '.tbl div', '.note', '.tel', '.cta', '.yt', '.qr'].flatMap(box);
+    all.forEach(([n, q]) => { if (!n.startsWith('.ph') && (q.left < 8.9 * mm || q.right > 201.2 * mm)) r.push(['余白', n, (q.left / mm).toFixed(1), (q.right / mm).toFixed(1)]); });
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const [m, a] = all[i], [n, c] = all[j];
-      const w = Math.min(a.right, c.right) - Math.max(a.left, c.left), h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (w > 2 && h > 11.5) r.push(['重なり', m, n, (w / mm).toFixed(1), (h / mm).toFixed(1)]); }
-    const c = rg(document.querySelector('.co p')); if (c.right > 91.5 * mm || c.bottom > 293 * mm) r.push(['会社欄', (c.right / mm).toFixed(1), (c.bottom / mm).toFixed(1)]);
+      const w = Math.min(a.right, c.right) - Math.max(a.left, c.left), h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (w > 2 && h > 10 && !(m.startsWith('.pl') && n.startsWith('.pp'))) r.push(['重なり', m, n, (w / mm).toFixed(1), (h / mm).toFixed(1)]); }
     const small = [...document.querySelectorAll('.sheet *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 7 * 96 / 72 - .05).map(e => e.textContent.slice(0, 20));
+    const nb = rg(document.querySelector('.note')).bottom; if (nb > 271.6 * mm) r.push(['注記が下帯にかかる']);
+    document.querySelectorAll('.box').forEach(e => { if ([...e.children].some(c => rg(c).width > e.clientWidth - 2)) r.push(['箱からはみ出し', e.textContent]); });
+    document.querySelectorAll('.box u').forEach(e => { if (e.getBoundingClientRect().bottom > e.parentNode.getBoundingClientRect().bottom - 2) r.push(['箱の下に接する', e.textContent]); });
     return { layout: r, under7pt: small, note: (rg(document.querySelector('.note')).bottom / mm).toFixed(1) };
   });
   console.log(JSON.stringify(bad));
