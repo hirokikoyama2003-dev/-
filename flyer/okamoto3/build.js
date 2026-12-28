@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     const chk = (sel, right, bottom) => document.querySelectorAll(sel).forEach(e => { const c = rg(e);
       if (right && c.right > right * mm + 1) r.push([sel, e.textContent.trim().slice(0, 24), 'right ' + (c.right / mm).toFixed(1)]);
       if (bottom && c.bottom > bottom * mm + 1) r.push([sel, e.textContent.trim().slice(0, 24), 'bottom ' + (c.bottom / mm).toFixed(1)]); });
-    chk('h1', 170); chk('.town', 71.5, 118); chk('.price', 133, 118); chk('.card', 201, 167); chk('.co', 163, 294); chk('.tel', 109.5); chk('.cta', 150.5, 283); chk('.yt', 201, 294); chk('.tbl', 201, 261.6); chk('.note', 201.5, 271.5); chk('.ptitle .k,.ptitle .d', 60);
+    chk('h1', 170); chk('.town', 71.5, 110); chk('.price', 133, 110); chk('.card', 201, 157); chk('.co', 163, 294); chk('.tel', 109.5); chk('.cta', 150.5, 283); chk('.yt', 201, 294); chk('.tbl', 201, 261.4); chk('.note', 201.5, 271.7); chk('.ptitle .k,.ptitle .d', 46, 186.5); chk('.tip,.fl,.pers p', 201, 234.5);
     document.querySelectorAll('.tbl div,.spec div,.card,.card p,.card strong,.school div').forEach(e => { if (e.scrollWidth > e.clientWidth + 1 || rg(e).right > e.getBoundingClientRect().right + 1) r.push(['overflow', e.textContent.trim().slice(0, 24)]); });
     const small = [...document.querySelectorAll('.sheet *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 7 * 96 / 72 - .05).map(e => e.textContent.slice(0, 20));
     return { layout: r, under7pt: small };
