@@ -10,6 +10,7 @@ WOOD, WATER, STORE, LDK = '#f3e6c0', '#d1eae4', '#f0ddc6', '#f7dbd6'
 LEAF, LEAF2 = '#bcd0ac', '#90a893'
 WALL, LINE, THIN, BOARD, RED, NAVY = '#a7abae', '#39414a', '#5d6670', '#e7d6a8', '#e73c17', '#16212c'
 SANS, SERIF = 'Noto Sans CJK JP', 'Noto Serif CJK JP'
+SCALE = 1.06
 
 
 class Floor:
@@ -65,6 +66,8 @@ class Floor:
         s.o.append(f'<ellipse cx="{s.x(cx)}" cy="{s.y(cy)}" rx="{round(rx/s.k,2)}" ry="{round(ry/s.k,2)}" fill="{f}" stroke="{THIN}" stroke-width="{w}"/>')
 
     def text(s, cx, cy, t, size=13, sub=None, w=500, bg=None, rot=0, font=SANS, c=NAVY):
+        if size < 8: return                                   # 読めない大きさの室名は載せない（設備の絵で分かる）
+        size = round(size * SCALE, 2)
         X, Y = s.x(cx), s.y(cy)
         if bg:
             lines = [t] + ([sub] if sub else []); ww = max(len(q) for q in lines) * size * .98; hh = size * 1.18 * len(lines) + 1
@@ -162,9 +165,9 @@ def f1(dx, dy):
         s.ellipse(x, y, q, q, f=c, w=.4); s.ellipse(x, y, 3, 3, f=THIN, w=.1)
     # 室名
     s.text(1201, 182, 'WIC', 12, '約7.0帖'); s.text(1512, 250, '主寝室', 15, '約13.7帖', 700, WOOD); s.text(1790, 258, 'ウッド', 11.5, 'デッキ', bg='#ffffff')
-    s.text(1077, 370, 'シャワー', 6.6); s.text(1222, 352, 'トイレ', 10.5); s.text(1566, 580, '書斎', 13, '約4.3帖', 700)
-    s.text(1380, 775, 'ホール', 12.5); s.text(1016, 775, '玄関', 13); s.text(712, 775, 'ポーチ', 11); s.text(420, 775, 'アプローチ', 12)
-    s.text(1091, 985, 'SIC', 8.6, None); s.text(1093, 1300, '収納', 9.6, '約3.0帖'); s.text(1388, 1235, 'ゲストルーム', 14, '約13.7帖', 700)
+    s.text(1077, 370, 'シャワー', 6.6); s.text(1222, 352, 'トイレ', 10.5); s.text(1566, 582, '書斎', 12, '約4.3帖', 700)
+    s.text(1380, 775, 'ホール', 12.5); s.text(1016, 775, '玄関', 13); s.text(712, 775, 'ポーチ', 11); s.text(440, 775, 'アプローチ', 11.4)
+    s.text(1091, 985, 'SIC', 8.6, None); s.text(1093, 1300, '収納', 9.6, '約3.0帖'); s.text(1388, 1245, 'ゲストルーム', 13.4, '約13.7帖', 700)
     s.text(1445, 935, '洗面', 10); s.text(1541, 935, 'トイレ', 7.6); s.text(735, 1165, 'ガレージ 2台', 13, None, 700); s.text(1438, 1508, 'ウッドデッキ', 11.5, bg='#ffffff')
     s.text(240, 1165, '屋外 2台', 11.5)
     return s
@@ -212,12 +215,12 @@ def f2(dx, dy):
     s.line((732, 925), (732, 1487), dash='2.4 1.8', w=.45); s.cross(740, 830, 1438, 1485); s.cross(1310, 588, 1578, 812)
     # 室名
     s.text(872, 190, 'ランドリー', 9.6); s.text(1183, 190, '脱衣室', 10.5); s.text(823, 345, 'FCL', 10, '約2.0帖'); s.text(862, 536, 'トイレ', 7)
-    s.text(980, 418, '洗面室', 7.6); s.text(1166, 343, '水風呂', 6.2, w=700); s.text(1432, 322, '浴室', 11.5, w=700); s.text(1206, 512, 'サウナ', 11.5, w=700)
-    s.text(1444, 530, 'バスコート', 10.5, '約6.7帖', 700, bg='#ffffff'); s.text(1110, 672, 'ホール', 11.5)
+    s.text(980, 418, '洗面室', 7.6); s.text(1166, 343, '水風呂', 6.2, w=700); s.text(1432, 322, '浴室', 11.5, w=700); s.text(1206, 520, 'サウナ', 10, w=700)
+    s.text(1444, 540, 'バスコート', 9.8, '約6.7帖', 700, bg='#ffffff'); s.text(1110, 672, 'ホール', 11.5)
     s.text(155, 873, '収納', 10); s.text(338, 873, '収納', 10); s.text(584, 873, '収納', 10); s.text(1408, 920, '収納', 6.4); s.text(1408, 1395, '収納', 6.4)
-    s.text(720, 1158, 'LDK', 25, None, 700, bg=LDK, font=SERIF); s.text(720, 1262, '約50.7帖', 18, None, 700, bg=LDK, font=SERIF)
-    s.text(248, 1636, 'パントリー', 9.6, '約6.0帖'); s.text(610, 1640, '書斎', 12.5, '約4.5帖', 700); s.text(1088, 1622, 'バルコニー', 14, '約15.0帖', 700)
-    s.text(1160, 1150, '天井高', 13, '約4.1m', 700, bg=LDK)
+    s.fill(LDK, (440, 1060, 900, 1310)); s.line((732, 925), (732, 1060), dash='2.4 1.8', w=.45); s.text(660, 1130, 'LDK', 27, None, 700, font=SERIF); s.text(660, 1258, '約50.7帖', 19, None, 700, font=SERIF)
+    s.text(250, 1640, 'パントリー', 9.4, '約6.0帖'); s.text(610, 1660, '書斎', 11.5, '約4.5帖', 700); s.text(1090, 1648, 'バルコニー', 14, '約15.0帖', 700)
+    s.text(1085, 1158, '天井高', 14, '約4.1m', 700, bg=LDK)
     s.text(1088, 1795, '▼ 富士山の方角', 12.5, None, 700, c=RED)
     return s
 
@@ -236,43 +239,54 @@ def f3(dx, dy):
     for x in range(170, 380, 34): s.line((x, 703), (x, 812), w=.45); s.line((x, 865), (x, 972), w=.45)
     s.box((178, 815, 385, 862), w=.45); s.line((70, 838), (178, 838), w=.45); s.line((375, 760), (120, 760), (120, 927), (375, 927), w=.5); s.line((377, 703), (377, 972), w=.45)
     s.fill(WOOD, (312, 210, 606, 430), (656, 160, 954, 380), (1004, 210, 1303, 430)); s.text(458, 320, '洋室', 12, '約7.7帖', 700); s.text(805, 270, '洋室', 12, '約6.7帖', 700); s.text(1153, 320, '洋室', 12, '約8.2帖', 700)
-    s.text(405, 653, '収納', 9.5); s.text(755, 541, '収納', 9.5); s.text(1208, 653, '収納', 9.5); s.text(777, 785, 'フリースペース', 10.8, '約7.6帖'); s.text(1183, 842, '吹抜け', 10.5, bg='#ffffff')
-    s.text(720, 1062, 'リビングの上部（高い天井）', 9.8, None, 500)
+    s.text(405, 653, '収納', 9.5); s.text(755, 541, '収納', 9.5); s.text(1208, 653, '収納', 9.5); s.text(777, 815, 'フリースペース', 10, '約7.6帖'); s.text(1183, 842, '吹抜け', 10.5, bg='#ffffff')
+    s.text(720, 1062, 'リビングの上部（高い天井）', 9.4, None, 500)
     return s
 
 
+def note(o, x, y, lines, pts, size=13.8, anchor='start'):
+    """注記：太字の短い文＋赤い細線（先端に点）"""
+    for k, v in enumerate(lines):
+        o.append(f'<text x="{x}" y="{y + k * size * 1.32:.1f}" font-size="{size}" font-weight="700" font-family="{SANS}" fill="{NAVY}" text-anchor="{anchor}">{v}</text>')
+    o.append(f'<polyline points="{" ".join("%g,%g" % p for p in pts)}" fill="none" stroke="{RED}" stroke-width="1.1"/><circle cx="{pts[-1][0]}" cy="{pts[-1][1]}" r="2.6" fill="{RED}"/>')
+
+
 def plan():
-    W, H = 1125, 392
-    A, B, C = f1(-6, -6), f2(500, -6), f3(841, -6)
+    W, H = 1030, 400
+    A, B, C = f1(-6, -6), f2(474, -6), f3(806, -6)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">', *A.o, *B.o, *C.o]
-    # 方位: 元図の方位記号と同じ向き（北は左やや上）
-    o.append(compass(34, 196, 11, 155.2))
-    o.append('</svg>')
-    return '\n'.join(o)
+    o.append(compass(448, 338, 12, 155.2))                    # 方位: 元図の方位記号と同じ向き（北は左やや上）
+    for x, y, v in ((16, 186, '1F'), (499, 146, '2F'), (819, 20, '3F')):
+        o.append(f'<rect x="{x-14}" y="{y-9}" width="9" height="9" fill="{RED}"/><text x="{x}" y="{y}" font-size="20" font-weight="700" font-family="{SERIF}" fill="{NAVY}">{v}</text>')
+    note(o, 486, 18, ['サウナ・水風呂と', '屋根付きの', '休憩スペース'], [(574, 41), (592, 41), (592, 81), (702, 81), (702, 87)])
+    note(o, 438, 262, ['玄関の先に', '中庭'], [(424, 246), (424, 200)], anchor='middle')
+    note(o, 236, 380, ['車庫から', '使える収納'], [(267, 364), (267, 338)], anchor='middle')
+    note(o, 486, 380, ['広々パントリー'], [(530, 364), (530, 344)])
+    return '\n'.join(o + ['</svg>'])
 
 
-def compass(cx, cy, r, deg, c=NAVY):
+def compass(cx, cy, r, deg, c=NAVY, bg='#ffffff'):
     t = math.radians(deg); ux, uy = math.cos(t), -math.sin(t); px, py = -uy, ux
     p = lambda a, b: '%.2f,%.2f' % (cx + ux * a + px * b, cy + uy * a + py * b)
     nx, ny = cx + ux * r * 1.75, cy + uy * r * 1.75
-    return (f'<circle cx="{cx}" cy="{cy}" r="{r*.82:.2f}" fill="#ffffff" stroke="{c}" stroke-width="{r*.06:.2f}"/>'
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r*.82:.2f}" fill="{bg}" stroke="{c}" stroke-width="{r*.06:.2f}"/>'
             f'<polygon points="{p(r*1.15, 0)} {p(-r*.75, r*.42)} {p(-r*.45, 0)} {p(-r*.75, -r*.42)}" fill="{c}"/>'
             f'<text x="{nx:.2f}" y="{ny + r*.36:.2f}" font-size="{r:.1f}" text-anchor="middle" font-family="{SANS}" font-weight="700" fill="{c}">N</text>')
 
 
 def kukaku():
-    """区画図。形・方位は販売資料の区画図どおり、道路の方位名は書かない"""
+    """区画図（紺の地に置く）。形・方位は販売資料の区画図どおり、道路の方位名は書かない"""
     lot = [(385, 1213), (1165, 296), (1232, 248), (1687, 257), (1666, 1213)]
     q = lambda P: ' '.join('%g,%g' % v for v in P)
     o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 1740 1330">',
-         f'<polygon points="{q([(20, 1213), (1035, 35), (1690, 35), (1687, 257), (1232, 248), (1165, 296), (385, 1213)])}" fill="#d6dadf"/>',
-         f'<polygon points="{q(lot)}" fill="#efe6d2" stroke="{NAVY}" stroke-width="9" stroke-linejoin="round"/>']
+         f'<polygon points="{q([(20, 1213), (1035, 35), (1690, 35), (1687, 257), (1232, 248), (1165, 296), (385, 1213)])}" fill="#5b646d"/>',
+         f'<polygon points="{q(lot)}" fill="#efe6d2"/>']
     t = lambda x, y, s, v, w=500, f=SANS, c=NAVY, a='middle', r=0: o.append(
         f'<text x="{x}" y="{y}" font-size="{s}" font-weight="{w}" font-family="{f}" fill="{c}" text-anchor="{a}"' + (f' transform="rotate({r} {x} {y})"' if r else '') + f'>{v}</text>')
-    t(1440, 168, 68, '約5.0m 公道', 700); t(735, 640, 68, '約5.8m 公道', 700, r=-49.6)
-    t(1245, 640, 66, '土地面積', 500); t(1245, 800, 152, '<tspan font-size="84">約</tspan>139.71<tspan font-size="84">坪</tspan>', 700, SERIF, RED); t(1245, 900, 72, '461.87㎡（公簿）', 500)
-    o.append(f'<polygon points="985,1262 1045,1262 1015,1308" fill="{RED}"/>'); t(1068, 1310, 66, '富士山の方角', 700, c=RED, a='start')
-    o.append(compass(330, 560, 78, 155.2)); o.append('</svg>')
+    t(1410, 172, 88, '約5.0m公道', 700, c='#ffffff'); t(724, 648, 88, '約5.8m公道', 700, r=-49.6, c='#ffffff')
+    t(1240, 640, 84, '土地面積', 500); t(1240, 830, 196, '139.71<tspan font-size="100">坪</tspan>', 700, SERIF, RED); t(1240, 960, 88, '461.87㎡（公簿）', 500)
+    o.append(f'<polygon points="905,1262 975,1262 940,1318" fill="{RED}"/>'); t(1000, 1326, 88, '富士山の方角', 700, c='#ffffff', a='start')
+    o.append(compass(330, 420, 92, 155.2, '#ffffff', NAVY)); o.append('</svg>')
     return '\n'.join(o)
 
 

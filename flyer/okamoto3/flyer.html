@@ -1,142 +1,102 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>岡本3丁目 土地チラシ（A4片面）</title>
-<link rel="stylesheet" href="../common/obi.css">
 <style>
-:root{--red:#e73c17;--navy:#16212c;--gold:#b8995f;--gold2:#d8c39a;--cream:#f7f4ee;--b:0mm}
+:root{--red:#e73c17;--navy:#16212c;--gold2:#d8c39a;--cream:#f7f4ee;--b:0mm;--m:12mm}
 *{box-sizing:border-box;margin:0;padding:0}
 @page{size:210mm 297mm;margin:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:"Noto Sans CJK JP";font-size:7pt;line-height:1.45;color:#1f2a35;font-feature-settings:"palt"}
 .page{position:relative;width:calc(210mm + 2*var(--b));height:calc(297mm + 2*var(--b));overflow:hidden;background:#fff}
 .sheet{position:absolute;left:var(--b);top:var(--b);width:210mm;height:297mm}
-.serif{font-family:"Noto Serif CJK JP"}
-/* 空と緑（現況写真） */
-.hero{position:absolute;left:-4mm;top:-4mm;width:218mm;height:90mm;background:#0e151c url(img/hero.jpg) center/100% 100%}
-.shade{position:absolute;left:-4mm;top:-4mm;width:218mm;height:90mm;background:linear-gradient(100deg,rgba(22,33,44,.66) 0%,rgba(22,33,44,.44) 42%,rgba(22,33,44,0) 74%)}
-.eyebrow{position:absolute;left:9mm;top:8.8mm;font-size:8pt;letter-spacing:.17em;font-weight:500;color:#fff;white-space:nowrap}
-.eyebrow b{color:var(--gold2);font-weight:500}
-h1{position:absolute;left:9mm;top:15mm;font-family:"Noto Serif CJK JP";font-weight:700;font-size:37pt;line-height:1.32;letter-spacing:.03em;color:#fff;white-space:nowrap;font-feature-settings:"palt"}
-.lead{position:absolute;left:9mm;top:50.5mm;color:#fff;font-family:"Noto Serif CJK JP";font-weight:600;font-size:13pt;line-height:1.6;letter-spacing:.04em;white-space:nowrap}
-.badge{position:absolute;right:9mm;top:9mm;width:27mm;height:27mm;border-radius:50%;background:#16212c;border:.35mm solid var(--gold2);color:#fff;text-align:center;font-family:"Noto Serif CJK JP";font-weight:600;padding-top:4.6mm}
-.badge i{display:block;font-style:normal;color:var(--gold2);font-size:7pt;line-height:1.3}
-.badge b{display:block;font-weight:700;font-size:11.5pt;line-height:1.35}
-.cap{position:absolute;right:9mm;top:80.6mm;background:rgba(10,16,24,.62);color:#fff;font-size:7pt;line-height:1.3;padding:.5mm 2mm;white-space:nowrap}
-/* 価格帯 */
-.band{position:absolute;left:0;top:86mm;width:210mm;height:25mm;color:#fff}
-.band .bg{position:absolute;left:-4mm;top:0;width:218mm;height:25mm;background:var(--navy)}
-.town{position:absolute;left:9mm;top:3.4mm;white-space:nowrap}
-.town b{display:block;font-family:"Noto Serif CJK JP";font-weight:700;font-size:17pt;line-height:1.25;letter-spacing:.03em}
-.town span{display:block;font-size:8.2pt;color:var(--gold2);line-height:1.5;margin-top:.6mm}
-.town em{font-style:normal;color:#fff}
-.price{position:absolute;left:71mm;top:2.6mm;white-space:nowrap}
-.price .l{font-size:7.6pt;line-height:1.3;color:var(--gold2)}
-.price .l b{color:#fff;font-weight:700}
-.price .p{font-family:"Noto Serif CJK JP";font-weight:700;color:var(--gold2);font-size:32pt;line-height:1.1;letter-spacing:0}
-.price .p small{font-size:15pt;margin-left:.6mm}
-.price .u{font-size:7.6pt;line-height:1.3}
-.spec{position:absolute;right:9mm;top:4mm;display:flex;gap:1.6mm}
-.spec div{width:20.6mm;height:17mm;border:.2mm solid #b8995f;text-align:center;padding-top:2mm;white-space:nowrap}
-.spec i{display:block;font-style:normal;font-size:7pt;line-height:1.2;color:var(--gold2)}
-.spec b{display:block;font-family:"Noto Serif CJK JP";font-weight:700;font-size:12.5pt;line-height:1.35}
-.spec b small{font-size:8pt}
-.spec span{display:block;font-size:7pt;line-height:1.2}
-/* 区画図と魅力 */
-.land{position:absolute;left:0;top:111mm;width:210mm;height:47mm}
-.land .bg{position:absolute;left:-4mm;top:0;width:218mm;height:47mm;background:var(--cream)}
-.ku{position:absolute;left:9mm;top:2.4mm;width:63mm}
-.ku img{position:absolute;left:0;top:0;width:57mm}
-.h{font-family:"Noto Serif CJK JP";font-weight:700;color:var(--navy);line-height:1.25;white-space:nowrap}
-.h::before{content:"";display:inline-block;width:1.7mm;height:1.7mm;background:var(--red);margin-right:1.4mm;vertical-align:.22em}
-.ku .h{position:absolute;left:0;top:0;font-size:12pt}
-.ku .s{position:absolute;left:3.1mm;top:5.6mm;font-size:7.4pt;line-height:1.45;white-space:nowrap}
-.why{position:absolute;left:77mm;top:2.4mm;width:124mm}
-.why>.h{font-size:12pt}
-.cards{display:flex;gap:2.6mm;margin-top:1.4mm}
-.card{width:39.6mm}
-.card .ph{position:relative;width:39.6mm;height:19mm;background-size:cover;background-position:center}
-.card .ph p{position:absolute;left:0;bottom:0;background:rgba(10,16,24,.62);color:#fff;font-size:7pt;line-height:1.3;padding:.3mm 1.4mm;white-space:nowrap}
-.card strong{display:block;font-family:"Noto Serif CJK JP";font-weight:700;font-size:10.4pt;line-height:1.3;color:var(--navy);margin-top:1.3mm;white-space:nowrap}
-.card>p{font-size:7.4pt;line-height:1.48;margin-top:.5mm;color:#33404c}
-.school{background:var(--navy);color:#fff;display:flex}
-.school div{flex:1;text-align:center;padding-top:2.6mm;white-space:nowrap}
-.school div+div{border-left:.2mm solid #b8995f}
-.school i{display:block;font-style:normal;font-size:7.4pt;line-height:1.3}
-.school b{display:block;font-family:"Noto Serif CJK JP";font-weight:700;color:var(--gold2);font-size:9pt;line-height:1.05;margin-top:.6mm}
-.school b em{font-style:normal;font-size:22pt;margin:0 .5mm}
-/* 参考プラン */
-.plan{position:absolute;left:0;top:158mm;width:210mm;height:77mm}
-.plan>img{position:absolute;left:9mm;top:1.7mm;width:192mm}
-.ptitle{position:absolute;left:9mm;top:2mm;width:42mm}
-.ptitle .h{font-size:13.5pt}
-.ptitle .k{font-family:"Noto Serif CJK JP";font-weight:600;font-size:8.8pt;line-height:1.36;color:var(--navy);margin-top:.5mm;white-space:nowrap}
-.ptitle .d{font-size:7.1pt;line-height:1.42;margin-top:.5mm;white-space:nowrap;color:#33404c}
-.pers{position:absolute;left:154mm;width:47mm;height:20.6mm;background-size:100% 100%}
-.pers p{position:absolute;left:0;bottom:0;background:rgba(10,16,24,.62);color:#fff;font-size:7pt;line-height:1.3;padding:.3mm 1.4mm;white-space:nowrap}
-.fl{position:absolute;font-family:"Noto Serif CJK JP";font-weight:700;font-size:11pt;line-height:1;color:var(--navy);white-space:nowrap}
-.fl::before{content:"";display:inline-block;width:1.7mm;height:1.7mm;background:var(--red);margin-right:1.1mm;vertical-align:.2em}
-.tip{position:absolute;background:var(--navy);color:#fff;border-left:.9mm solid var(--red);font-weight:700;font-size:7.2pt;line-height:1.35;padding:.6mm 1.1mm;white-space:nowrap;text-align:center}
-.tip::after{content:"";position:absolute;border:1.3mm solid #16212c;border-color:transparent}
-.tip.r::after{left:100%;top:50%;margin-top:-1.3mm;border-left-color:var(--navy)}
-.tip.u::after{left:50%;bottom:100%;margin-left:-1.3mm;border-bottom-color:var(--navy)}
-.tip.a::after{left:19%}
-/* 概要 */
-.info{position:absolute;left:0;top:235mm;width:210mm;height:37mm}
-.info .bg{position:absolute;left:-4mm;top:0;width:218mm;height:37mm;background:var(--cream)}
-.tbl{position:absolute;left:9mm;top:1.4mm;width:192mm;display:grid;grid-template-columns:67mm 65mm 1fr;column-gap:3mm}
-.tbl div{display:flex;height:3.55mm;line-height:3.55mm;border-bottom:.15mm dotted #b3a88f;white-space:nowrap;font-size:7pt}
-.tbl span{width:17mm;color:#6a727a;flex:none}
-.note{position:absolute;left:9mm;top:26.5mm;width:192mm;font-size:7pt;line-height:1.36;color:#55606a;text-align:justify}
+.sheet>*,.sheet section>*{position:absolute}
+.serif,h1,h2{font-family:"Noto Serif CJK JP"}
+/* 上部 0–146：現況写真を一枚絵に */
+.top{left:-4mm;top:-4mm;width:218mm;height:150mm;background:#0e151c url(img/top.jpg) center/100% 100%}
+.label{left:var(--m);top:12mm;background:var(--red);color:#fff;font-family:"Noto Serif CJK JP";font-weight:600;font-size:13pt;line-height:1;letter-spacing:.04em;padding:2.1mm 3.4mm 2.3mm;white-space:nowrap}
+.logo{right:var(--m);top:11.4mm;width:34mm}
+h1{left:var(--m);top:24mm;color:#fff;font-weight:600;font-size:46pt;line-height:1.23;letter-spacing:.015em;white-space:nowrap}
+.cap{color:#fff;font-size:7.4pt;font-weight:500;line-height:1.35;white-space:nowrap}
+.top-cap{left:var(--m);top:107.6mm}
+/* 価格・距離・区画図 */
+.price{left:var(--m);top:115.4mm;color:#fff;white-space:nowrap}
+.price .l{font-size:9.4pt;font-weight:500;line-height:1.3}
+.price .p{font-family:"Noto Serif CJK JP";font-weight:700;color:var(--gold2);font-size:42pt;line-height:1.1;margin-left:-.5mm}
+.price .p small{font-size:19pt;margin-left:.8mm}
+.price .u{font-size:9.4pt;font-weight:500;line-height:1.5;margin-top:.2mm}
+.walk{left:100mm;top:117.2mm;width:47mm;color:#fff;border-left:.2mm solid #b8995f;padding-left:5mm}
+.walk div{display:flex;align-items:baseline;justify-content:space-between;white-space:nowrap;height:6.2mm;font-size:8.8pt;font-weight:500}
+.walk b{font-family:"Noto Serif CJK JP";font-weight:600;font-size:8.8pt}
+.walk b em{font-style:normal;font-size:17pt;line-height:1;margin:0 .5mm 0 .8mm}
+.ku{left:151.4mm;top:106mm;width:46.6mm}
+/* 参考プラン 146–225 */
+.plan{left:0;top:146mm;width:210mm;height:79mm}
+.plan .tag{left:var(--m);top:4.6mm;background:var(--red);color:#fff;font-weight:700;font-size:8.4pt;line-height:1;padding:1.1mm 1.9mm 1.25mm;white-space:nowrap}
+.plan h2{left:var(--m);top:11mm;font-weight:700;font-size:14pt;line-height:1.24;letter-spacing:.01em;color:var(--navy);white-space:nowrap}
+.plan .svg{left:12mm;top:4.6mm;width:184mm}
+.area{left:var(--m);top:66mm;font-size:7pt;line-height:1.36;color:#33404c;white-space:nowrap}
+.area b{display:block;font-size:7.6pt;color:var(--navy);line-height:1.4}
+.ph{left:152mm;width:62mm;background-size:100% 100%}
+.ph1{top:37.4mm;height:24mm;background-image:url(img/gaikan.jpg)}
+.ph2{top:61.4mm;height:17.6mm;background-image:url(img/living.jpg)}
+.ph p{position:absolute;left:2mm;bottom:.9mm}
+/* 概要 225–263 */
+.info{left:0;top:225mm;width:210mm;height:38mm}
+.info .bg{left:-4mm;top:0;width:218mm;height:38.4mm;background:var(--cream)}
+.tbl{left:var(--m);top:2.4mm;width:186mm;display:grid;grid-template-columns:67.6mm 70.6mm 1fr;column-gap:0}
+.tbl div{display:flex;height:3.55mm;line-height:3.55mm;white-space:nowrap;font-size:7.4pt}
+.tbl span{width:15.4mm;color:#6a727a;flex:none}
+  .tbl div:nth-child(3n+2) span{width:16.4mm}
+.note{left:var(--m);top:24.4mm;width:186mm;font-size:7pt;line-height:1.3;color:#55606a;text-align:justify}
+/* 問い合わせ 263–297 */
+.co{left:0;top:263mm;width:94mm;height:34mm;color:#fff}
+.co .bg{left:-4mm;top:0;width:98.4mm;height:38mm;background:var(--navy)}
+.co h2{left:var(--m);top:4mm;font-weight:600;font-size:15pt;line-height:1.2;letter-spacing:.02em;white-space:nowrap}
+.co p{left:var(--m);top:11mm;font-size:7pt;font-weight:500;line-height:1.44;white-space:nowrap}
+.co p b{font-size:8.6pt;font-weight:700;line-height:1.6}
+.cta{left:94mm;top:263mm;width:116mm;height:34mm;color:#fff}
+.cta .bg{left:0;top:0;width:120mm;height:38mm;background:var(--red)}
+.cta .l{left:6mm;top:5mm;font-size:10pt;font-weight:700;line-height:1.3;white-space:nowrap}
+.cta .t{left:5.6mm;top:10mm;font-weight:700;font-size:31.5pt;line-height:1.1;letter-spacing:.01em;white-space:nowrap}
+.cta .h{left:6mm;top:23.6mm;font-size:9pt;font-weight:500;line-height:1.4;white-space:nowrap}
+.cta .q{right:var(--m);top:5.4mm;width:19mm;height:19mm;background:#fff;padding:1.3mm}
+.cta .q img{display:block;width:100%}
+.cta .c{right:var(--m);top:25mm;width:19mm;font-size:7pt;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap}
 </style></head><body><div class="page"><div class="sheet">
 
-<div class="hero"></div><div class="shade"></div>
-<div class="eyebrow"><b>SETAGAYA</b> OKAMOTO 3-CHOME <b>&nbsp;|&nbsp; LAND FOR SALE</b></div>
-<h1>富士山を望む、<br>岡本の高台。</h1>
-<div class="lead">約139坪の角地に、思いどおりの邸宅を。<br>お好きなハウスメーカー・工務店で建てられます。</div>
-<div class="badge"><i>更地です</i><b>現地案内<br>受付中</b></div>
-<div class="cap">現地から見た空と緑（現況写真・富士山は写っていません）</div>
+<div class="top"></div>
+<div class="label">世田谷区岡本3丁目　建築条件なし売地</div>
+<img class="logo" src="../common/logo.svg">
+<h1>富士山を望む高台に、<br>139坪の邸宅地。</h1>
+<div class="cap top-cap">現地から見た空と緑（現況写真・富士山は写っていません）</div>
 
-<section class="band"><div class="bg"></div>
- <div class="town"><b>世田谷区岡本3丁目</b><span><em>売地・1区画</em> ／ 建築条件なし</span><span><em>東急バス「岡本三丁目」停 徒歩5分</em></span></div>
- <div class="price"><div class="l">販売価格 <b>土地のみ・建物別途</b></div><div class="p">2億7,900<small>万円</small></div><div class="u">坪単価 約199.7万円</div></div>
- <div class="spec"><div><i>土地面積</i><b>139.71<small>坪</small></b><span>461.87㎡</span></div><div><i>接道</i><b>角地</b><span>5.8m・5.0m公道</span></div><div><i>建ぺい／容積</i><b style="font-size:11.5pt;line-height:1.47">40<small>%</small><small style="font-weight:400">／</small>80<small>%</small></b><span>第一種低層住専</span></div></div>
-</section>
+<div class="price"><div class="l">販売価格（土地のみ・建物別途）</div><div class="p">2億7,900<small>万円</small></div><div class="u">坪単価 約199.7万円／お好きな住宅会社で建てられます</div></div>
+<div class="walk"><div>区立砧南小学校<b>徒歩<em>8</em>分</b></div><div>区立砧南中学校<b>徒歩<em>9</em>分</b></div><div>岡本公園<b>徒歩<em>9</em>分</b></div><div>都立砧公園<b>徒歩<em>17</em>分</b></div></div>
+<img class="ku" src="img/kukaku.svg">
 
-<section class="land"><div class="bg"></div>
- <div class="ku"><img src="img/kukaku.svg"><div class="h">区画図</div><div class="s">2つの公道に<br>面した角地</div></div>
- <div class="why"><div class="h">この土地の、3つの魅力</div>
-  <div class="cards">
-   <div class="card"><div class="ph" style="background-image:url(img/genchi.jpg)"><p>現地（更地）</p></div><strong>空がひらける高台</strong><p>緑の多い国分寺崖線の高台。晴れた日には、富士山を望めます。</p></div>
-   <div class="card"><div class="ph" style="background-image:url(img/kinuta.jpg)"><p>都立砧公園　約1.3km</p></div><strong>大きな公園が散歩圏</strong><p>岡本公園へ徒歩9分、世田谷美術館のある砧公園へ徒歩17分。</p></div>
-   <div class="card"><div class="ph school"><div><i>区立砧南小学校</i><b>徒歩<em>8</em>分</b></div><div><i>区立砧南中学校</i><b>徒歩<em>9</em>分</b></div></div><strong>小・中学校が徒歩圏</strong><p>通学区域の小学校へ約650m、中学校へ約710mです。</p></div>
-  </div></div>
-</section>
-
-<section class="plan"><img src="img/plan.svg">
- <div class="ptitle"><div class="h">参考プラン</div><div class="k">50帖のLDKに、サウナ。<br>車は最大4台。</div><div class="d">4LDK＋書斎2室／3階建て<br>延床 約119.92坪（396.46㎡）<br>※車庫40.58㎡を含む</div></div>
- <div class="fl" style="left:82.6mm;top:61.5mm">1F</div><div class="fl" style="left:103.4mm;top:22mm">2F</div><div class="fl" style="left:192.4mm;top:22.5mm">3F</div>
- <div class="tip u" style="left:9.8mm;top:61.6mm">車は最大4台</div>
- <div class="tip" style="left:29.8mm;top:63.6mm">車庫から使える収納<br>アウトドア用品などに</div>
- <div class="tip u a" style="left:77.1mm;top:42mm">玄関の先に<br>中庭が見える<br>広々ホール</div>
- <div class="tip r" style="left:91mm;top:3.6mm">サウナ・水風呂と<br>屋根付きの<br>休憩スペース</div>
- <div class="tip u" style="left:95.6mm;top:63.6mm">広々パントリー</div>
- <div class="tip u" style="left:118.6mm;top:67.4mm">高い窓から光が入る<br>明るい大空間</div>
- <div class="pers" style="top:33.4mm;background-image:url(img/gaikan.jpg)"><p>建物イメージ（外観）</p></div>
- <div class="pers" style="top:55mm;background-image:url(img/living.jpg)"><p>建物イメージ（リビング）</p></div>
+<section class="plan">
+ <img class="svg" src="img/plan.svg">
+ <div class="tag">参考プラン</div><h2>50帖のLDKに、<br>サウナ。<br>車は最大4台。</h2>
+ <div class="area"><b>4LDK＋書斎2室</b>延床 396.46㎡（約119.92坪）<br>※車庫40.58㎡を含む</div>
+ <div class="ph ph1"><p class="cap">建物イメージ（CG）</p></div><div class="ph ph2"><p class="cap">建物イメージ（CG）</p></div>
 </section>
 
 <section class="info"><div class="bg"></div>
  <div class="tbl">
-  <div><span>所在地</span>東京都世田谷区岡本3丁目</div><div><span>用途地域</span>第一種低層住居専用地域</div><div><span>現況／引渡し</span>更地／相談</div>
-  <div><span>交通</span>東急田園都市線「用賀」駅 徒歩27分</div><div><span>建ぺい／容積</span>40％／80％</div><div><span>高低差</span>あり（既存擁壁 最大約4.1m）</div>
-  <div><span></span>同線・大井町線「二子玉川」駅 徒歩28分</div><div><span>防火／風致</span>準防火地域／第二種風致地区</div><div><span>建築条件</span>なし</div>
-  <div><span>高速道路</span>東名 東京IC 約1.7km／首都高 用賀 約2.2km</div><div><span>高度地区</span>第一種高度地区／絶対高さ10m</div><div><span>販売区画数</span>1区画</div>
-  <div><span>土地面積</span>461.87㎡（約139.71坪）公簿</div><div><span>地区計画</span>大蔵・岡本・鎌田・瀬田地区地区計画</div><div><span>取引態様</span>媒介</div>
-  <div><span>地目</span>宅地</div><div><span>接道</span>約5.8m公道・約5.0m公道</div><div><span>情報有効期限</span>2027年1月31日</div>
-  <div><span>周辺環境</span>岡本こもれび保育園 約400m（徒歩5分）</div><div>聖ドミニコ学園 約980m（徒歩13分）</div><div>岡本静嘉堂緑地 約950m（徒歩12分）</div>
+  <div><span>所在地</span>東京都世田谷区岡本3丁目</div><div><span>用途地域</span>第一種低層住居専用地域</div><div><span>販売区画</span>1区画（建築条件なし）</div>
+  <div><span>交通</span>東急バス「岡本三丁目」停 徒歩5分</div><div><span>建ぺい／容積</span>40％／80％</div><div><span>地目／現況</span>宅地／更地</div>
+  <div><span></span>東急田園都市線「用賀」駅 徒歩27分</div><div><span>防火／高度</span>準防火地域／第一種高度地区・絶対高さ10m</div><div><span>高低差</span>あり（既存擁壁 最大約4.1m）</div>
+  <div><span></span>同線・大井町線「二子玉川」駅 徒歩28分</div><div><span>風致地区</span>第二種風致地区</div><div><span>引渡</span>相談</div>
+  <div><span>高速道路</span>東名 東京IC 約1.7km／首都高 用賀 約2.2km</div><div><span>地区計画</span>大蔵・岡本・鎌田・瀬田地区地区計画</div><div><span>取引態様</span>媒介</div>
+  <div><span>土地面積</span>461.87㎡（約139.71坪）公簿</div><div><span>接道</span>約5.8m公道・約5.0m公道（角地）</div><div><span>有効期限</span>2027年1月31日</div>
  </div>
- <div class="note">※価格は土地のみで、建物代金・諸費用は含みません。参考プランは建物の一例で、採用するかどうかは土地購入者の自由です。測量・構造計算・行政指導等により変更になる場合があります。建物イメージは図面や実際と異なります。富士山は天候や周辺の建物等により見えない場合があり、将来の眺望を保証するものではありません。徒歩分数は80mを1分として算出（端数切上げ）。通学区域は変更される場合があります。写真は明るさ・色合いを調整しています。図面と現況が異なる場合は現況を優先します。</div>
+ <div class="note">※価格に建物代金・諸費用は含みません。参考プランは建物の一例で、採用するかどうかは土地購入者の自由です。測量・構造計算・行政指導等により変更になる場合があります。建物イメージは図面や実際と異なり、車・家具・植栽は含みません。富士山は天候や周辺の建物等により見えない場合があり、将来の眺望を保証するものではありません。徒歩分数は80mを1分として算出（端数切上げ）：小学校約650m、中学校約710m、岡本公園約700m、砧公園約1.3km。通学区域は変更される場合があります。写真は明るさ・色合いを調整しています。図面と現況が異なる場合は現況を優先します。</div>
 </section>
 
-<footer data-obi="okamoto"></footer>
-<script src="../common/obi.js"></script>
+<section class="co"><div class="bg"></div>
+ <h2>更地です。現地案内、受付中。</h2>
+ <p><b>株式会社ランディックス 桜新町本店</b><br>〒154-0014 東京都世田谷区新町3-22-2　東京都知事免許(5)第81306号<br>(公社)全日本不動産協会会員／(一社)不動産流通経営協会(FRK)<br>(公財)東日本不動産流通機構会員　取引態様：媒介<br>(公社)首都圏不動産公正取引協議会加盟　https://landix.jp/</p></section>
+<section class="cta"><div class="bg"></div>
+ <div class="l">土地のご相談・現地案内のご予約</div><div class="t">03-3427-7711</div><div class="h">受付 9:30〜18:30　定休日 火曜・水曜</div>
+ <div class="q"><img src="../common/qr_tel.svg"></div><div class="c">QRから電話</div>
+</section>
 </div></div></body></html>
